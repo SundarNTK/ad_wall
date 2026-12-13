@@ -25,7 +25,7 @@ export async function SubcategoryListing({ categorySlug, subSlug, initial }: { c
       <p className="text-sm text-muted-foreground">
         <Link href="/">Home</Link> / <Link href={`/category/${categorySlug}`}>{category?.name}</Link> / {sub?.name}
       </p>
-      <h1 className="mt-2 text-3xl font-semibold">{sub?.name || "Listings"}</h1>
+      <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{sub?.name || "Listings"}</h1>
       <div className="mt-6">
         <CategoryRail ads={result.items as PublicAd[]} categoryName={sub?.name || category?.name || "this category"} />
         <ListingView

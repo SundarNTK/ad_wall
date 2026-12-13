@@ -22,7 +22,7 @@ export async function Editorial({ slug }: { slug: string }) {
   }
   return (
     <article className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="text-4xl font-semibold">{title}</h1>
+      <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl"><span className="text-gradient">{title}</span></h1>
       <p className="mt-6 whitespace-pre-wrap leading-8 text-muted-foreground">{body}</p>
     </article>
   );

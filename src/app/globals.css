@@ -46,11 +46,54 @@
 
 * { border-color: hsl(var(--border)); }
 
+html { scroll-behavior: smooth; }
+
 body {
   background: hsl(var(--background));
   color: hsl(var(--foreground));
   min-height: 100vh;
+  overflow-x: hidden;
 }
+
+/* Customer site: soft animated colour wash behind everything */
+.site-bg {
+  background:
+    radial-gradient(60rem 36rem at 8% -6%, hsl(var(--primary) / 0.10), transparent 60%),
+    radial-gradient(50rem 30rem at 100% 4%, hsl(var(--accent) / 0.09), transparent 55%),
+    hsl(var(--background));
+}
+
+.text-gradient {
+  background-image: linear-gradient(100deg, hsl(var(--primary)), #ec4899 45%, #f59e0b 80%, hsl(var(--primary)));
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientShift 7s ease infinite;
+}
+
+.bg-aurora {
+  background-image: linear-gradient(120deg, #4f46e5, #7c3aed 30%, #db2777 60%, #f59e0b 100%);
+  background-size: 220% 220%;
+  animation: gradientShift 10s ease infinite;
+}
+
+.glass { background: hsl(var(--card) / 0.72); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }
+
+.lift { transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease; }
+.lift:hover { transform: translateY(-6px); box-shadow: 0 22px 50px -22px hsl(var(--primary) / 0.45); }
+
+.btn-shine { position: relative; overflow: hidden; isolation: isolate; }
+.btn-shine::after {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+  animation: shine 3.2s ease-in-out infinite; z-index: -1; pointer-events: none;
+}
+
+.pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
 
 :focus-visible {
   outline: 2px solid hsl(var(--ring));
@@ -71,7 +114,9 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shimmer { animation: none; }
+  .shimmer, .text-gradient, .bg-aurora, .btn-shine::after { animation: none !important; }
+  html { scroll-behavior: auto; }
+  * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
 .admin-scroll {
@@ -96,3 +141,14 @@ body {
 .leaflet-bar a:hover { background: #ffffff !important; color: #4f46e5 !important; }
 .leaflet-control-attribution { background: rgba(0, 0, 0, 0.5) !important; color: #e5e7eb !important; font-size: 10px !important; border-top-left-radius: 8px; }
 .leaflet-control-attribution a { color: #c7d2fe !important; }
+
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes wordIn {
+  0% { opacity: 0; transform: translateY(60%); }
+  4%, 14% { opacity: 1; transform: translateY(0); }
+  18%, 100% { opacity: 0; transform: translateY(-60%); }
+}

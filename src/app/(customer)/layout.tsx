@@ -1,4 +1,5 @@
 import { Footer, Header } from "@/components/customer/shell";
+import { MobileNav } from "@/components/customer/mobile-nav";
 import { NavProgress } from "@/components/customer/nav-progress";
 import { activeCategories, activeLocations, getSettings } from "@/lib/services/listings";
 
@@ -18,11 +19,12 @@ export default async function CustomerLayout({ children }: { children: React.Rea
     siteName = "AdWall";
   }
   return (
-    <div>
+    <div className="site-bg min-h-screen">
       <NavProgress />
       <Header siteName={siteName} categories={categories} locations={locations} />
-      <main>{children}</main>
+      <main className="pb-20 md:pb-0">{children}</main>
       <Footer siteName={siteName} />
+      <MobileNav />
     </div>
   );
 }

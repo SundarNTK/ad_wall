@@ -40,9 +40,9 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background">
+    <header className="glass sticky top-0 z-40 border-b">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 md:px-6">
-        <Link href="/" className="shrink-0" aria-label={siteName}>
+        <Link href="/" className="shrink-0 transition hover:scale-105 active:scale-95" aria-label={siteName}>
           <Brand siteName={siteName} priority />
         </Link>
         <form action="/search" className="mx-auto hidden min-w-0 max-w-2xl flex-1 items-center rounded-full border bg-card py-1 pl-4 pr-1 shadow-soft md:flex">
@@ -74,7 +74,7 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
             <Sun className="hidden h-4 w-4 dark:block" />
             <Moon className="h-4 w-4 dark:hidden" />
           </button>
-          <Link href="/post" className="inline-flex items-center gap-1 rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground">
+          <Link href="/post" className="btn-shine inline-flex items-center gap-1 rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground shadow-sm transition hover:scale-105 active:scale-95">
             <Plus className="h-4 w-4" /> Post a free ad
           </Link>
           {user ? (
@@ -148,9 +148,9 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
 
 export function Footer({ siteName }: { siteName: string }) {
   return (
-    <footer className="relative mt-10 overflow-hidden border-t bg-card">
+    <footer className="relative mt-10 overflow-hidden border-t bg-card/90">
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-primary/10 to-transparent" />
-      <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
+      <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 md:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
         <div>
           <Brand siteName={siteName} />
           <p className="mt-3 max-w-xs text-sm text-muted-foreground">{siteName} is your local marketplace to buy, sell, rent, and more.</p>
@@ -161,7 +161,7 @@ export function Footer({ siteName }: { siteName: string }) {
               ["linkedin", Linkedin],
               ["instagram", Instagram],
             ] as const).map(([name, Icon]) => (
-              <span key={name} className="grid h-8 w-8 place-items-center rounded-full border"><Icon className="h-4 w-4" /></span>
+              <span key={name} className="grid h-9 w-9 place-items-center rounded-full border transition hover:-translate-y-1 hover:border-primary hover:bg-primary hover:text-primary-foreground"><Icon className="h-4 w-4" /></span>
             ))}
           </div>
         </div>

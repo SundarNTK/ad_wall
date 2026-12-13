@@ -9,15 +9,15 @@ import type { PublicAd } from "@/types";
 export function AdCard({ ad, index = 0 }: { ad: PublicAd; index?: number }) {
   const image = ad.images?.[0]?.url;
   return (
-    <motion.article initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: Math.min(index, 8) * 0.04 }} whileHover={{ y: -4 }} className="overflow-hidden rounded-2xl border bg-card shadow-soft">
+    <motion.article initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: Math.min(index, 8) * 0.04 }} whileHover={{ y: -6 }} whileTap={{ scale: 0.98 }} className="group overflow-hidden rounded-2xl border bg-card shadow-soft transition-shadow duration-300 hover:shadow-glow">
       <Link href={`/ad/${ad.slug}`} className="block">
-        <div className="relative h-48 bg-muted">
-          {image ? <img src={image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-sm text-muted-foreground">No photo</div>}
-          {ad.isFeatured && <span className="absolute left-3 top-3 rounded-full bg-accent px-2 py-1 text-xs font-semibold text-accent-foreground">Featured</span>}
+        <div className="relative h-44 overflow-hidden bg-muted sm:h-48">
+          {image ? <img src={image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-110" /> : <div className="grid h-full place-items-center text-sm text-muted-foreground">No photo</div>}
+          {ad.isFeatured && <span className="bg-aurora absolute left-3 top-3 rounded-full px-2.5 py-1 text-xs font-bold text-white shadow-md">★ Featured</span>}
         </div>
         <div className="space-y-2 p-4">
-          <p className="text-lg font-semibold text-primary">{priceLabel(ad.price, ad.priceType)}</p>
-          <h3 className="line-clamp-2 font-medium">{ad.title}</h3>
+          <p className="font-display text-lg font-extrabold text-primary">{priceLabel(ad.price, ad.priceType)}</p>
+          <h3 className="line-clamp-2 font-medium transition-colors group-hover:text-primary">{ad.title}</h3>
           <p className="flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="h-3.5 w-3.5" /> {ad.location ? `${ad.location.city}, ${ad.location.state}` : ad.city}</p>
           <p className="text-xs text-muted-foreground">{when(ad.createdAt)} · {ad.views || 0} views</p>
         </div>
