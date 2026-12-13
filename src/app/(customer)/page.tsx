@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { HomeDirectory } from "@/components/customer/home-directory";
-import { homeDirectory } from "@/lib/services/listings";
+import { activeLocations, homeDirectory, searchAds } from "@/lib/services/listings";
+import { loadAdMasters } from "@/lib/services/advertising";
+import type { PublicAd } from "@/types";
+import type { PlaceOpt } from "@/lib/pricing";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Find local listings",
@@ -10,8 +13,17 @@ export const metadata: Metadata = {
 export default async function HomePage() {
   let problem = "";
   let data: Awaited<ReturnType<typeof homeDirectory>> | null = null;
+  let ads: PublicAd[] = [];
+  let totalAds = 0;
+  let cities: string[] = [];
+  let spaces: PlaceOpt[] = [];
   try {
-    data = await homeDirectory();
+    const [directory, latest, places] = await Promise.all([homeDirectory(), searchAds({}).catch(() => null), activeLocations().catch(() => [])]);
+    data = directory;
+    ads = (latest?.items || []) as PublicAd[];
+    totalAds = latest?.total || 0;
+    cities = places.map((place) => place.city);
+    spaces = (await loadAdMasters().catch(() => null))?.places || [];
   } catch (error) {
     problem = error instanceof Error ? error.message : "Connect MongoDB to load listings.";
   }
@@ -25,6 +37,6 @@ export default async function HomePage() {
   }
 
   return (
-    <HomeDirectory categories={data.categories} subsByCategory={data.subsByCategory} />
+    <HomeDirectory categories={data.categories} subsByCategory={data.subsByCategory} ads={ads} stats={{ ads: totalAds, cities: cities.length }} spaces={spaces} />
   );
 }

@@ -10,6 +10,8 @@ import { sendPlainEmail } from "@/lib/mailer";
 import { escapeRegex, slugify } from "@/lib/utils";
 import { bustCache } from "@/lib/cache";
 import { presentAd } from "@/lib/services/listings";
+import { loadAdMasters } from "@/lib/services/advertising";
+import { computeQuote } from "@/lib/pricing";
 import type { SessionUser } from "@/lib/auth";
 
 type Result = { status: number; message: string; errors?: Record<string, string>; data?: unknown };
@@ -60,15 +62,28 @@ export async function saveAd(user: SessionUser, body: unknown, adId?: string): P
     ExpiryOption.find({ isActive: true }).select("days").lean(),
   ]);
   if (!category || !sub || !location) return { status: 400, message: "Choose a valid category, subcategory, and location" };
-  // The duration must be one of the active Expiry options (or 180 days when none are configured).
-  const allowedDays = expiryOptions.length ? expiryOptions.map((option) => Number(option.days)) : [180];
-  if (!allowedDays.includes(parsed.data.durationDays)) {
-    let keep = false;
-    if (adId) {
-      const existing = await Ad.findOne({ _id: adId, user: user.id }).select("durationDays").lean();
-      keep = Boolean(existing && existing.durationDays === parsed.data.durationDays); // an edit may keep its original duration
+  // Advertising: when an admin has set up places and durations, every ad must choose where it runs and for how long.
+  // The price is always worked out here from the admin's masters, never trusted from the browser.
+  const masters = await loadAdMasters();
+  const advertising = masters.places.length > 0 && masters.durations.length > 0;
+  const current = adId ? await Ad.findOne({ _id: adId, user: user.id, status: { $ne: "deleted" } }).select("status campaign durationDays promoRank isFeatured").lean() : null;
+  const lockedCampaign = Boolean(current && current.status === "live" && current.campaign?.paymentStatus === "paid");
+  let quote: ReturnType<typeof computeQuote> | null = null;
+  if (advertising && !lockedCampaign) {
+    if (!parsed.data.campaign) return { status: 400, message: "Choose where your ad should run", errors: { campaign: "Choose where your ad should run" } };
+    const input = parsed.data.campaign;
+    quote = computeQuote({ mediaType: input.mediaType, sitePlaceId: input.sitePlaceId || undefined, flexPlaceId: input.flexPlaceId || undefined, flexSizeId: input.flexSizeId || undefined, durationId: input.durationId || undefined, promotionId: input.promotionId || undefined }, masters);
+    if (!quote.ok) return { status: 400, message: quote.error, errors: { campaign: quote.error } };
+    parsed.data.durationDays = quote.days;
+  } else if (lockedCampaign && current) {
+    parsed.data.durationDays = current.durationDays || parsed.data.durationDays;
+  } else {
+    // No advertising masters yet: fall back to the plain Expiry options (or 180 days when none are configured).
+    const allowedDays = expiryOptions.length ? expiryOptions.map((option) => Number(option.days)) : [180];
+    if (!allowedDays.includes(parsed.data.durationDays)) {
+      const keep = Boolean(current && current.durationDays === parsed.data.durationDays); // an edit may keep its original duration
+      if (!keep) return { status: 400, message: "Choose a valid ad duration", errors: { durationDays: "Choose one of the listed durations" } };
     }
-    if (!keep) return { status: 400, message: "Choose a valid ad duration", errors: { durationDays: "Choose one of the listed durations" } };
   }
   const maxImages = settings?.maxImages || 5;
   if (parsed.data.images.length > maxImages) return { status: 400, message: `You can upload up to ${maxImages} photos`, errors: { images: `Maximum ${maxImages} photos` } };
@@ -116,30 +131,57 @@ export async function saveAd(user: SessionUser, body: unknown, adId?: string): P
     durationDays: parsed.data.durationDays,
     isPrivateSeller: parsed.data.isPrivateSeller,
   };
+  const campaign = quote && quote.ok && parsed.data.campaign
+    ? {
+        mediaType: parsed.data.campaign.mediaType,
+        sitePlace: parsed.data.campaign.sitePlaceId || null,
+        flexPlace: parsed.data.campaign.flexPlaceId || null,
+        flexSize: parsed.data.campaign.flexSizeId || null,
+        duration: parsed.data.campaign.durationId || null,
+        promotion: parsed.data.campaign.promotionId || null,
+        total: quote.total,
+        lines: quote.lines,
+        snapshot: quote.snapshot,
+        paymentStatus: quote.total === 0 ? "free" : "unpaid",
+      }
+    : undefined;
+  // Priced ads wait for the customer's payment after approval; free ones go live straight away.
+  const needsPayment = Boolean(campaign && campaign.total > 0);
   if (adId) {
     const ad = await Ad.findOne({ _id: adId, user: user.id, status: { $ne: "deleted" } });
     if (!ad) return { status: 404, message: "Ad not found" };
     Object.assign(ad, payload);
+    if (campaign) {
+      ad.campaign = campaign as never;
+      ad.promoRank = quote && quote.ok ? quote.promoRank : 0;
+    }
     if (moderation) ad.status = "pending";
-    else if (ad.status === "rejected" || ad.status === "pending") {
+    else if (needsPayment && ad.status !== "live") ad.status = "approved";
+    else if (ad.status === "rejected" || ad.status === "pending" || ad.status === "approved") {
       ad.status = "live";
       ad.expiresAt = new Date(Date.now() + payload.durationDays * 86400000);
+      ad.isFeatured = (ad.promoRank || 0) >= 1;
     }
     await ad.save();
     bustCache();
     return { status: 200, message: moderation ? "Ad updated and sent for review" : "Ad updated", data: { id: String(ad._id), slug: ad.slug } };
   }
   const adNumber = await nextAdNumber();
+  const promoRank = quote && quote.ok ? quote.promoRank : 0;
+  const startStatus = moderation ? "pending" : needsPayment ? "approved" : "live";
   const ad = await Ad.create({
     ...payload,
+    ...(campaign ? { campaign } : {}),
+    promoRank,
+    isFeatured: startStatus === "live" && promoRank >= 1,
     user: user.id,
     adNumber,
     slug: `${slugify(title)}-${adNumber}`,
-    status: moderation ? "pending" : "live",
-    expiresAt: moderation ? undefined : new Date(Date.now() + payload.durationDays * 86400000),
+    status: startStatus,
+    expiresAt: startStatus === "live" ? new Date(Date.now() + payload.durationDays * 86400000) : undefined,
   });
   bustCache();
-  return { status: 201, message: moderation ? "Ad submitted for review" : "Your ad is live", data: { id: String(ad._id), slug: ad.slug, status: ad.status } };
+  return { status: 201, message: moderation ? "Ad submitted for review" : needsPayment ? "Ad saved. Complete payment to publish it." : "Your ad is live", data: { id: String(ad._id), slug: ad.slug, status: ad.status, total: campaign?.total || 0 } };
 }
 
 export async function renewAd(userId: string, adId: string, republish: boolean): Promise<Result> {

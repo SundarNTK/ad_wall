@@ -16,9 +16,10 @@ type Detail = {
   views?: number; isPrivateSeller?: boolean; isFeatured?: boolean; durationDays?: number;
   category?: { name: string } | null; subCategory?: { name: string; fields?: { key: string; label: string }[] } | null; location?: { city: string; state?: string } | null;
   owner?: { name?: string; email?: string; phone?: string } | null;
+  campaign?: import("@/types").PublicCampaign | null;
 };
 
-const tone = (status: string): "good" | "wait" | "bad" | "muted" => (status === "live" ? "good" : status === "pending" ? "wait" : status === "rejected" ? "bad" : "muted");
+const tone = (status: string): "good" | "wait" | "bad" | "muted" => (status === "live" ? "good" : status === "pending" || status === "approved" ? "wait" : status === "rejected" ? "bad" : "muted");
 const fmt = (value?: string | null) => (value ? new Date(value).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) : "—");
 
 function Row({ icon, label, children }: { icon?: ReactNode; label: string; children: ReactNode }) {
@@ -120,7 +121,7 @@ export function AdDetailDrawer({ id, onClose, onChanged }: { id: string | null; 
                 <h2 className="truncate text-[17px] font-bold text-inkstone">{ad?.title || "Loading…"}</h2>
               </div>
               <div className="flex items-center gap-2">
-                {ad && <TonePill tone={tone(ad.status)}>{ad.status}</TonePill>}
+                {ad && <TonePill tone={tone(ad.status)}>{ad.status === "approved" ? "awaiting payment" : ad.status}</TonePill>}
                 <button type="button" onClick={onClose} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-lg text-inkmute transition-colors hover:bg-harbor-50 hover:text-brand">
                   <X className="h-5 w-5" />
                 </button>
@@ -153,6 +154,20 @@ export function AdDetailDrawer({ id, onClose, onChanged }: { id: string | null; 
                     <p className="mt-2 whitespace-pre-wrap text-[13.5px] leading-relaxed text-inkstone">{ad.description}</p>
                     {ad.status === "rejected" && ad.rejectReason && <p className="mt-3 rounded-lg bg-rose-500/10 px-3 py-2 text-[13px] text-rose-700 dark:text-rose-300">Rejected: {ad.rejectReason}</p>}
                   </section>
+
+                  {ad.campaign && (
+                    <section className="rounded-xl border border-harbor-200 bg-surface px-4 py-3">
+                      <p className="text-[12px] font-semibold uppercase tracking-wide text-brand">Campaign &amp; cost</p>
+                      <p className="mt-1 text-[13.5px] text-inkstone">
+                        {({ site: "Website only", flex: "Flex only", both: "Website + flex", billboard: "Billboard" } as Record<string, string>)[ad.campaign.mediaType]} · {ad.campaign.durationLabel} · {ad.campaign.planName || "Standard"}
+                      </p>
+                      <p className="text-[13px] text-inkmute">{[ad.campaign.siteName, ad.campaign.placeName && `${ad.campaign.placeName}${ad.campaign.placeCity ? `, ${ad.campaign.placeCity}` : ""}`, ad.campaign.sizeLabel].filter(Boolean).join(" · ")}</p>
+                      <ul className="mt-2 divide-y divide-harbor-100 text-[13px]">
+                        {(ad.campaign.lines || []).map((line) => <li key={line.key} className="flex justify-between gap-3 py-1"><span>{line.label}</span><span className={line.amount < 0 ? "text-emerald-600" : ""}>₹{line.amount.toLocaleString("en-IN")}</span></li>)}
+                      </ul>
+                      <p className="mt-2 flex justify-between border-t border-harbor-200 pt-2 text-[14px] font-bold"><span>Total ({ad.campaign.paymentStatus === "paid" ? "paid" : ad.campaign.paymentStatus === "free" ? "no charge" : "unpaid"})</span><span>₹{Number(ad.campaign.total || 0).toLocaleString("en-IN")}</span></p>
+                    </section>
+                  )}
 
                   <Section title="Posted by (account)">
                     <Row icon={<UserIcon className="h-4 w-4" />} label="Name">{ad.owner?.name || "—"}</Row>
@@ -194,6 +209,8 @@ export function AdDetailDrawer({ id, onClose, onChanged }: { id: string | null; 
                 <div className="flex flex-wrap items-center gap-2">
                   {ad.status === "live" ? (
                     <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-[7px] text-[13px] font-semibold text-emerald-700 dark:text-emerald-300">Approved and live</span>
+                  ) : ad.status === "approved" ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-[7px] text-[13px] font-semibold text-amber-700 dark:text-amber-300">Approved. Waiting for the advertiser to pay</span>
                   ) : ad.status === "deleted" ? null : (
                     <PrimaryButton type="button" disabled={busy} onClick={() => act("approve")}>{ad.status === "rejected" ? "Re-approve" : ad.status === "expired" ? "Republish" : "Approve"}</PrimaryButton>
                   )}

@@ -1,6 +1,8 @@
 "use client";
 
 import { BrandLogo } from "@/components/shared/brand-logo";
+import { AuthShowcase } from "@/components/customer/auth-showcase";
+import { WelcomeOverlay } from "@/components/customer/welcome-overlay";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -35,6 +37,7 @@ export function AuthPanel({
   const router = useRouter();
   const [show, setShow] = useState(false);
   const [pending, setPending] = useState(false);
+  const [welcome, setWelcome] = useState<{ name: string } | null>(null);
   const base = portal === "admin" ? "/api/admin/auth" : "/api/auth";
   const home = portal === "admin" ? "/admin" : next || "/";
   const schema = mode === "register" ? registerSchema : mode === "forgot" ? forgotSchema : mode === "reset" ? resetSchema : loginSchema;
@@ -58,7 +61,16 @@ export function AuthPanel({
       toast.error(result.message);
       return;
     }
-    (mode === "login" ? toast.quiet : toast.success)(result.message);
+    if (mode === "login") {
+      const who = (result.data as { user?: { name?: string } } | undefined)?.user?.name || "";
+      setWelcome({ name: who });
+      setTimeout(() => {
+        router.push(home);
+        router.refresh();
+      }, 1700);
+      return;
+    }
+    toast.success(result.message);
     if (mode === "forgot") return;
     if (mode === "reset") router.push(portal === "admin" ? "/admin/login?reset=1" : "/login?reset=1");
     else router.push(home);
@@ -71,30 +83,12 @@ export function AuthPanel({
     : "mt-1.5 w-full rounded-xl border bg-background px-3.5 py-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15";
   const labelClass = admin ? "block text-[13px] font-semibold text-brand" : "block text-sm font-medium";
   const title = mode === "login" ? "Welcome back" : mode === "register" ? "Create your account" : mode === "forgot" ? "Forgot password" : "Choose a new password";
-  const sideTitle = portal === "admin" ? "Manage the marketplace from one calm desk." : "A quieter way to buy, sell, and find local help.";
-  const sideBody = portal === "admin"
-    ? "Review new ads, look after customers, and keep listings accurate before they go live."
-    : "Post in minutes. Message sellers without exposing their email.";
-
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <div className={`relative hidden overflow-hidden p-12 text-white lg:flex ${admin ? "bg-gradient-to-br from-harbor-950 via-harbor-800 to-harbor-600" : "bg-slate-950"}`}>
-        <div className={`absolute -left-20 top-0 h-72 w-72 rounded-full blur-3xl ${admin ? "bg-orange-400/25" : "bg-primary/50"}`} />
-        <div className={`absolute bottom-0 right-0 h-80 w-80 rounded-full blur-3xl ${admin ? "bg-indigo-400/30" : "bg-accent/40"}`} />
-        <div className="relative flex h-full flex-col justify-between">
-          <Link href={admin ? "/admin/login" : "/"} className="inline-flex w-fit" aria-label="AdWall">
-            <BrandLogo glass priority className="h-11" />
-          </Link>
-          <div>
-            <h2 className="max-w-md font-display text-4xl font-extrabold leading-tight">{sideTitle}</h2>
-            <p className="mt-4 max-w-md text-slate-300">{sideBody}</p>
-          </div>
-          <p className="text-sm text-slate-400">{portal === "admin" ? "Staff sign-in. Customers use the public login." : "Same password works on both portals when your role allows it."}</p>
-        </div>
-      </div>
+      <AuthShowcase admin={admin} />
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className={`relative flex items-center px-6 py-12 ${admin ? "bg-admin-bg" : "bg-muted/40"}`}>
         {admin && <ThemeToggle className="absolute right-5 top-5" />}
-        <form onSubmit={form.handleSubmit(onSubmit)} className={`mx-auto w-full max-w-md border p-7 sm:p-8 ${admin ? "rounded-2xl border-harbor-200 bg-surface shadow-[0_30px_80px_-28px_rgba(30,27,75,0.45)]" : "rounded-3xl bg-card shadow-soft"}`} noValidate>
+        <form onSubmit={form.handleSubmit(onSubmit)} className={`mx-auto w-full max-w-md border p-7 sm:p-8 ${admin ? "rounded-2xl border-harbor-200 bg-surface shadow-[0_30px_80px_-28px_rgba(30,27,75,0.45)]" : "neon-border rounded-3xl bg-card shadow-soft"}`} noValidate>
           <div>
             <Link href={admin ? "/admin/login" : "/"} className="mb-5 inline-flex lg:hidden" aria-label="AdWall">
               <BrandLogo priority />
@@ -157,7 +151,7 @@ export function AuthPanel({
             </label>
           )}
           <FieldError message={(form.formState.errors as { acceptTerms?: { message?: string } }).acceptTerms?.message} />
-          <button disabled={pending} className={admin ? "w-full rounded-md bg-harbor-600 py-2.5 text-[14px] font-semibold text-white shadow-[0_8px_20px_-10px_rgba(79,70,229,0.7)] transition hover:-translate-y-0.5 hover:bg-harbor-700 disabled:opacity-60" : "w-full rounded-full bg-primary py-3 text-sm font-semibold text-primary-foreground shadow-soft transition hover:brightness-110 disabled:opacity-60"}>
+          <button disabled={pending} className={admin ? "w-full rounded-md bg-harbor-600 py-2.5 text-[14px] font-semibold text-white shadow-[0_8px_20px_-10px_rgba(79,70,229,0.7)] transition hover:-translate-y-0.5 hover:bg-harbor-700 disabled:opacity-60" : "btn-shine bg-aurora w-full rounded-full py-3 text-sm font-semibold text-white shadow-glow transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60"}>
             {pending ? "Please wait…" : mode === "login" ? "Sign in" : mode === "register" ? "Create account" : mode === "forgot" ? "Send reset link" : "Update password"}
           </button>
           <div className="flex flex-wrap justify-between gap-2 text-sm">
@@ -169,6 +163,7 @@ export function AuthPanel({
           </div>
         </form>
       </motion.div>
+      {welcome && <WelcomeOverlay name={welcome.name} admin={admin} />}
     </div>
   );
 }

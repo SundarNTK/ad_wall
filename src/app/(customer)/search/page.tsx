@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { PromoBanner } from "@/components/customer/promo-banner";
+import { PageHero } from "@/components/customer/page-hero";
 import { ListingView } from "@/components/customer/listing-controls";
 import { SaveSearch } from "@/components/customer/save-search";
 import { dbConnect } from "@/lib/db";
-import { Location } from "@/models/Catalog";
-import { searchAds } from "@/lib/services/listings";
+import { activeLocations, searchAds } from "@/lib/services/listings";
 import type { PublicAd } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -17,18 +17,19 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   await dbConnect();
   const [result, locations] = await Promise.all([
     searchAds({ ...initial, attrs: Object.fromEntries(Object.entries(initial).filter(([key]) => key.startsWith("attr_")).map(([key, value]) => [key.slice(5), value])) }),
-    Location.find({ isActive: true }).sort({ city: 1 }).lean(),
+    activeLocations(),
   ]);
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
-      <p className="text-sm text-muted-foreground"><Link href="/">Home</Link> / Search</p>
-      <div className="mt-2 flex items-center justify-between gap-3">
-        <h1 className="text-3xl font-semibold">{initial.q ? `Results for “${initial.q}”` : "All listings"}</h1>
+    <div>
+      <PageHero eyebrow="Search" title={initial.q ? `Results for “${initial.q}”` : "All listings"} subtitle={`${result.total} ad${result.total === 1 ? "" : "s"} found.`} crumbs={[{ label: "Home", href: "/" }, { label: "Search" }]} compact>
         <SaveSearch query={initial} />
-      </div>
+      </PageHero>
+    <div className="mx-auto max-w-7xl px-4 py-8">
       <div className="mt-6">
         <ListingView basePath="/search" initial={initial} fields={[]} locations={locations.map((item) => ({ slug: item.slug, city: item.city, state: item.state }))} ads={result.items as PublicAd[]} total={result.total} page={result.page} pages={result.pages} />
+        <PromoBanner variant="post" className="mt-10" />
       </div>
+    </div>
     </div>
   );
 }

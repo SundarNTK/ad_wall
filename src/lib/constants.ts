@@ -17,7 +17,7 @@ export const DAILY_AD_LIMIT = 10;
 
 export type Role = "customer" | "admin" | "superadmin";
 export type Portal = "customer" | "admin";
-export type AdStatus = "pending" | "live" | "rejected" | "expired" | "deleted";
+export type AdStatus = "pending" | "approved" | "live" | "rejected" | "expired" | "deleted";
 export type PriceType = "fixed" | "negotiable" | "free" | "contact";
 
 export const ADMIN_ROLES: Role[] = ["admin", "superadmin"];

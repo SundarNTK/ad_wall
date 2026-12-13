@@ -150,7 +150,7 @@ let lastExpirySweep = 0;
 
 export async function searchAds(params: ListParams, includeAll = false) {
   // Public listings repeat a lot (same category, same page), so they are cached for a few seconds. Admin lists are always live.
-  if (!includeAll) return cached(`list:${JSON.stringify(params)}`, 20_000, () => searchAdsUncached(params, false));
+  if (!includeAll) return cached(`list:${JSON.stringify(params)}`, 45_000, () => searchAdsUncached(params, false));
   return searchAdsUncached(params, true);
 }
 
@@ -223,7 +223,7 @@ async function searchAdsUncached(params: ListParams, includeAll: boolean) {
   }
   const page = Math.max(1, num(params.page) || 1);
   const limit = includeAll ? ([10, 25, 50, 100].includes(Number(params.limit)) ? Number(params.limit) : 10) : 12;
-  const sort: Record<string, 1 | -1> = params.sort === "price_asc" ? { price: 1 } : params.sort === "price_desc" ? { price: -1 } : { isFeatured: -1, createdAt: -1 };
+  const sort: Record<string, 1 | -1> = params.sort === "price_asc" ? { price: 1 } : params.sort === "price_desc" ? { price: -1 } : { isFeatured: -1, promoRank: -1, createdAt: -1 };
   const [total, rows, maps] = await Promise.all([
     Ad.countDocuments(filter),
     Ad.find(filter)
@@ -240,6 +240,25 @@ async function searchAdsUncached(params: ListParams, includeAll: boolean) {
     total,
     page,
     pages: Math.max(1, Math.ceil(total / limit)),
+  };
+}
+
+function presentCampaign(campaign: Record<string, unknown> | undefined, reveal: boolean) {
+  if (!campaign || !campaign.mediaType) return null;
+  const snap = (campaign.snapshot || {}) as Record<string, string>;
+  const media = String(campaign.mediaType);
+  return {
+    mediaType: media,
+    planName: snap.planName || "",
+    siteName: snap.sitePlaceName || "",
+    placeName: snap.flexPlaceName || snap.sitePlaceName || "",
+    placeCity: snap.flexPlaceCity || "",
+    placeLocation: snap.flexPlaceLocation || "",
+    placeImage: snap.flexPlaceImage || snap.sitePlaceImage || "",
+    sizeLabel: snap.sizeLabel || "",
+    durationLabel: snap.durationLabel || "",
+    startsAt: campaign.startsAt ? new Date(campaign.startsAt as string).toISOString() : null,
+    ...(reveal ? { ids: { sitePlaceId: campaign.sitePlace ? String(campaign.sitePlace) : "", flexPlaceId: campaign.flexPlace ? String(campaign.flexPlace) : "", flexSizeId: campaign.flexSize ? String(campaign.flexSize) : "", durationId: campaign.duration ? String(campaign.duration) : "", promotionId: campaign.promotion ? String(campaign.promotion) : "" }, total: Number(campaign.total || 0), lines: campaign.lines || [], paymentStatus: campaign.paymentStatus || "unpaid" } : {}),
   };
 }
 
@@ -275,6 +294,8 @@ export function presentAd(ad: Record<string, unknown>, reveal = false, withConta
     views: ad.views || 0,
     isPrivateSeller: ad.isPrivateSeller,
     isFeatured: ad.isFeatured,
+    promoRank: Number(ad.promoRank || 0),
+    campaign: presentCampaign(ad.campaign as Record<string, unknown> | undefined, reveal),
     durationDays: ad.durationDays,
     userId: ad.user ? String((ad.user as { _id?: unknown })._id || ad.user) : undefined,
     category: category?.name ? { id: String(category._id), name: category.name, slug: category.slug, icon: category.icon } : null,

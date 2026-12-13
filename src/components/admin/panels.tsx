@@ -36,17 +36,22 @@ const cap = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
 type Row = Record<string, unknown> & { _id?: string; id?: string };
 
+/** Remembers the last answer for every address so going back to a screen, paging and filtering feel instant while fresh data loads. */
+const memo = new Map<string, unknown>();
+
 function useLoad<T>(url: string) {
-  const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<T | null>(() => (memo.get(url) as T | undefined) ?? null);
+  const [loading, setLoading] = useState(() => !memo.has(url));
   const [version, setVersion] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
+    if (memo.has(url)) setData(memo.get(url) as T);
+    else setLoading(true);
     api<T>(url).then((result) => {
       if (cancelled) return;
       if (!result.success) toast.error(result.message);
-      setData(result.data || null);
+      else memo.set(url, result.data || null);
+      setData(result.data ?? (memo.get(url) as T | undefined) ?? null);
       setLoading(false);
     });
     return () => {
@@ -93,7 +98,7 @@ function CountUp({ value }: { value: number }) {
 
 function adTone(status: string): "good" | "wait" | "bad" | "muted" {
   if (status === "live") return "good";
-  if (status === "pending") return "wait";
+  if (status === "pending" || status === "approved") return "wait";
   if (status === "rejected") return "bad";
   return "muted";
 }
@@ -350,7 +355,7 @@ export function AdsPanel({ pendingOnly = false }: { pendingOnly?: boolean }) {
         {!pendingOnly && (
           <FilterSelect value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }}>
             <option value="all">All statuses</option>
-            {["pending", "live", "rejected", "expired"].map((item) => <option key={item} value={item}>{cap(item)}</option>)}
+            {["pending", "approved", "live", "rejected", "expired"].map((item) => <option key={item} value={item}>{item === "approved" ? "Awaiting payment" : cap(item)}</option>)}
           </FilterSelect>
         )}
         <input value={category} onChange={(event) => { setCategory(event.target.value); setPage(1); }} placeholder="Category slug" className={filterInput} />

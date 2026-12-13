@@ -24,6 +24,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // lets a second dev instance run beside the main one without sharing build files
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
   experimental: { optimizePackageImports: ["framer-motion", "recharts"] },
   serverExternalPackages: ["mongoose", "bcryptjs", "nodemailer", "cloudinary"],

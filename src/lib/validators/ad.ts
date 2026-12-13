@@ -33,6 +33,16 @@ export const adInputSchema = z
     lng: z.number().min(-180).max(180).nullable().optional(),
     durationDays: z.coerce.number({ invalid_type_error: "Choose how long the ad stays live" }).int().positive("Choose how long the ad stays live"),
     isPrivateSeller: z.boolean().default(true),
+    campaign: z
+      .object({
+        mediaType: z.enum(["site", "flex", "both", "billboard"]),
+        sitePlaceId: z.string().optional().or(z.literal("")),
+        flexPlaceId: z.string().optional().or(z.literal("")),
+        flexSizeId: z.string().optional().or(z.literal("")),
+        durationId: z.string().optional().or(z.literal("")),
+        promotionId: z.string().optional().or(z.literal("")),
+      })
+      .optional(),
     website: z.string().optional(),
   })
   .refine((data) => data.priceType === "contact" || data.priceType === "free" || typeof data.price === "number", {

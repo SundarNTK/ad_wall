@@ -7,6 +7,7 @@ import { Home } from "lucide-react";
 import { toast } from "@/components/shared/feedback";
 import { api, priceLabel, when } from "@/lib/client";
 import type { PublicAd, SessionUser } from "@/types";
+import { MEDIA_LABEL, money } from "@/lib/pricing";
 
 type MessageItem = { _id: string; fromName: string; fromEmail: string; body: string; isRead: boolean; createdAt: string; ad?: { title?: string; slug?: string } };
 type SearchItem = { _id: string; label: string; query: Record<string, string> };
@@ -51,10 +52,10 @@ export function AccountPanel({ tab }: { tab: string }) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <Link href="/" className="mb-3 inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-primary"><Home className="h-4 w-4" /> Home</Link>
-      <h1 className="text-3xl font-semibold">Your account</h1>
-      <div className="mt-4 flex flex-wrap gap-2">
+      <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl"><span className="text-gradient">Your account</span></h1>
+      <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap">
         {[["ads", "My Ads"], ["favorites", "Favorites"], ["messages", "Messages"], ["searches", "Saved searches"], ["settings", "Settings"]].map(([key, label]) => (
-          <Link key={key} href={key === "ads" ? "/account" : `/account?tab=${key}`} className={`rounded-full px-4 py-2 text-sm ${current === key ? "bg-primary text-primary-foreground" : "border"}`}>{label}</Link>
+          <Link key={key} href={key === "ads" ? "/account" : `/account?tab=${key}`} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition active:scale-95 ${current === key ? "bg-aurora text-white shadow-glow" : "border bg-card/80 hover:border-primary/50 hover:text-primary"}`}>{label}</Link>
         ))}
       </div>
       {current === "ads" && (
@@ -62,16 +63,25 @@ export function AccountPanel({ tab }: { tab: string }) {
           {ads.length === 0 && <p className="rounded-2xl border border-dashed p-8 text-center text-muted-foreground">You have not posted an ad yet.</p>}
           {ads.map((ad) => {
             const expiring = ad.expiresAt && new Date(ad.expiresAt).getTime() - Date.now() < 3 * 86400000;
+            const c = ad.campaign;
+            const label = ad.status === "approved" ? "Approved · pay to publish" : ad.status === "pending" ? "Waiting for approval" : ad.status === "live" ? "Live" : ad.status;
+            const tone = ad.status === "live" ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" : ad.status === "approved" ? "bg-amber-500/20 text-amber-800 dark:text-amber-300" : ad.status === "pending" ? "bg-sky-500/15 text-sky-700 dark:text-sky-300" : ad.status === "rejected" ? "bg-rose-500/15 text-rose-700 dark:text-rose-300" : "bg-muted text-muted-foreground";
             return (
-              <article key={ad.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4">
-                <div>
-                  <Link href={`/ad/${ad.slug}`} className="font-medium">{ad.title}</Link>
-                  <p className="text-sm text-muted-foreground">{priceLabel(ad.price, ad.priceType)} · {ad.views || 0} views · {ad.status} · expires {when(ad.expiresAt)}</p>
-                  {ad.rejectReason && <p className="text-sm text-danger">{ad.rejectReason}</p>}
+              <article key={ad.id} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-card p-4 transition hover:shadow-soft">
+                <div className="flex min-w-0 flex-1 items-center gap-4">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {ad.images?.[0] ? <img src={ad.images[0].url} alt="" className="h-20 w-28 shrink-0 rounded-xl object-cover" /> : <div className="h-20 w-28 shrink-0 rounded-xl bg-muted" />}
+                  <div className="min-w-0">
+                    <Link href={`/ad/${ad.slug}`} className="line-clamp-1 font-semibold">{ad.title}</Link>
+                    <p className="text-sm text-muted-foreground">{priceLabel(ad.price, ad.priceType)} · {ad.views || 0} views{ad.status === "live" ? ` · runs until ${when(ad.expiresAt)}` : ""}</p>
+                    {c && <p className="text-xs text-muted-foreground">{MEDIA_LABEL[c.mediaType]} · {c.durationLabel}{c.planName ? ` · ${c.planName}` : ""}{c.placeName ? ` · ${c.placeName}` : ""}{c.total ? ` · ${money(c.total)}${c.paymentStatus === "paid" ? " paid" : ""}` : ""}</p>}
+                    {ad.rejectReason && <p className="mt-1 text-sm text-danger">{ad.rejectReason}</p>}
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-2 text-sm">
-                  <span className="rounded-full bg-muted px-2 py-1">{ad.status}</span>
-                  <Link className="rounded-full border px-3 py-1" href={`/post?edit=${ad.id}`}>Edit</Link>
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <span className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${tone}`}>{label}</span>
+                  {ad.status === "approved" && <Link className="btn-shine rounded-full bg-aurora px-4 py-1.5 font-semibold text-white shadow-glow" href={`/pay/${ad.id}`}>Pay {c?.total ? money(c.total) : ""} now</Link>}
+                  {ad.status !== "approved" && <Link className="rounded-full border px-3 py-1" href={`/post?edit=${ad.id}`}>Edit</Link>}
                   <button className="rounded-full border px-3 py-1" onClick={() => act(`/api/ads/${ad.id}`, { method: "DELETE" })}>Delete</button>
                   {ad.status === "live" && expiring && <button className="rounded-full bg-accent px-3 py-1 text-accent-foreground" onClick={() => act(`/api/ads/${ad.id}/renew`, { method: "POST" })}>Renew</button>}
                   {ad.status === "expired" && <button className="rounded-full bg-primary px-3 py-1 text-primary-foreground" onClick={() => act(`/api/ads/${ad.id}/republish`, { method: "POST" })}>Republish</button>}

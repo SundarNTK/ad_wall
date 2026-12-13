@@ -7,6 +7,9 @@ import { motion } from "framer-motion";
 import { toast } from "@/components/shared/feedback";
 import { ChevronLeft, ChevronRight, Flag, Heart, Mail, MapPin, Phone, Share2 } from "lucide-react";
 import { api, priceLabel, when } from "@/lib/client";
+import { PromoBanner } from "@/components/customer/promo-banner";
+import { MEDIA_LABEL } from "@/lib/pricing";
+import { tierOf } from "@/lib/tiers";
 import { AdCard } from "@/components/customer/ad-card";
 import type { PublicAd } from "@/types";
 
@@ -61,7 +64,7 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
   }
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 lg:grid-cols-[1fr_340px]">
+    <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 pb-24 md:pb-8 lg:grid-cols-[1fr_340px]">
       <div>
         <p className="text-sm text-muted-foreground"><Link href="/">Home</Link> / <Link href={`/category/${ad.category?.slug}`}>{ad.category?.name}</Link> / {ad.subCategory?.name}</p>
         {(neighbors?.prev || neighbors?.next) && (
@@ -78,8 +81,8 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
             ) : <span />}
           </div>
         )}
-        <div className="mt-4 overflow-hidden rounded-2xl bg-muted">
-          {images[index] ? <img src={images[index].url} alt="" className="max-h-[520px] w-full cursor-zoom-in object-cover" onClick={() => setLightbox(true)} /> : <div className="grid h-72 place-items-center">No photo</div>}
+        <div className="neon-border mt-4 overflow-hidden rounded-2xl bg-muted shadow-soft">
+          {images[index] ? <img src={images[index].url} alt="" className="max-h-[520px] w-full cursor-zoom-in object-cover transition duration-500 hover:scale-[1.03]" onClick={() => setLightbox(true)} /> : <div className="grid h-72 place-items-center">No photo</div>}
         </div>
         <div className="mt-3 flex gap-2 overflow-x-auto">
           {images.map((image, imageIndex) => (
@@ -90,9 +93,9 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
         </div>
         <div className="mt-6 flex flex-wrap items-start justify-between gap-3">
           <div>
-            {ad.isFeatured && <span className="mb-2 inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-accent-foreground">Featured</span>}
-            <h1 className="text-3xl font-semibold">{ad.title}</h1>
-            <p className="mt-2 text-2xl font-semibold text-primary">{priceLabel(ad.price, ad.priceType)}</p>
+            {tierOf(ad.promoRank) && <span className={`mb-2 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${tierOf(ad.promoRank)?.badge}`}>{tierOf(ad.promoRank)?.name}</span>}
+            <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-4xl">{ad.title}</h1>
+            <p className="text-gradient mt-2 inline-block font-display text-3xl font-extrabold">{priceLabel(ad.price, ad.priceType)}</p>
           </div>
           <div className="flex gap-2">
             <button onClick={toggleFavorite} className="rounded-full border p-2" aria-label="Save favorite"><Heart className={favorite ? "fill-rose-500 text-rose-500" : ""} /></button>
@@ -132,7 +135,24 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
           </div>
         )}
       </div>
-      <aside className="h-fit space-y-4 lg:sticky lg:top-28"><div className="rounded-2xl border bg-card p-5 shadow-soft">
+      <aside className="h-fit space-y-4 lg:sticky lg:top-28">
+        {ad.campaign && (ad.campaign.placeName || ad.campaign.sizeLabel) && (
+          <div className="neon-border overflow-hidden rounded-2xl bg-card shadow-soft">
+            <div className="relative h-36 bg-slate-900">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {ad.campaign.placeImage && <img src={ad.campaign.placeImage} alt={ad.campaign.placeName} className="h-full w-full object-cover" />}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
+              <p className="absolute bottom-2 left-4 right-4 text-xs font-bold uppercase tracking-wider text-white/90">Where this ad runs</p>
+            </div>
+            <div className="space-y-1 p-4 text-sm">
+              <p className="font-display text-base font-bold">{ad.campaign.placeName}</p>
+              {(ad.campaign.placeLocation || ad.campaign.placeCity) && <p className="text-muted-foreground">{[ad.campaign.placeLocation, ad.campaign.placeCity].filter(Boolean).join(", ")}</p>}
+              <p className="text-muted-foreground">{[MEDIA_LABEL[ad.campaign.mediaType], ad.campaign.sizeLabel, ad.campaign.durationLabel].filter(Boolean).join(" · ")}</p>
+              {ad.campaign.planName && ad.campaign.planName !== "Standard" && <p className="pt-1 font-semibold text-primary">{ad.campaign.planName} promotion</p>}
+            </div>
+          </div>
+        )}
+        <div className="neon-border rounded-2xl bg-card p-5 shadow-soft">
         <h2 className="text-lg font-semibold">Contact details</h2>
         <p className="mt-1 text-sm text-muted-foreground">{ad.contactName}{ad.isPrivateSeller ? " · Private seller" : ""}</p>
         <ul className="mt-4 space-y-3 text-sm">
@@ -152,7 +172,14 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
             {!ownPin && <p className="mt-2 text-xs text-muted-foreground">Approximate area: {ad.location?.city}</p>}
           </div>
         )}
+        <PromoBanner variant="post" stacked />
       </aside>
+      {(ad.contactEmail || (ad.showPhone && ad.contactPhone)) && (
+        <div className="glass pb-safe fixed inset-x-0 bottom-[3.9rem] z-30 flex gap-2 border-t px-3 pt-2 md:hidden">
+          {ad.showPhone && ad.contactPhone && <a href={`tel:${ad.contactPhone}`} className="btn-shine bg-aurora inline-flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-sm font-bold text-white shadow-glow active:scale-95"><Phone className="h-4 w-4" /> Call</a>}
+          {ad.contactEmail && <a href={`mailto:${ad.contactEmail}?subject=${encodeURIComponent("Enquiry: " + ad.title)}`} className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border bg-card py-2.5 text-sm font-bold active:scale-95"><Mail className="h-4 w-4 text-primary" /> Email</a>}
+        </div>
+      )}
       {lightbox && images[index] && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-6" onClick={() => setLightbox(false)}>
           <img src={images[index].url} alt="" className="max-h-[90vh] max-w-5xl rounded-2xl object-contain" />

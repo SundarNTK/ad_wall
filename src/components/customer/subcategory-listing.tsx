@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { PromoBanner } from "@/components/customer/promo-banner";
+import { PageHero } from "@/components/customer/page-hero";
 import { CategoryRail } from "@/components/customer/category-rail";
 import { ListingView } from "@/components/customer/listing-controls";
 import { dbConnect } from "@/lib/db";
@@ -21,12 +22,10 @@ export async function SubcategoryListing({ categorySlug, subSlug, initial }: { c
     activeLocations(),
   ]);
   return (
+    <div>
+      <PageHero eyebrow={category?.name || "Listings"} title={sub?.name || "Listings"} subtitle={`${result.total} live ad${result.total === 1 ? "" : "s"} right now.`} crumbs={[{ label: "Home", href: "/" }, { label: category?.name || "Category", href: `/category/${categorySlug}` }, { label: sub?.name || "Listings" }]} compact />
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <p className="text-sm text-muted-foreground">
-        <Link href="/">Home</Link> / <Link href={`/category/${categorySlug}`}>{category?.name}</Link> / {sub?.name}
-      </p>
-      <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{sub?.name || "Listings"}</h1>
-      <div className="mt-6">
+      <div>
         <CategoryRail ads={result.items as PublicAd[]} categoryName={sub?.name || category?.name || "this category"} />
         <ListingView
           basePath={`/category/${categorySlug}/${subSlug}`}
@@ -38,7 +37,9 @@ export async function SubcategoryListing({ categorySlug, subSlug, initial }: { c
           page={result.page}
           pages={result.pages}
         />
+        <PromoBanner variant="post" className="mt-10" />
       </div>
+    </div>
     </div>
   );
 }

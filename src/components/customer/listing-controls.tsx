@@ -82,26 +82,26 @@ export function ListingView({
           <input name={`attr_${field.key}`} defaultValue={initial[`attr_${field.key}`] || ""} className="mt-1 w-full rounded-xl border bg-background px-3 py-2" />
         </label>
       ))}
-      <button className="w-full rounded-full bg-primary py-2.5 text-sm font-semibold text-primary-foreground">Apply filters</button>
+      <button className="btn-shine bg-aurora w-full rounded-full py-2.5 text-sm font-semibold text-white shadow-glow transition active:scale-95">Apply filters</button>
     </form>
   );
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[280px_1fr]">
-      <aside className="sticky top-28 hidden rounded-2xl border bg-card p-4 shadow-soft lg:block">{form}</aside>
+      <aside className="neon-border sticky top-28 hidden rounded-2xl bg-card p-4 shadow-soft lg:block"><h2 className="mb-3 flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider"><SlidersHorizontal className="h-4 w-4 text-primary" /> Filters</h2>{form}</aside>
       <div>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">{total} result{total === 1 ? "" : "s"}</p>
+        <div className="glass mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-2.5 pl-4">
+          <p className="text-sm font-semibold"><span className="text-gradient font-display text-lg font-extrabold">{total}</span> <span className="text-muted-foreground">result{total === 1 ? "" : "s"}</span></p>
           <div className="flex flex-wrap gap-2">
-            <button className="inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm lg:hidden" onClick={() => setOpen(true)}><SlidersHorizontal className="h-4 w-4" /> Filters</button>
+            <button className="inline-flex items-center gap-2 rounded-full bg-aurora px-3.5 py-2 text-sm font-semibold text-white shadow-glow transition active:scale-95 lg:hidden" onClick={() => setOpen(true)}><SlidersHorizontal className="h-4 w-4" /> Filters</button>
             <select aria-label="Sort" className="rounded-full border bg-card px-3 py-2 text-sm" value={initial.sort || "newest"} onChange={(event) => go({ sort: event.target.value })}>
               <option value="newest">Newest</option>
               <option value="price_asc">Price: low to high</option>
               <option value="price_desc">Price: high to low</option>
             </select>
             <div className="rounded-full border p-1 text-sm">
-              <button className={`rounded-full px-3 py-1 ${view === "grid" ? "bg-primary text-primary-foreground" : ""}`} onClick={() => setView("grid")}>Grid</button>
-              <button className={`rounded-full px-3 py-1 ${view === "list" ? "bg-primary text-primary-foreground" : ""}`} onClick={() => setView("list")}>List</button>
+              <button className={`rounded-full px-3 py-1 transition ${view === "grid" ? "bg-primary text-primary-foreground shadow-sm" : "hover:text-primary"}`} onClick={() => setView("grid")}>Grid</button>
+              <button className={`rounded-full px-3 py-1 transition ${view === "list" ? "bg-primary text-primary-foreground shadow-sm" : "hover:text-primary"}`} onClick={() => setView("list")}>List</button>
             </div>
           </div>
         </div>
@@ -110,14 +110,14 @@ export function ListingView({
           {Array.from({ length: Math.min(pages, 8) }).map((_, index) => {
             const number = index + 1;
             const params = new URLSearchParams({ ...initial, page: String(number) });
-            return <a key={number} href={`${basePath}?${params.toString()}`} className={`rounded-full px-3 py-1 text-sm ${number === page ? "bg-primary text-primary-foreground" : "border"}`}>{number}</a>;
+            return <a key={number} href={`${basePath}?${params.toString()}`} className={`min-w-9 rounded-full px-3 py-1.5 text-center text-sm font-semibold transition hover:-translate-y-0.5 ${number === page ? "bg-aurora text-white shadow-glow" : "border bg-card hover:border-primary/50 hover:text-primary"}`}>{number}</a>;
           })}
           {page < pages && <a className="rounded-full border px-3 py-1 text-sm" href={`${basePath}?${new URLSearchParams({ ...initial, page: String(page + 1) }).toString()}`}>Next</a>}
         </nav>
       </div>
       {open && (
         <div className="fixed inset-0 z-50 bg-black/40 lg:hidden" onClick={() => setOpen(false)}>
-          <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-card p-5" onClick={(event) => event.stopPropagation()}>
+          <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-card p-5 pb-8" onClick={(event) => event.stopPropagation()}>
             <div className="mb-3 flex items-center justify-between"><h2 className="font-semibold">Filters</h2><button onClick={() => setOpen(false)}>Close</button></div>
             {form}
           </div>

@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 import { dbConnect } from "./db";
+import { bustCache, cached } from "./cache";
 import { User, type UserDoc } from "@/models/User";
 import { RefreshToken } from "@/models/Engagement";
 import {
@@ -107,11 +108,20 @@ export async function revokeAllSessions(userId: string) {
   await dbConnect();
   await User.updateOne({ _id: userId }, { $inc: { tokenVersion: 1 } });
   await RefreshToken.updateMany({ user: userId, revokedAt: null }, { revokedAt: new Date() });
+  bustCache();
 }
 
-async function userFromPayload(payload: TokenPayload) {
+/** Looks the account up once every few seconds instead of on every request. Account edits call bustCache(), so changes still apply quickly. */
+async function sessionUser(payload: TokenPayload) {
+  return cached(`sess:${payload.sub}:${payload.portal}`, 15_000, async () => {
+    await dbConnect();
+    return User.findById(payload.sub).select("name email phone role status emailVerified avatar tokenVersion deletedAt").lean();
+  });
+}
+
+async function userFromPayload(payload: TokenPayload, fast = false) {
   await dbConnect();
-  const user = await User.findById(payload.sub);
+  const user = fast ? await sessionUser(payload) : await User.findById(payload.sub);
   if (!user || user.deletedAt || user.status !== "active") return null;
   if ((user.tokenVersion || 0) !== payload.tv) return null;
   if (payload.portal === "admin" && !ADMIN_ROLES.includes(user.role as Role)) return null;
@@ -125,8 +135,8 @@ export async function getSession(portal: Portal) {
   try {
     const payload = await readToken(token, "access");
     if (payload.typ !== "access" || payload.portal !== portal) return null;
-    const user = await userFromPayload(payload);
-    return user ? toSession(user) : null;
+    const user = await userFromPayload(payload, true);
+    return user ? toSession(user as never) : null;
   } catch {
     return null;
   }

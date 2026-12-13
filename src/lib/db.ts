@@ -12,7 +12,15 @@ export async function dbConnect() {
   if (!uri) throw new Error("MONGODB_URI is not set");
   if (cached.conn) return cached.conn;
   if (!cached.promise) {
-    cached.promise = mongoose.connect(uri, { bufferCommands: false });
+    cached.promise = mongoose.connect(uri, {
+      bufferCommands: false,
+      // Keep connections open and ready. Opening one to a remote database costs ~400 ms, which made parallel queries slow.
+      minPoolSize: 6,
+      maxPoolSize: 20,
+      maxIdleTimeMS: 5 * 60 * 1000,
+      serverSelectionTimeoutMS: 10_000,
+      compressors: ["zlib"],
+    });
   }
   cached.conn = await cached.promise;
   return cached.conn;

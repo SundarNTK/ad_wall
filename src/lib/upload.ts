@@ -32,3 +32,20 @@ export async function uploadImage(buffer: Buffer, folder: string) {
   const result = await cloudinary.uploader.upload(dataUri, { folder, resource_type: "image" });
   return { url: result.secure_url, publicId: result.public_id };
 }
+
+/**
+ * Stores an image: on Cloudinary when it is configured, otherwise (local development only) on disk
+ * under public/uploads so uploads work without any cloud account. Production still needs Cloudinary.
+ */
+export async function storeImage(buffer: Buffer, mime: string, folder: string, origin: string) {
+  if (cloudinaryReady()) return uploadImage(buffer, folder);
+  if (process.env.NODE_ENV === "production") throw new Error("Image uploads are not configured. Add Cloudinary keys to the environment.");
+  const { mkdir, writeFile } = await import("node:fs/promises");
+  const path = await import("node:path");
+  const ext = TYPES[mime]?.ext || "jpg";
+  const name = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const dir = path.join(process.cwd(), "public", "uploads");
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, name), buffer);
+  return { url: `${origin}/uploads/${name}`, publicId: "" };
+}

@@ -10,6 +10,8 @@ import { api, priceLabel } from "@/lib/client";
 import type { FieldDef, PublicAd, SessionUser } from "@/types";
 import dynamic from "next/dynamic";
 import { Dropdown } from "@/components/shared/dropdown";
+import { PlacementStep, QuoteCard, emptyCampaign, quoteFor, type CampaignDraft } from "@/components/customer/placement-step";
+import { MEDIA_LABEL, money, type AdMasters } from "@/lib/pricing";
 
 const MapPicker = dynamic(() => import("@/components/shared/map-picker").then((mod) => mod.MapPicker), { ssr: false, loading: () => <div className="h-72 animate-pulse rounded-2xl bg-muted" /> });
 
@@ -18,6 +20,7 @@ type Meta = {
   subcategories: { _id: string; name: string; category: string; fields: FieldDef[] }[];
   locations: { _id: string; city: string; state: string; zip?: string; lat?: number; lng?: number }[];
   expiry: { label: string; days: number; isDefault?: boolean }[];
+  advertising?: AdMasters;
 };
 
 type Draft = {
@@ -39,6 +42,7 @@ type Draft = {
   lat: number | null;
   lng: number | null;
   durationDays: number;
+  campaign: CampaignDraft;
   isPrivateSeller: boolean;
   website: string;
 };
@@ -57,7 +61,8 @@ const categoryIcons: Record<string, typeof Car> = {
 const stepMeta = [
   { label: "Category", hint: "Choose where the ad belongs" },
   { label: "Details", hint: "Title, description, and price" },
-  { label: "Photos", hint: "Up to five images" },
+  { label: "Ad creative", hint: "Upload your advertisement artwork" },
+  { label: "Placement & cost", hint: "Choose where, how long and how it is promoted" },
   { label: "Contact", hint: "How buyers can reach you" },
   { label: "Review", hint: "Check everything before posting" },
 ];
@@ -92,6 +97,7 @@ const empty: Draft = {
   lat: null,
   lng: null,
   durationDays: 0,
+  campaign: emptyCampaign,
   isPrivateSeller: true,
   website: "",
 };
@@ -117,6 +123,8 @@ export function PostWizard({ editId }: { editId?: string }) {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [pending, setPending] = useState(false);
   const subs = useMemo(() => meta?.subcategories.filter((item) => item.category === draft.categoryId) || [], [meta, draft.categoryId]);
+  const ads = meta?.advertising && meta.advertising.places.length > 0 && meta.advertising.durations.length > 0 ? meta.advertising : undefined;
+  const quote = useMemo(() => quoteFor(draft.campaign, ads), [draft.campaign, ads]);
   const fields = subs.find((item) => item._id === draft.subCategoryId)?.fields || [];
 
   useEffect(() => {
@@ -133,6 +141,17 @@ export function PostWizard({ editId }: { editId?: string }) {
     api<Meta>("/api/meta").then((result) => {
       if (result.data) {
         setMeta(result.data);
+        const ads = result.data.advertising;
+        if (ads) {
+          setDraft((current) => ({
+            ...current,
+            campaign: {
+              ...current.campaign,
+              durationId: ads.durations.some((item) => item.id === current.campaign.durationId) ? current.campaign.durationId : ads.durations.find((item) => item.days >= 30)?.id || ads.durations[0]?.id || "",
+              promotionId: ads.plans.some((item) => item.id === current.campaign.promotionId) ? current.campaign.promotionId : [...ads.plans].sort((a, b) => a.rank - b.rank)[0]?.id || "",
+            },
+          }));
+        }
         const options = result.data.expiry;
         const fallback = options.find((item) => item.isDefault)?.days || options[0]?.days || 180;
         // Use the admin's Default option, unless the draft already holds an offered value (or this is an edit of an existing ad).
@@ -166,6 +185,7 @@ export function PostWizard({ editId }: { editId?: string }) {
           lat: typeof ad.lat === "number" ? ad.lat : null,
           lng: typeof ad.lng === "number" ? ad.lng : null,
           durationDays: ad.durationDays || 180,
+          campaign: ad.campaign?.ids ? { mediaType: ad.campaign.mediaType, ...ad.campaign.ids } : emptyCampaign,
           isPrivateSeller: ad.isPrivateSeller !== false,
           website: "",
         });
@@ -202,7 +222,7 @@ export function PostWizard({ editId }: { editId?: string }) {
       toast.error("Verify your email before posting an ad");
       return;
     }
-    for (const which of [0, 1, 3]) {
+    for (const which of [0, 1, 3, 4]) {
       const found = problems(which);
       if (found.length) {
         setDirection(which > step ? 1 : -1);
@@ -214,7 +234,8 @@ export function PostWizard({ editId }: { editId?: string }) {
     setPending(true);
     const payload = {
       ...draft,
-      durationDays: draft.durationDays || 180,
+      campaign: ads ? { mediaType: draft.campaign.mediaType, sitePlaceId: draft.campaign.sitePlaceId || undefined, flexPlaceId: draft.campaign.flexPlaceId || undefined, flexSizeId: draft.campaign.flexSizeId || undefined, durationId: draft.campaign.durationId || undefined, promotionId: draft.campaign.promotionId || undefined } : undefined,
+      durationDays: quote && quote.ok ? quote.days : draft.durationDays || 180,
       price: draft.price === "" ? undefined : Number(draft.price),
       attributes: Object.fromEntries(Object.entries(draft.attributes).map(([key, value]) => [key, fields.find((field) => field.key === key)?.type === "number" ? Number(value) : value])),
     };
@@ -232,16 +253,20 @@ export function PostWizard({ editId }: { editId?: string }) {
     }
     localStorage.removeItem("ca_ad_draft");
     const live = /live/i.test(result.message);
+    const adId = (result.data as { id?: string } | undefined)?.id;
+    const status = (result.data as { status?: string } | undefined)?.status;
     const startAgain = () => {
       const fallbackDays = meta?.expiry.find((item) => item.isDefault)?.days || meta?.expiry[0]?.days || 180;
-      setDraft({ ...empty, durationDays: fallbackDays, contactName: user?.name || "", contactEmail: user?.email || "", contactPhone: user?.phone || "" });
+      setDraft({ ...empty, campaign: draft.campaign, durationDays: fallbackDays, contactName: user?.name || "", contactEmail: user?.email || "", contactPhone: user?.phone || "" });
       setDirection(-1);
       setStep(0);
     };
-    toast.send(live ? "Your ad is now live for everyone to see." : "Our team will review it shortly. We will email you as soon as it is approved.", {
-      title: live ? "Your ad is live!" : "Ad submitted!",
+    const payNow = status === "approved" && adId;
+    toast.send(payNow ? "Your ad is approved. Pay now to publish it." : live ? "Your ad is now live for everyone to see." : "Our team will review it shortly. If it needs payment we will email you as soon as it is approved, and you can pay from My Ads.", {
+      title: payNow ? "Ready to pay" : live ? "Your ad is live!" : "Ad submitted for approval!",
       actions: [
-        { label: "View my ads", primary: true, onClick: () => router.push("/account") },
+        ...(payNow ? [{ label: "Pay and publish", primary: true, onClick: () => router.push(`/pay/${adId}`) }] : []),
+        { label: "View my ads", primary: !payNow, onClick: () => router.push("/account") },
         { label: "Post another ad", onClick: startAgain },
         { label: "Go to home", onClick: () => router.push("/") },
       ],
@@ -254,7 +279,8 @@ export function PostWizard({ editId }: { editId?: string }) {
     if (key.startsWith("attributes") || ["title", "description", "price", "priceType"].includes(field)) return 1;
     if (["categoryId", "subCategoryId"].includes(field)) return 0;
     if (field === "images") return 2;
-    return 3;
+    if (key.startsWith("campaign") || field === "campaign" || field === "durationDays") return 3;
+    return 4;
   };
 
   /** Plain-language problems for one step, empty when the step is fine. */
@@ -270,12 +296,19 @@ export function PostWizard({ editId }: { editId?: string }) {
       if ((draft.priceType === "fixed" || draft.priceType === "negotiable") && (draft.price === "" || Number.isNaN(Number(draft.price)))) list.push("Enter a price, or choose Free or Contact for price");
       for (const field of fields) if (field.required && !String(draft.attributes[field.key] ?? "").trim()) list.push(`${field.label} is required for this type of ad`);
     }
-    if (which === 3) {
+    if (which === 3 && ads) {
+      const c = draft.campaign;
+      if ((c.mediaType === "site" || c.mediaType === "both") && !c.sitePlaceId) list.push("Choose a website slot");
+      if (c.mediaType !== "site" && !c.flexPlaceId) list.push(c.mediaType === "billboard" ? "Choose a billboard location" : "Choose a flex location");
+      if (c.mediaType !== "site" && c.flexPlaceId && !c.flexSizeId) list.push("Choose a size");
+      if (!c.durationId) list.push("Choose how long the ad should run");
+    }
+    if (which === 4) {
       if (draft.contactName.trim().length < 2) list.push("Enter the contact name");
       if (!/^\S+@\S+\.\S+$/.test(draft.contactEmail.trim())) list.push("Enter a valid contact email");
       if (!draft.locationId) list.push("Choose a location from the list");
       if (draft.city.trim().length < 2) list.push("Enter the city");
-      if (!draft.durationDays) list.push("Choose how long the ad stays live");
+      if (!ads && !draft.durationDays) list.push("Choose how long the ad stays live");
     }
     return list;
   }
@@ -317,30 +350,30 @@ export function PostWizard({ editId }: { editId?: string }) {
 
   return (
     <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 lg:grid-cols-[1fr_320px]">
-      <div ref={topRef} className="scroll-mt-24 rounded-3xl border bg-card p-5 shadow-soft sm:p-7">
+      <div ref={topRef} className="neon-border scroll-mt-24 rounded-3xl bg-card p-5 shadow-soft sm:p-7">
         <Link href="/" className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition hover:text-primary"><ChevronLeft className="h-4 w-4" /> Back to home</Link>
         {!user?.emailVerified && user && <p className="mb-4 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">Verify your email before this ad can be submitted. <a className="underline" href="/verify-email">Resend verification</a></p>}
-        <ol className="mb-6 grid grid-cols-5 gap-2">
+        <ol className="mb-6 grid grid-cols-6 gap-2">
           {stepMeta.map((item, index) => {
             const done = index < step;
             const current = index === step;
             return (
               <li key={item.label}>
                 <button type="button" disabled={index > step} onClick={() => index < step && go(index)} className="group flex w-full flex-col items-center gap-2 text-center disabled:cursor-default">
-                  <span className={`grid h-9 w-9 place-items-center rounded-full text-sm font-semibold transition ${current ? "bg-primary text-primary-foreground shadow-soft" : done ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground"}`}>
+                  <span className={`grid h-9 w-9 place-items-center rounded-full text-sm font-semibold transition ${current ? "bg-aurora text-white shadow-glow" : done ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground"}`}>
                     {done ? <Check className="h-4 w-4" /> : index + 1}
                   </span>
                   <span className={`hidden text-xs font-medium sm:block ${current ? "text-foreground" : "text-muted-foreground"}`}>{item.label}</span>
                 </button>
                 <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted">
-                  <motion.div className="h-full bg-primary" initial={false} animate={{ width: index <= step ? "100%" : "0%" }} transition={{ duration: 0.35 }} />
+                  <motion.div className="bg-aurora h-full" initial={false} animate={{ width: index <= step ? "100%" : "0%" }} transition={{ duration: 0.35 }} />
                 </div>
               </li>
             );
           })}
         </ol>
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Step {step + 1} of {stepMeta.length}</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">{stepMeta[step].label}</h1>
+        <h1 className="mt-1 font-display text-2xl font-extrabold tracking-tight sm:text-3xl"><span className="text-gradient">{stepMeta[step].label}</span></h1>
         <p className="mb-5 text-sm text-muted-foreground">{stepMeta[step].hint}</p>
         <div className="relative min-h-[280px] overflow-hidden">
         <AnimatePresence mode="wait" custom={direction}>
@@ -406,7 +439,7 @@ export function PostWizard({ editId }: { editId?: string }) {
             <div>
               <label className="grid cursor-pointer place-items-center gap-2 rounded-2xl border border-dashed bg-muted/40 px-4 py-12 text-center transition hover:border-primary hover:bg-primary/5" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); uploadFiles(event.dataTransfer.files); }}>
                 <ImagePlus className="h-8 w-8 text-primary" />
-                <span className="text-sm font-medium">Drag photos here or browse</span>
+                <span className="text-sm font-medium">Drag your ad creative here or browse</span>
                 <span className="text-xs text-muted-foreground">JPG, PNG, or WebP. Up to 5 files, 5 MB each.</span>
                 <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(event) => event.target.files && uploadFiles(event.target.files)} />
               </label>
@@ -424,6 +457,9 @@ export function PostWizard({ editId }: { editId?: string }) {
             </div>
           )}
           {step === 3 && (
+            ads ? <PlacementStep masters={ads} value={draft.campaign} onChange={(partial) => patch({ campaign: { ...draft.campaign, ...partial } })} quote={quote} /> : <p className="text-sm text-muted-foreground">Ad placements are not set up yet. Continue to add your contact details.</p>
+          )}
+          {step === 4 && (
             <div className="space-y-4">
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Contact name"><input value={draft.contactName} onChange={(event) => patch({ contactName: event.target.value })} className={fieldClass} /></Field>
@@ -470,7 +506,7 @@ export function PostWizard({ editId }: { editId?: string }) {
                   onPlace={(place) => patch({ city: place.city || draft.city, zip: place.zip || draft.zip })}
                 />
               </Field>
-              <Field label="How long the ad stays live">
+              {!ads && <Field label="How long the ad stays live">
                 <Dropdown tall value={draft.durationDays} onChange={(event) => patch({ durationDays: Number(event.target.value) })}>
                   {(() => {
                     const options = meta?.expiry || [{ label: "6 months", days: 180 }];
@@ -478,17 +514,24 @@ export function PostWizard({ editId }: { editId?: string }) {
                     return [...options, ...extra].map((option) => <option key={option.days} value={option.days}>{option.label}</option>);
                   })()}
                 </Dropdown>
-              </Field>
+              </Field>}
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.isPrivateSeller} onChange={(event) => patch({ isPrivateSeller: event.target.checked })} /> I am a private seller</label>
               <input value={draft.website} onChange={(event) => patch({ website: event.target.value })} tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" />
             </div>
           )}
-          {step === 4 && (
+          {step === 5 && (
             <div className="space-y-3 text-sm">
               <p className="text-xl font-semibold">{draft.title || "Untitled ad"}</p>
               <p className="text-lg font-semibold text-primary">{priceLabel(Number(draft.price || 0), draft.priceType)}</p>
               <p className="whitespace-pre-wrap leading-6 text-muted-foreground">{draft.description || "No description yet."}</p>
-              <p className="inline-flex items-center gap-1 text-muted-foreground"><MapPin className="h-3.5 w-3.5" /> {draft.city || "Location not set"}{draft.lat !== null ? " · map pin set" : ""} · {draft.images.length} photo{draft.images.length === 1 ? "" : "s"}</p>
+              <p className="inline-flex items-center gap-1 text-muted-foreground"><MapPin className="h-3.5 w-3.5" /> {draft.city || "Location not set"}{draft.lat !== null ? " · map pin set" : ""} · {draft.images.length} creative{draft.images.length === 1 ? "" : "s"}</p>
+              {ads && quote && (
+                <div className="space-y-2 rounded-2xl border bg-muted/30 p-3">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Campaign: {MEDIA_LABEL[draft.campaign.mediaType]}</p>
+                  <QuoteCard quote={quote} compact />
+                  <p className="text-xs text-muted-foreground">After you submit, our team reviews your ad. Once it is approved you pay {quote.ok && quote.total > 0 ? money(quote.total) : "nothing"} and it goes live.</p>
+                </div>
+              )}
             </div>
           )}
         </motion.div>
@@ -496,7 +539,7 @@ export function PostWizard({ editId }: { editId?: string }) {
         </div>
         <div className="mt-6 flex justify-between">
           <button className="inline-flex items-center gap-1 rounded-full border px-4 py-2 text-sm disabled:opacity-40" disabled={step === 0} onClick={() => go(step - 1)}><ChevronLeft className="h-4 w-4" /> Back</button>
-          {step < 4 ? (
+          {step < 5 ? (
             <button className="inline-flex items-center gap-1 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground" onClick={() => go(step + 1)}>Continue <ChevronRight className="h-4 w-4" /></button>
           ) : (
             <button disabled={pending} className="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-accent-foreground disabled:opacity-60" onClick={submit}>{pending ? "Submitting…" : "Submit ad"}</button>
@@ -506,11 +549,12 @@ export function PostWizard({ editId }: { editId?: string }) {
       <aside className="h-fit rounded-3xl border bg-card p-5 shadow-soft lg:sticky lg:top-24">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Live preview</p>
         <motion.div key={draft.images[0]?.url || "empty"} initial={reduceMotion ? false : { opacity: 0.4 }} animate={{ opacity: 1 }} className="mt-3 overflow-hidden rounded-xl bg-muted">
-          {draft.images[0] ? <img src={draft.images[0].url} alt="" className="h-40 w-full object-cover" /> : <div className="grid h-40 place-items-center text-sm text-muted-foreground">Photos appear here</div>}
+          {draft.images[0] ? <img src={draft.images[0].url} alt="" className="h-40 w-full object-cover" /> : <div className="grid h-40 place-items-center text-sm text-muted-foreground">Your ad creative appears here</div>}
         </motion.div>
         <p className="mt-3 text-lg font-semibold text-primary">{priceLabel(Number(draft.price || 0), draft.priceType)}</p>
         <h2 className="font-medium">{draft.title || "Your title"}</h2>
         <p className="inline-flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="h-3.5 w-3.5" /> {draft.city || "Location"}</p>
+        {ads && quote && quote.ok && <div className="mt-4 rounded-xl bg-aurora p-3 text-white"><p className="text-[11px] font-semibold uppercase tracking-wider opacity-80">Campaign cost</p><p className="font-display text-2xl font-extrabold">{quote.total === 0 ? "Free" : money(quote.total)}</p><p className="text-xs opacity-90">{MEDIA_LABEL[draft.campaign.mediaType]} · {quote.days} days{quote.snapshot.planName ? ` · ${quote.snapshot.planName}` : ""}</p></div>}
       </aside>
     </div>
   );

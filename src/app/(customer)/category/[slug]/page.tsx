@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PromoBanner } from "@/components/customer/promo-banner";
+import { PageHero } from "@/components/customer/page-hero";
 import { CategoryRail } from "@/components/customer/category-rail";
 import { ListingView } from "@/components/customer/listing-controls";
 import { dbConnect } from "@/lib/db";
@@ -33,12 +35,15 @@ export default async function CategoryPage({ params, searchParams }: { params: P
     activeSubs(String(category._id)),
   ]);
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
-      <p className="text-sm text-muted-foreground"><Link href="/">Home</Link> / {category.name}</p>
-      <h1 className="mt-2 text-3xl font-semibold">{category.name}</h1>
-      <div className="my-4 flex flex-wrap gap-2">{subs.map((sub) => <Link key={sub.slug} className="rounded-full border px-3 py-1 text-sm" href={`/category/${slug}/${sub.slug}`}>{sub.name}</Link>)}</div>
+    <div>
+      <PageHero eyebrow="Category" title={category.name} subtitle={`${result.total} live ad${result.total === 1 ? "" : "s"} in ${category.name}. Pick a sub-category to narrow it down.`} crumbs={[{ label: "Home", href: "/" }, { label: category.name }]}>
+        <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1 sm:flex-wrap">{subs.map((sub) => <Link key={sub.slug} className="shrink-0 rounded-full border bg-card/80 px-3.5 py-1.5 text-sm font-medium backdrop-blur transition hover:-translate-y-0.5 hover:border-primary/50 hover:text-primary hover:shadow-soft" href={`/category/${slug}/${sub.slug}`}>{sub.name}</Link>)}</div>
+      </PageHero>
+      <div className="mx-auto max-w-7xl px-4 py-8">
       <CategoryRail ads={result.items as PublicAd[]} categoryName={category.name} />
       <ListingView basePath={`/category/${slug}`} initial={initial} fields={[]} locations={locations.map((item) => ({ slug: item.slug, city: item.city, state: item.state }))} ads={result.items as PublicAd[]} total={result.total} page={result.page} pages={result.pages} />
+      <PromoBanner variant="feature" className="mt-10" />
+      </div>
     </div>
   );
 }

@@ -8,6 +8,25 @@ const ImageSchema = new Schema(
   { _id: false },
 );
 
+const CampaignSchema = new Schema(
+  {
+    mediaType: { type: String, enum: ["site", "flex", "both", "billboard"], required: true },
+    sitePlace: { type: Schema.Types.ObjectId, ref: "AdPlace", default: null },
+    flexPlace: { type: Schema.Types.ObjectId, ref: "AdPlace", default: null },
+    flexSize: { type: Schema.Types.ObjectId, ref: "FlexSize", default: null },
+    duration: { type: Schema.Types.ObjectId, ref: "AdDuration", default: null },
+    promotion: { type: Schema.Types.ObjectId, ref: "PromotionPlan", default: null },
+    total: { type: Number, default: 0 },
+    lines: { type: Schema.Types.Mixed, default: [] },
+    /** Names and images copied when the ad is submitted, so listings never need extra lookups. */
+    snapshot: { type: Schema.Types.Mixed, default: {} },
+    paymentStatus: { type: String, enum: ["unpaid", "paid", "free"], default: "unpaid" },
+    payment: { type: Schema.Types.ObjectId, ref: "Payment", default: null },
+    startsAt: { type: Date },
+  },
+  { _id: false },
+);
+
 const AdSchema = new Schema(
   {
     user: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
@@ -31,7 +50,7 @@ const AdSchema = new Schema(
     lng: { type: Number, default: null },
     status: {
       type: String,
-      enum: ["pending", "live", "rejected", "expired", "deleted"],
+      enum: ["pending", "approved", "live", "rejected", "expired", "deleted"],
       default: "pending",
       index: true,
     },
@@ -42,6 +61,8 @@ const AdSchema = new Schema(
     views: { type: Number, default: 0 },
     isPrivateSeller: { type: Boolean, default: true },
     isFeatured: { type: Boolean, default: false },
+    promoRank: { type: Number, default: 0 },
+    campaign: { type: CampaignSchema, default: undefined },
     adNumber: { type: Number, required: true, unique: true, index: true },
   },
   { timestamps: true },
@@ -49,7 +70,11 @@ const AdSchema = new Schema(
 
 AdSchema.index({ title: "text", description: "text" });
 AdSchema.index({ createdAt: -1 });
+AdSchema.index({ status: 1, expiresAt: 1, promoRank: -1, createdAt: -1 });
 AdSchema.index({ status: 1, category: 1, createdAt: -1 });
+AdSchema.index({ status: 1, createdAt: -1 });
+AdSchema.index({ user: 1, status: 1, createdAt: -1 });
+AdSchema.index({ status: 1, location: 1, promoRank: -1, createdAt: -1 });
 
 export type AdDoc = InferSchemaType<typeof AdSchema> & { _id: mongoose.Types.ObjectId };
 export const Ad: Model<AdDoc> = mongoose.models.Ad || mongoose.model("Ad", AdSchema);

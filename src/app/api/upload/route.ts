@@ -1,6 +1,6 @@
 import { fail, ok } from "@/lib/http";
 import { requireUser } from "@/lib/guards";
-import { inspectImage, uploadImage } from "@/lib/upload";
+import { inspectImage, storeImage } from "@/lib/upload";
 import { rateLimit } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/utils";
 
@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   const problem = inspectImage(file, buffer);
   if (problem) return fail(problem, 400);
   try {
-    const image = await uploadImage(buffer, form.get("purpose") === "avatar" ? "classinest/avatars" : "classinest/ads");
+    const image = await storeImage(buffer, file.type, form.get("purpose") === "avatar" ? "classinest/avatars" : "classinest/ads", new URL(req.url).origin);
     return ok("Uploaded", image);
   } catch (error) {
     return fail(error instanceof Error ? error.message : "Upload failed", 500);

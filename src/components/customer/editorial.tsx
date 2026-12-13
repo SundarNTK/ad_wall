@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHero } from "@/components/customer/page-hero";
 import { loadContent } from "@/lib/services/listings";
 
 const fallbacks: Record<string, { title: string; body: string }> = {
@@ -21,10 +22,14 @@ export async function Editorial({ slug }: { slug: string }) {
     /* database optional until seeded */
   }
   return (
-    <article className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl"><span className="text-gradient">{title}</span></h1>
-      <p className="mt-6 whitespace-pre-wrap leading-8 text-muted-foreground">{body}</p>
-    </article>
+    <div>
+      <PageHero eyebrow="AdWall" title={title} crumbs={[{ label: "Home", href: "/" }, { label: title }]} />
+      <article className="mx-auto max-w-3xl px-4 pb-14">
+        <div className="rounded-3xl border bg-card p-6 shadow-soft sm:p-9">
+          <p className="whitespace-pre-wrap text-base leading-8 text-foreground/80">{body}</p>
+        </div>
+      </article>
+    </div>
   );
 }
 

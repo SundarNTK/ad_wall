@@ -5,9 +5,10 @@ import { BrandLogo } from "@/components/shared/brand-logo";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Facebook, Heart, Home, Instagram, LayoutGrid, Linkedin, LogOut, MapPin, Menu, MessageSquare, Moon, Plus, Search, Settings, Sun, UserRound, X, Youtube } from "lucide-react";
+import { ChevronDown, Facebook, Megaphone, Heart, Home, Instagram, LayoutGrid, Linkedin, LogOut, MapPin, Menu, MessageSquare, Moon, Plus, Search, Settings, Sun, UserRound, X, Youtube } from "lucide-react";
 import { useTheme } from "next-themes";
 import { api } from "@/lib/client";
+import { ScrollProgress } from "@/components/customer/fx";
 import type { SessionUser } from "@/types";
 
 type CategoryLink = { name: string; slug: string };
@@ -41,41 +42,44 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
 
   return (
     <header className="glass sticky top-0 z-40 border-b">
-      <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 md:px-6">
+      <div className="mx-auto flex max-w-[1500px] items-center gap-3 px-4 py-3 md:px-6 lg:gap-4">
         <Link href="/" className="shrink-0 transition hover:scale-105 active:scale-95" aria-label={siteName}>
           <Brand siteName={siteName} priority />
         </Link>
-        <form action="/search" className="mx-auto hidden min-w-0 max-w-2xl flex-1 items-center rounded-full border bg-card py-1 pl-4 pr-1 shadow-soft md:flex">
+        <form action="/search" className="mx-auto hidden min-w-0 max-w-3xl flex-1 items-center rounded-full border bg-card py-1 pl-4 pr-1 shadow-soft md:flex">
           <LayoutGrid className="h-4 w-4 shrink-0 text-muted-foreground" />
           <label className="sr-only" htmlFor="nav-category">Category</label>
-          <select id="nav-category" name="category" defaultValue="" className="max-w-[9rem] bg-transparent py-2 pl-2 text-sm outline-none">
+          <select id="nav-category" name="category" defaultValue="" className="max-w-[7.5rem] shrink-0 bg-transparent py-2 pl-2 text-sm outline-none">
             <option value="">All categories</option>
             {categories.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
           </select>
           <span className="mx-2 h-5 w-px bg-border" />
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-          <input name="q" aria-label="Search ads" placeholder="Search for..." className="w-full bg-transparent px-2 py-2 text-sm outline-none" />
-          <span className="mx-1 h-5 w-px bg-border" />
-          <MapPin className="h-4 w-4 shrink-0 text-primary" />
+          <input name="q" aria-label="Search ads" placeholder="Search ads" className="w-full min-w-[5rem] flex-1 bg-transparent px-2 py-2 text-sm outline-none" />
+          <span className="mx-1 hidden h-5 w-px bg-border xl:block" />
+          <MapPin className="hidden h-4 w-4 shrink-0 text-primary xl:block" />
           <label className="sr-only" htmlFor="nav-loc">Location</label>
-          <select id="nav-loc" name="loc" defaultValue={locations.find((item) => item.slug === "pondy")?.slug || locations[0]?.slug || ""} className="max-w-[7rem] bg-transparent py-2 pl-1 text-sm outline-none">
+          <select id="nav-loc" name="loc" defaultValue={locations.find((item) => item.slug === "pondy")?.slug || locations[0]?.slug || ""} className="hidden max-w-[6rem] shrink-0 bg-transparent py-2 pl-1 text-sm outline-none xl:block">
             <option value="">Anywhere</option>
             {locations.map((item) => <option key={item.slug} value={item.slug}>{item.city}</option>)}
           </select>
-          <button className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
-            <Search className="h-4 w-4" /> Search
+          <button aria-label="Search" className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground">
+            <Search className="h-4 w-4" /> <span className="hidden 2xl:inline">Search</span>
           </button>
         </form>
         <div className="ml-auto hidden items-center gap-2 md:flex">
           <Link href="/" className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-2.5 text-sm font-semibold hover:bg-muted">
-            <Home className="h-4 w-4" /> Home
+            <Home className="h-4 w-4" /> <span className="hidden 2xl:inline">Home</span>
+          </Link>
+          <Link href="/advertise" className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-2.5 text-sm font-semibold hover:bg-muted">
+            <Megaphone className="h-4 w-4" /> <span className="hidden 2xl:inline">Advertise</span>
           </Link>
           <button aria-label="Toggle color theme" className="grid h-10 w-10 place-items-center rounded-full border bg-card" onClick={() => setTheme(isDark ? "light" : "dark")}>
             <Sun className="hidden h-4 w-4 dark:block" />
             <Moon className="h-4 w-4 dark:hidden" />
           </button>
           <Link href="/post" className="btn-shine inline-flex items-center gap-1 rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground shadow-sm transition hover:scale-105 active:scale-95">
-            <Plus className="h-4 w-4" /> Post a free ad
+            <Plus className="h-4 w-4" /> Create ad
           </Link>
           {user ? (
             <div className="relative">
@@ -114,6 +118,7 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
           </button>
         </div>
       </div>
+      <ScrollProgress />
       <form action="/search" className="mx-auto flex max-w-7xl gap-2 px-4 pb-3 md:hidden">
         <input name="q" aria-label="Search ads" placeholder="Search for..." className="min-w-0 flex-1 rounded-full border bg-card px-4 py-2 text-sm outline-none" />
         <button className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Search</button>
@@ -128,7 +133,8 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
               </div>
               <div className="grid gap-1">
                 <Link href="/" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2 font-semibold"><Home className="h-4 w-4" /> Home</Link>
-                <Link href="/post" onClick={() => setOpen(false)} className="rounded-full bg-accent px-3 py-2 text-center font-semibold text-accent-foreground">Post a free ad</Link>
+                <Link href="/advertise" onClick={() => setOpen(false)} className="rounded-full border px-3 py-2 text-center font-semibold">Advertise</Link>
+                <Link href="/post" onClick={() => setOpen(false)} className="rounded-full bg-accent px-3 py-2 text-center font-semibold text-accent-foreground">Create ad</Link>
                 {user ? (
                   <>
                     <Link href="/account" onClick={() => setOpen(false)} className="rounded-xl px-3 py-2">My Ads</Link>
@@ -149,7 +155,9 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
 export function Footer({ siteName }: { siteName: string }) {
   return (
     <footer className="relative mt-10 overflow-hidden border-t bg-card/90">
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-primary/10 to-transparent" />
+      <div className="bg-aurora absolute inset-x-0 top-0 h-[3px]" />
+      <div className="pointer-events-none absolute -left-20 top-10 h-56 w-56 animate-drift rounded-full bg-primary/15 blur-3xl" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-primary/10 to-transparent" />
       <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 md:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
         <div>
           <Brand siteName={siteName} />
@@ -169,6 +177,7 @@ export function Footer({ siteName }: { siteName: string }) {
           <p className="font-display text-sm font-bold">About</p>
           <div className="mt-3 grid gap-2 text-sm text-muted-foreground">
             <Link href="/about" className="hover:text-foreground">About us</Link>
+            <Link href="/advertise" className="hover:text-foreground">Advertise</Link>
             <Link href="/help" className="hover:text-foreground">Help / FAQ</Link>
             <Link href="/safety" className="hover:text-foreground">Safety tips</Link>
             <Link href="/locations" className="hover:text-foreground">Locations</Link>
@@ -183,7 +192,10 @@ export function Footer({ siteName }: { siteName: string }) {
             <Link href="/post" className="hover:text-foreground">Post an ad</Link>
           </div>
         </div>
-        <p className="text-sm text-muted-foreground">Meet in public, never wire money to a stranger, and keep conversations on the platform until you trust the seller.</p>
+        <div>
+          <p className="text-sm text-muted-foreground">Meet in public, never wire money to a stranger, and verify the item before you pay.</p>
+          <Link href="/post" className="btn-shine bg-aurora mt-4 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-white shadow-glow transition hover:scale-105 active:scale-95"><Plus className="h-4 w-4" /> Create your ad</Link>
+        </div>
       </div>
     </footer>
   );

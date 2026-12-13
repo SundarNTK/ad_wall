@@ -2,22 +2,29 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
+import { Billboard } from "@/components/customer/billboard";
+import type { PublicAd } from "@/types";
 import { ArrowRight, BadgeCheck, Car, Home, MapPin, Search, ShieldCheck, Sparkles, Zap } from "lucide-react";
 
-const words = ["Cars", "Homes", "Jobs", "Pets", "Services", "Deals"];
+const words = ["Cars", "Homes", "Jobs", "Pets", "Gigs", "Deals"];
 
-export function HomeHero({ popular }: { popular: { name: string; slug: string }[] }) {
+export function HomeHero({ popular, ads = [] }: { popular: { name: string; slug: string }[]; ads?: PublicAd[] }) {
   const reduce = useReducedMotion();
+  const withImage = ads.filter((ad) => ad.images?.[0]?.url);
+  const top = withImage.filter((ad) => (ad.promoRank || 0) >= 3);
+  const promoted = withImage.filter((ad) => (ad.promoRank || 0) >= 2);
+  const showcase = (top.length >= 2 ? top : promoted.length >= 2 ? promoted : withImage).slice(0, 5);
   return (
     <section className="relative isolate overflow-hidden">
       <div className="pointer-events-none absolute inset-0 -z-10">
+        <div className="grid-bg absolute inset-0" />
         <div className="absolute -left-24 -top-24 h-72 w-72 animate-drift rounded-full bg-primary/25 blur-3xl sm:h-96 sm:w-96" />
         <div className="absolute -right-16 top-10 h-64 w-64 animate-drift rounded-full bg-pink-400/25 blur-3xl [animation-delay:-5s] sm:h-80 sm:w-80" />
         <div className="absolute bottom-0 left-1/3 h-56 w-56 animate-drift rounded-full bg-amber-300/25 blur-3xl [animation-delay:-9s]" />
       </div>
 
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-10 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[1.15fr_0.85fr] lg:pb-14 lg:pt-16">
-        <div>
+        <div className="min-w-0">
           <motion.span
             initial={reduce ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -37,11 +44,12 @@ export function HomeHero({ popular }: { popular: { name: string; slug: string }[
             className="mt-5 font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl"
           >
             Buy, sell &amp; rent{" "}
-            <span className="relative inline-block h-[1.12em] w-[5.2ch] overflow-hidden align-bottom sm:w-[5.6ch]">
+            <span className="relative inline-block align-baseline [clip-path:inset(-0.06em_-0.1em)]">
+              <span aria-hidden className="invisible">Homes</span>
               {words.map((word, index) => (
                 <span
                   key={word}
-                  className="text-gradient absolute inset-0 opacity-0"
+                  className="text-gradient absolute left-0 top-0 whitespace-nowrap opacity-0"
                   style={reduce ? (index === 0 ? { opacity: 1 } : undefined) : { animation: `wordIn ${words.length * 2.2}s ${index * 2.2}s infinite` }}
                 >
                   {word}
@@ -102,7 +110,9 @@ export function HomeHero({ popular }: { popular: { name: string; slug: string }[
           </motion.div>
         </div>
 
-        {/* Floating showcase (decorative) */}
+        {showcase.length > 0 ? (
+          <div className="min-w-0"><Billboard ads={showcase} /></div>
+        ) : (
         <div aria-hidden className="relative mx-auto hidden h-[26rem] w-full max-w-md lg:block">
           <div className="absolute inset-6 rounded-[2.5rem] bg-aurora opacity-90 shadow-glow" />
           <motion.div
@@ -129,6 +139,7 @@ export function HomeHero({ popular }: { popular: { name: string; slug: string }[
           </motion.div>
           <span className="absolute right-4 top-4 inline-flex animate-float items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-slate-900 shadow-soft [animation-delay:-1.5s]"><Sparkles className="h-3.5 w-3.5 text-amber-500" /> New today</span>
         </div>
+        )}
       </div>
     </section>
   );

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHero } from "@/components/customer/page-hero";
 import { FaqList } from "@/components/customer/faq-list";
 import { loadContent } from "@/lib/services/listings";
 
@@ -19,9 +20,9 @@ export default async function HelpPage() {
     items = fallback;
   }
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="text-4xl font-semibold">Help / FAQ</h1>
-      <FaqList items={items} />
+    <div>
+      <PageHero eyebrow="Support" title="Help / FAQ" subtitle="Quick answers to the most common questions." crumbs={[{ label: "Home", href: "/" }, { label: "Help" }]} />
+      <div className="mx-auto max-w-3xl px-4 pb-12"><FaqList items={items} /></div>
     </div>
   );
 }

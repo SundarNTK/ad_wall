@@ -7,6 +7,23 @@ export type FieldDef = {
   filterable?: boolean;
 };
 
+export type PublicCampaign = {
+  mediaType: "site" | "flex" | "both" | "billboard";
+  planName: string;
+  siteName: string;
+  placeName: string;
+  placeCity: string;
+  placeLocation: string;
+  placeImage: string;
+  sizeLabel: string;
+  durationLabel: string;
+  ids?: { sitePlaceId: string; flexPlaceId: string; flexSizeId: string; durationId: string; promotionId: string };
+  total?: number;
+  lines?: { key: string; label: string; detail?: string; amount: number }[];
+  paymentStatus?: "unpaid" | "paid" | "free";
+  startsAt?: string | null;
+};
+
 export type PublicAd = {
   id: string;
   adNumber: number;
@@ -34,6 +51,8 @@ export type PublicAd = {
   views?: number;
   isPrivateSeller?: boolean;
   isFeatured?: boolean;
+  promoRank?: number;
+  campaign?: PublicCampaign | null;
   durationDays?: number;
   userId?: string;
   category?: { id: string; name: string; slug: string; icon?: string } | null;

@@ -28,5 +28,8 @@ const UserSchema = new Schema(
   { timestamps: true },
 );
 
+UserSchema.index({ role: 1, deletedAt: 1, createdAt: -1 });
+UserSchema.index({ createdAt: -1 });
+
 export type UserDoc = InferSchemaType<typeof UserSchema> & { _id: mongoose.Types.ObjectId };
 export const User: Model<UserDoc> = mongoose.models.User || mongoose.model("User", UserSchema);

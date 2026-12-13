@@ -68,6 +68,11 @@ const RefreshSchema = new Schema(
 );
 
 export const Message = mongoose.models.Message || mongoose.model("Message", MessageSchema);
+MessageSchema.index({ createdAt: -1 });
+MessageSchema.index({ toUser: 1, createdAt: -1 });
+ReportSchema.index({ createdAt: -1 });
+ReportSchema.index({ status: 1, createdAt: -1 });
+
 export const Report = mongoose.models.Report || mongoose.model("Report", ReportSchema);
 export const Favorite = mongoose.models.Favorite || mongoose.model("Favorite", FavoriteSchema);
 export const SavedSearch = mongoose.models.SavedSearch || mongoose.model("SavedSearch", SavedSearchSchema);

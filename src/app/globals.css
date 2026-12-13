@@ -152,3 +152,65 @@ body {
   4%, 14% { opacity: 1; transform: translateY(0); }
   18%, 100% { opacity: 0; transform: translateY(-60%); }
 }
+
+/* ===== Futuristic layer (customer site) ===== */
+.grid-bg {
+  background-image:
+    linear-gradient(to right, hsl(var(--foreground) / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--foreground) / 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
+}
+
+/* Cursor-following spotlight on cards: set --mx / --my from JS */
+.spotlight { position: relative; }
+.spotlight::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), hsl(var(--primary) / 0.16), transparent 45%);
+  transition: opacity .3s ease;
+}
+.spotlight:hover::before { opacity: 1; }
+
+/* Animated gradient border */
+.neon-border:not(.sticky):not(.absolute):not(.fixed) { position: relative; }
+.neon-border::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: linear-gradient(120deg, #6366f1, #ec4899, #f59e0b, #22d3ee, #6366f1); background-size: 300% 300%;
+  animation: gradientShift 6s linear infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: .85;
+}
+
+.glow-text { text-shadow: 0 0 32px hsl(var(--primary) / 0.45); }
+
+.ticker-mask { -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
+.ticker-track { animation: marquee 40s linear infinite; width: max-content; }
+.ticker-mask:hover .ticker-track { animation-play-state: paused; }
+
+.scroll-bar { transform-origin: 0 50%; }
+
+/* Friendlier form controls across the customer site */
+.site-bg input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.site-bg select,
+.site-bg textarea { transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease; }
+.site-bg input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+.site-bg select:focus,
+.site-bg textarea:focus { border-color: hsl(var(--primary) / 0.7); box-shadow: 0 0 0 4px hsl(var(--primary) / 0.14); outline: none; }
+
+@keyframes riseIn { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
+.rise-in { animation: riseIn .6s cubic-bezier(.2,.8,.2,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .neon-border::after, .ticker-track, .rise-in { animation: none !important; }
+}
+
+/* ===== Advertising layer ===== */
+@keyframes kenburns { from { transform: scale(1.02); } to { transform: scale(1.14); } }
+.kenburns { animation: kenburns 9s ease-out both; }
+@keyframes progressFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.progress-fill { transform-origin: 0 50%; animation: progressFill var(--dur, 5500ms) linear both; }
+@keyframes badgePulse { 0%,100% { box-shadow: 0 0 0 0 rgba(251,146,60,.55); } 50% { box-shadow: 0 0 0 7px rgba(251,146,60,0); } }
+.badge-pulse { animation: badgePulse 2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .kenburns, .progress-fill, .badge-pulse { animation: none !important; } }

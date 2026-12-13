@@ -67,7 +67,7 @@ export async function api<T>(url: string, init?: RequestInit): Promise<ApiResult
 export function priceLabel(price: number, type: string) {
   if (type === "free") return "Free";
   if (type === "contact") return "Contact";
-  const formatted = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(price || 0);
+  const formatted = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(price || 0);
   return type === "negotiable" ? `${formatted} · negotiable` : formatted;
 }
 

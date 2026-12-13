@@ -1,3 +1,4 @@
+import { cached } from "@/lib/cache";
 import { dbConnect } from "@/lib/db";
 import { User } from "@/models/User";
 import { Ad } from "@/models/Ad";
@@ -24,33 +25,36 @@ async function activeSuperadmins(exceptId?: string) {
 }
 
 export async function dashboardStats() {
+  return cached("admin-stats", 20_000, loadDashboardStats);
+}
+
+async function loadDashboardStats() {
   await dbConnect();
   const since = new Date(Date.now() - 30 * 86400000);
   const startToday = new Date();
   startToday.setHours(0, 0, 0, 0);
-  const [customers, admins, pending, live, rejected, expired, today, openReports, messages, perDay, perCategory, recentAds, recentReports] =
-    await Promise.all([
-      User.countDocuments({ role: "customer", deletedAt: null }),
-      User.countDocuments({ role: { $in: ["admin", "superadmin"] }, deletedAt: null }),
-      Ad.countDocuments({ status: "pending" }),
-      Ad.countDocuments({ status: "live" }),
-      Ad.countDocuments({ status: "rejected" }),
-      Ad.countDocuments({ status: "expired" }),
-      Ad.countDocuments({ createdAt: { $gte: startToday }, status: { $ne: "deleted" } }),
-      Report.countDocuments({ status: "open" }),
-      Message.countDocuments(),
-      Ad.aggregate([
-        { $match: { createdAt: { $gte: since }, status: { $ne: "deleted" } } },
-        { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } }, count: { $sum: 1 } } },
-        { $sort: { _id: 1 } },
-      ]),
-      Ad.aggregate([
-        { $match: { status: { $ne: "deleted" } } },
-        { $group: { _id: "$category", count: { $sum: 1 } } },
-      ]),
-      Ad.find({ status: { $ne: "deleted" } }).sort({ createdAt: -1 }).limit(6).populate("category", "name").lean(),
-      Report.find().sort({ createdAt: -1 }).limit(6).populate("ad", "title slug").lean(),
-    ]);
+  const [byStatus, byRole, openReports, messages, perDay, perCategory, recentAds, recentReports] = await Promise.all([
+    Ad.aggregate([{ $group: { _id: "$status", count: { $sum: 1 }, today: { $sum: { $cond: [{ $and: [{ $gte: ["$createdAt", startToday] }, { $ne: ["$status", "deleted"] }] }, 1, 0] } } } }]),
+    User.aggregate([{ $match: { deletedAt: null } }, { $group: { _id: "$role", count: { $sum: 1 } } }]),
+    Report.countDocuments({ status: "open" }),
+    Message.estimatedDocumentCount(),
+    Ad.aggregate([
+      { $match: { createdAt: { $gte: since }, status: { $ne: "deleted" } } },
+      { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } }, count: { $sum: 1 } } },
+      { $sort: { _id: 1 } },
+    ]),
+    Ad.aggregate([{ $match: { status: { $ne: "deleted" } } }, { $group: { _id: "$category", count: { $sum: 1 } } }]),
+    Ad.find({ status: { $ne: "deleted" } }).sort({ createdAt: -1 }).limit(6).select("title status createdAt category").populate("category", "name").lean(),
+    Report.find().sort({ createdAt: -1 }).limit(6).populate("ad", "title slug").lean(),
+  ]);
+  const statusCount = (name: string) => byStatus.find((row) => row._id === name)?.count || 0;
+  const customers = byRole.find((row) => row._id === "customer")?.count || 0;
+  const admins = (byRole.find((row) => row._id === "admin")?.count || 0) + (byRole.find((row) => row._id === "superadmin")?.count || 0);
+  const pending = statusCount("pending");
+  const live = statusCount("live");
+  const rejected = statusCount("rejected");
+  const expired = statusCount("expired");
+  const today = byStatus.reduce((sum, row) => sum + (row.today || 0), 0);
   const categories = await Category.find().lean();
   const names = new Map(categories.map((item) => [String(item._id), item.name]));
   return {
@@ -79,7 +83,7 @@ export async function dashboardStats() {
 /** When an account is suspended its ads must stop showing. They go to "rejected" so an admin can re-approve them if the account is restored. */
 async function suspendAdsOf(userId: unknown) {
   await Ad.updateMany(
-    { user: userId, status: { $in: ["live", "pending"] } },
+    { user: userId, status: { $in: ["live", "pending", "approved"] } },
     { status: "rejected", isFeatured: false, rejectReason: "Posted from an account that was suspended." },
   );
 }
@@ -91,16 +95,36 @@ export async function moderateAd(actor: SessionUser, id: string, action: string,
   const owner = ad.user as unknown as { email?: string; name?: string; _id?: unknown };
   if (action === "approve") {
     if (ad.status === "live") return { status: 409, message: "This ad is already approved and live." };
-    const wasLive = Boolean(ad.expiresAt && ad.expiresAt.getTime() > Date.now());
-    ad.status = "live";
+    if (ad.status === "approved") return { status: 409, message: "This ad is already approved. It is waiting for the customer's payment." };
     ad.rejectReason = "";
-    // Keep an unexpired date (e.g. a live ad that went back to review after an edit) so edits cannot be used to extend an ad.
-    if (!wasLive) ad.expiresAt = new Date(Date.now() + (ad.durationDays || 180) * 86400000);
-    if (owner.email) {
-      try {
-        await sendPlainEmail(owner.email, "Your ad is live", [`Hello ${owner.name || "there"},`, `Good news: “${ad.title}” was approved and is now live on the marketplace.`]);
-      } catch {
-        // an email problem must not block moderation
+    const campaign = ad.campaign;
+    const owes = Boolean(campaign?.mediaType) && Number(campaign?.total || 0) > 0 && campaign?.paymentStatus !== "paid";
+    if (owes) {
+      // Approved by admin, now the customer pays; payment is what publishes the ad.
+      ad.status = "approved";
+      if (owner.email) {
+        try {
+          await sendPlainEmail(owner.email, "Your ad is approved. Pay to publish it", [`Hello ${owner.name || "there"},`, `“${ad.title}” was approved. Complete the payment of ₹${Number(campaign?.total || 0).toLocaleString("en-IN")} from My Ads to publish it.`]);
+        } catch {
+          // an email problem must not block moderation
+        }
+      }
+    } else {
+      const wasLive = Boolean(ad.expiresAt && ad.expiresAt.getTime() > Date.now());
+      ad.status = "live";
+      // Keep an unexpired date (e.g. a live ad that went back to review after an edit) so edits cannot be used to extend an ad.
+      if (!wasLive) ad.expiresAt = new Date(Date.now() + (ad.durationDays || 180) * 86400000);
+      if (campaign?.mediaType) {
+        ad.isFeatured = (ad.promoRank || 0) >= 1;
+        if (campaign.paymentStatus !== "paid") campaign.paymentStatus = "free";
+        if (!campaign.startsAt) campaign.startsAt = new Date();
+      }
+      if (owner.email) {
+        try {
+          await sendPlainEmail(owner.email, "Your ad is live", [`Hello ${owner.name || "there"},`, `Good news: “${ad.title}” was approved and is now live on the marketplace.`]);
+        } catch {
+          // an email problem must not block moderation
+        }
       }
     }
   } else if (action === "reject") {
