@@ -18,7 +18,7 @@ const MapPicker = dynamic(() => import("@/components/shared/map-picker").then((m
 
 type Meta = {
   categories: { _id: string; name: string; slug: string }[];
-  subcategories: { _id: string; name: string; category: string; fields: FieldDef[] }[];
+  subcategories: { _id: string; name: string; slug?: string; category: string; fields: FieldDef[] }[];
   locations: { _id: string; city: string; state: string; zip?: string; lat?: number; lng?: number }[];
   expiry: { label: string; days: number; isDefault?: boolean }[];
   advertising?: AdMasters;
@@ -103,7 +103,7 @@ const empty: Draft = {
   website: "",
 };
 
-export function PostWizard({ editId }: { editId?: string }) {
+export function PostWizard({ editId, trade }: { editId?: string; trade?: string }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -124,7 +124,9 @@ export function PostWizard({ editId }: { editId?: string }) {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [pending, setPending] = useState(false);
   const subs = useMemo(() => meta?.subcategories.filter((item) => item.category === draft.categoryId) || [], [meta, draft.categoryId]);
-  const ads = meta?.advertising && meta.advertising.places.length > 0 && meta.advertising.durations.length > 0 ? meta.advertising : undefined;
+  // Local Pros (plumber, electrician...) list for free, so they skip the paid placement step.
+  const isPro = Boolean(meta?.categories.find((item) => item._id === draft.categoryId && item.slug === "local-pros"));
+  const ads = !isPro && meta?.advertising && meta.advertising.places.length > 0 && meta.advertising.durations.length > 0 ? meta.advertising : undefined;
   const quote = useMemo(() => quoteFor(draft.campaign, ads), [draft.campaign, ads]);
   const fields = subs.find((item) => item._id === draft.subCategoryId)?.fields || [];
 
@@ -133,7 +135,7 @@ export function PostWizard({ editId }: { editId?: string }) {
     if (saved && !editId) setDraft({ ...empty, ...JSON.parse(saved) });
     api<{ user: SessionUser }>("/api/auth/me").then((result) => {
       if (!result.success || !result.data?.user) {
-        router.push(`/login?next=${encodeURIComponent(editId ? `/post?edit=${editId}` : "/post")}`);
+        router.push(`/login?next=${encodeURIComponent(editId ? `/post?edit=${editId}` : trade ? `/post?trade=${trade}` : "/post")}`);
         return;
       }
       setUser(result.data.user);
@@ -142,6 +144,15 @@ export function PostWizard({ editId }: { editId?: string }) {
     api<Meta>("/api/meta").then((result) => {
       if (result.data) {
         setMeta(result.data);
+        // Arriving from Local Pros ("list myself as a plumber"): start with that trade already chosen.
+        if (trade && !editId) {
+          const pro = result.data.categories.find((item) => item.slug === "local-pros");
+          const sub = pro && result.data.subcategories.find((item) => item.category === pro._id && item.slug === trade);
+          if (pro && sub) {
+            setDraft((current) => ({ ...current, categoryId: pro._id, subCategoryId: sub._id, title: current.title || `${sub.name} in ${current.city || "your area"}` }));
+            setStep(1);
+          }
+        }
         const ads = result.data.advertising;
         if (ads) {
           setDraft((current) => ({
@@ -460,7 +471,12 @@ export function PostWizard({ editId }: { editId?: string }) {
             </div>
           )}
           {step === 3 && (
-            ads ? <PlacementStep masters={ads} value={draft.campaign} onChange={(partial) => patch({ campaign: { ...draft.campaign, ...partial } })} quote={quote} /> : <p className="text-sm text-muted-foreground">Ad placements are not set up yet. Continue to add your contact details.</p>
+            ads ? <PlacementStep masters={ads} value={draft.campaign} onChange={(partial) => patch({ campaign: { ...draft.campaign, ...partial } })} quote={quote} /> : isPro ? (
+              <div className="rounded-2xl border bg-emerald-500/10 p-5">
+                <p className="font-display text-lg font-bold text-emerald-700 dark:text-emerald-300">Your Local Pro listing is free</p>
+                <p className="mt-1 text-sm text-muted-foreground">People nearby will find you under Local Pros and can call or WhatsApp you directly. There is nothing to pay. You can promote your listing later from My Ads if you want to be seen first.</p>
+              </div>
+            ) : <p className="text-sm text-muted-foreground">Ad placements are not set up yet. Continue to add your contact details.</p>
           )}
           {step === 4 && (
             <div className="space-y-4">

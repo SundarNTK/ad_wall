@@ -4,8 +4,9 @@ import Link from "next/link";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Facebook, Megaphone, Heart, Home, Instagram, LayoutGrid, Linkedin, LogOut, MapPin, Menu, MessageSquare, Moon, Plus, Search, Settings, Sun, UserRound, X, Youtube } from "lucide-react";
+import { ChevronDown, Facebook, Megaphone, Heart, Home, Wrench, Instagram, LayoutGrid, Linkedin, LogOut, MapPin, Menu, MessageSquare, Moon, Plus, Search, Settings, Sun, UserRound, X, Youtube } from "lucide-react";
 import { useTheme } from "next-themes";
 import { api } from "@/lib/client";
 import { ScrollProgress } from "@/components/customer/fx";
@@ -22,6 +23,8 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
   const [user, setUser] = useState<SessionUser | null>(null);
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const pathname = usePathname();
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
@@ -70,6 +73,9 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
         <div className="ml-auto hidden items-center gap-2 md:flex">
           <Link href="/" className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-2.5 text-sm font-semibold hover:bg-muted">
             <Home className="h-4 w-4" /> <span className="hidden 2xl:inline">Home</span>
+          </Link>
+          <Link href="/pros" className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-2.5 text-sm font-semibold hover:bg-muted">
+            <Wrench className="h-4 w-4" /> <span className="hidden 2xl:inline">Local Pros</span>
           </Link>
           <Link href="/advertise" className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-2.5 text-sm font-semibold hover:bg-muted">
             <Megaphone className="h-4 w-4" /> <span className="hidden 2xl:inline">Advertise</span>
@@ -123,31 +129,58 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
         <input name="q" aria-label="Search ads" placeholder="Search for..." className="min-w-0 flex-1 rounded-full border bg-card px-4 py-2 text-sm outline-none" />
         <button className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Search</button>
       </form>
-      <AnimatePresence>
-        {open && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 bg-black/40 md:hidden" onClick={() => setOpen(false)}>
-            <motion.aside initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} className="absolute right-0 h-full w-[86%] max-w-sm overflow-y-auto bg-card p-5" onClick={(event) => event.stopPropagation()}>
-              <div className="mb-4 flex items-center justify-between">
-                <Brand siteName={siteName} />
-                <button aria-label="Close menu" onClick={() => setOpen(false)}><X /></button>
-              </div>
-              <div className="grid gap-1">
-                <Link href="/" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2 font-semibold"><Home className="h-4 w-4" /> Home</Link>
-                <Link href="/advertise" onClick={() => setOpen(false)} className="rounded-full border px-3 py-2 text-center font-semibold">Advertise</Link>
-                <Link href="/post" onClick={() => setOpen(false)} className="rounded-full bg-accent px-3 py-2 text-center font-semibold text-accent-foreground">Create ad</Link>
-                {user ? (
-                  <>
-                    <Link href="/account" onClick={() => setOpen(false)} className="rounded-xl px-3 py-2">My Ads</Link>
-                    <button onClick={logout} className="rounded-xl px-3 py-2 text-left">Logout</button>
-                  </>
-                ) : (
-                  <Link href="/login" onClick={() => setOpen(false)} className="rounded-xl px-3 py-2">Login</Link>
-                )}
-              </div>
-            </motion.aside>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {mounted && createPortal(
+        <AnimatePresence>
+          {open && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] bg-black/50 md:hidden" onClick={() => setOpen(false)}>
+              <motion.aside initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "spring", stiffness: 320, damping: 34 }} className="absolute inset-y-0 right-0 flex w-[88%] max-w-sm flex-col bg-card shadow-2xl" onClick={(event) => event.stopPropagation()}>
+                <div className="flex items-center justify-between border-b px-5 py-4">
+                  <Brand siteName={siteName} />
+                  <button aria-label="Close menu" className="grid h-9 w-9 place-items-center rounded-full border" onClick={() => setOpen(false)}><X className="h-5 w-5" /></button>
+                </div>
+                <div className="flex-1 overflow-y-auto px-4 py-4">
+                  {user && <p className="mb-3 flex items-center gap-2 rounded-2xl bg-muted px-3 py-2.5 text-sm font-semibold"><UserRound className="h-4 w-4 text-primary" /> {user.name}</p>}
+                  <nav className="grid gap-1 text-[15px] font-medium">
+                    {([
+                      ["/", "Home", Home],
+                      ["/pros", "Local Pros", Wrench],
+                      ["/advertise", "Advertise", Megaphone],
+                      ["/search", "Browse ads", Search],
+                    ] as const).map(([href, label, Icon]) => (
+                      <Link key={href} href={href} onClick={() => setOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 py-3 ${pathname === href ? "bg-primary/10 text-primary" : "hover:bg-muted"}`}><Icon className="h-5 w-5" /> {label}</Link>
+                    ))}
+                    {user && (
+                      <>
+                        <p className="mt-3 px-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Your account</p>
+                        {([
+                          ["/account", "My Ads", LayoutGrid],
+                          ["/account?tab=favorites", "Favorites", Heart],
+                          ["/account?tab=messages", "Messages", MessageSquare],
+                          ["/account?tab=settings", "Settings", Settings],
+                        ] as const).map(([href, label, Icon]) => (
+                          <Link key={href} href={href} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-muted"><Icon className="h-5 w-5" /> {label}</Link>
+                        ))}
+                      </>
+                    )}
+                  </nav>
+                </div>
+                <div className="grid gap-2 border-t p-4 pb-safe">
+                  <Link href="/post" onClick={() => setOpen(false)} className="btn-shine bg-aurora inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 text-center font-bold text-white shadow-glow"><Plus className="h-4 w-4" /> Create ad</Link>
+                  {user ? (
+                    <button onClick={logout} className="inline-flex items-center justify-center gap-2 rounded-full border px-4 py-3 font-semibold"><LogOut className="h-4 w-4" /> Logout</button>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-2">
+                      <Link href="/login" onClick={() => setOpen(false)} className="rounded-full border px-4 py-3 text-center font-semibold">Login</Link>
+                      <Link href="/register" onClick={() => setOpen(false)} className="rounded-full border px-4 py-3 text-center font-semibold">Register</Link>
+                    </div>
+                  )}
+                </div>
+              </motion.aside>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </header>
   );
 }
@@ -177,6 +210,7 @@ export function Footer({ siteName }: { siteName: string }) {
           <p className="font-display text-sm font-bold">About</p>
           <div className="mt-3 grid gap-2 text-sm text-muted-foreground">
             <Link href="/about" className="hover:text-foreground">About us</Link>
+            <Link href="/pros" className="hover:text-foreground">Local Pros</Link>
             <Link href="/advertise" className="hover:text-foreground">Advertise</Link>
             <Link href="/help" className="hover:text-foreground">Help / FAQ</Link>
             <Link href="/safety" className="hover:text-foreground">Safety tips</Link>

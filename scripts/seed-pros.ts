@@ -1,0 +1,103 @@
+/**
+ * Adds the "Local Pros" category (plumber, electrician, ...) and a handful of sample service people around Pondicherry.
+ * Additive and safe to rerun: it only creates or refreshes what it owns and never deletes ads, users or locations.
+ *
+ *   npx tsx scripts/seed-pros.ts
+ */
+import { config } from "dotenv";
+import bcrypt from "bcryptjs";
+import { TRADES, PROS_CATEGORY, AVAILABILITY, CHARGES } from "../src/lib/trades";
+
+config({ path: ".env.local" });
+config();
+
+const slugify = (input: string) => input.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+const FIELDS = [
+  { key: "experience", label: "Experience (years)", type: "number", options: [], required: true, filterable: true },
+  { key: "service_area", label: "Areas you serve", type: "text", options: [], required: true, filterable: false },
+  { key: "availability", label: "Availability", type: "select", options: AVAILABILITY, required: true, filterable: true },
+  { key: "charges", label: "How you charge", type: "select", options: CHARGES, required: true, filterable: true },
+];
+
+// Areas around Pondicherry with approximate coordinates, so "near me" sorting works for the samples.
+const AREAS: Record<string, [number, number]> = {
+  Lawspet: [11.9667, 79.8], Muthialpet: [11.934, 79.833], Reddiarpalayam: [11.956, 79.819], Ariyankuppam: [11.9, 79.82], Villianur: [11.91, 79.75], Mudaliarpet: [11.915, 79.81], Kalapet: [12.01, 79.85], "White Town": [11.934, 79.836],
+};
+
+const PROS: { trade: string; name: string; person: string; phone: string; area: string; years: number; avail: string; charges: string; price: number; about: string }[] = [
+  { trade: "plumber", name: "Murugan Plumbing Works", person: "Murugan", phone: "+919876510001", area: "Lawspet", years: 12, avail: "Available now", charges: "Per visit", price: 300, about: "Leak repair, tap and flush fitting, motor and tank connections, bathroom pipe work. Quick response across Pondicherry." },
+  { trade: "plumber", name: "Selvam Pipe & Fittings", person: "Selvam", phone: "+919876510002", area: "Mudaliarpet", years: 7, avail: "Same day", charges: "Quote after inspection", price: 0, about: "New bathroom and kitchen plumbing, water tank and borewell pipe lines, drain cleaning." },
+  { trade: "electrician", name: "Karthik Electricals", person: "Karthik", phone: "+919876510003", area: "Reddiarpalayam", years: 9, avail: "Available now", charges: "Per visit", price: 350, about: "House wiring, fan and light fitting, MCB and switchboard repair, inverter connections." },
+  { trade: "electrician", name: "Ravi Wiring & Repairs", person: "Ravi", phone: "+919876510004", area: "Muthialpet", years: 15, avail: "Weekdays only", charges: "Per day", price: 900, about: "Full home and shop wiring, earthing, power failures and short-circuit faults sorted." },
+  { trade: "carpenter", name: "Anbu Wood Works", person: "Anbu", phone: "+919876510005", area: "Villianur", years: 14, avail: "By appointment", charges: "Quote after inspection", price: 0, about: "Wardrobes, modular kitchen, doors and windows, furniture polish and repair." },
+  { trade: "painter", name: "Senthil Painters", person: "Senthil", phone: "+919876510006", area: "Ariyankuppam", years: 11, avail: "Weekends only", charges: "Per day", price: 800, about: "Interior and exterior painting, putty and texture work, waterproofing coat." },
+  { trade: "ac-appliance-repair", name: "CoolFix AC & Appliance Service", person: "Imran", phone: "+919876510007", area: "White Town", years: 8, avail: "Same day", charges: "Per visit", price: 450, about: "AC service and gas filling, fridge, washing machine and TV repair at your home." },
+  { trade: "mechanic", name: "Bala Bike & Car Garage", person: "Bala", phone: "+919876510008", area: "Kalapet", years: 13, avail: "Available now", charges: "Per visit", price: 250, about: "Two-wheeler and car service, breakdown help, battery and brake work." },
+  { trade: "mason", name: "Kumar Construction Works", person: "Kumar", phone: "+919876510009", area: "Lawspet", years: 18, avail: "By appointment", charges: "Per day", price: 1100, about: "Brick work, plastering, tile and flooring, small extensions and repairs." },
+  { trade: "driver", name: "Rajesh Drivers", person: "Rajesh", phone: "+919876510010", area: "Muthialpet", years: 10, avail: "Available now", charges: "Per day", price: 900, about: "Experienced car driver for daily use, airport trips and outstation. Clean driving record." },
+  { trade: "cook-catering", name: "Lakshmi Home Catering", person: "Lakshmi", phone: "+919876510011", area: "Reddiarpalayam", years: 6, avail: "By appointment", charges: "Quote after inspection", price: 0, about: "Home cooking for functions and parties, South Indian meals and tiffin for up to 150 guests." },
+  { trade: "home-cleaner", name: "SparkleHome Cleaning", person: "Priya", phone: "+919876510012", area: "Mudaliarpet", years: 5, avail: "Same day", charges: "Per visit", price: 700, about: "Deep home cleaning, bathroom and kitchen scrub, sofa and carpet cleaning with proper equipment." },
+];
+
+async function main() {
+  const { dbConnect } = await import("../src/lib/db");
+  const { Category, SubCategory, Location, Counter } = await import("../src/models/Catalog");
+  const { Ad } = await import("../src/models/Ad");
+  const { User } = await import("../src/models/User");
+  await dbConnect();
+
+  const last = await Category.findOne().sort({ order: -1 }).select("order").lean();
+  const category = await Category.findOneAndUpdate({ slug: PROS_CATEGORY }, { $set: { name: "Local Pros", icon: "Wrench", isActive: true }, $setOnInsert: { order: (last?.order ?? 0) + 1 } }, { upsert: true, new: true });
+  const subs = new Map<string, string>();
+  for (const [index, trade] of TRADES.entries()) {
+    const sub = await SubCategory.findOneAndUpdate({ category: category._id, slug: trade.slug }, { $set: { name: trade.name, order: index, isActive: true, fields: FIELDS } }, { upsert: true, new: true });
+    subs.set(trade.slug, String(sub._id));
+  }
+  console.log(`Local Pros category ready with ${TRADES.length} trades`);
+
+  const location = (await Location.findOne({ slug: "pondy", isActive: true })) || (await Location.findOne({ isActive: true }));
+  if (!location) { console.log("No location found, skipping samples"); process.exit(0); }
+
+  let created = 0;
+  for (const pro of PROS) {
+    const email = `${slugify(pro.person)}.pro@adwall.local`;
+    let user = await User.findOne({ email });
+    if (!user) user = await User.create({ name: pro.person, email, phone: pro.phone, passwordHash: await bcrypt.hash("Demo1234!", 10), role: "customer", status: "active", emailVerified: true });
+    if (await Ad.findOne({ user: user._id, title: pro.name })) continue;
+    const trade = TRADES.find((item) => item.slug === pro.trade)!;
+    const counter = await Counter.findOneAndUpdate({ key: "ad" }, { $inc: { seq: 1 } }, { new: true, upsert: true, setDefaultsOnInsert: true });
+    const [lat, lng] = AREAS[pro.area] || [11.9416, 79.8083];
+    await Ad.create({
+      user: user._id,
+      category: category._id,
+      subCategory: subs.get(pro.trade),
+      location: location._id,
+      title: `${trade.name} in ${pro.area}: ${pro.name}`,
+      slug: `${slugify(pro.name)}-${counter.seq}`,
+      description: pro.about,
+      price: pro.price,
+      priceType: pro.price ? "fixed" : "contact",
+      attributes: { experience: pro.years, service_area: `${pro.area} and nearby areas`, availability: pro.avail, charges: pro.charges },
+      images: [],
+      contactName: pro.person,
+      contactEmail: email,
+      contactPhone: pro.phone,
+      showPhone: true,
+      city: location.city,
+      zip: location.zip || "",
+      lat: lat + (Math.random() - 0.5) * 0.004,
+      lng: lng + (Math.random() - 0.5) * 0.004,
+      status: "live",
+      durationDays: 180,
+      expiresAt: new Date(Date.now() + 180 * 86400000),
+      views: 20 + Math.floor(Math.random() * 200),
+      isPrivateSeller: true,
+      adNumber: counter.seq,
+    });
+    created += 1;
+  }
+  console.log(`Sample pros created: ${created}`);
+  process.exit(0);
+}
+main().catch((error) => { console.error(error); process.exit(1); });

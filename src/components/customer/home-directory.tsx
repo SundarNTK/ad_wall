@@ -11,6 +11,8 @@ import { AdCard } from "@/components/customer/ad-card";
 import { Spotlight } from "@/components/customer/spotlight";
 import { AdSpaceCard } from "@/components/customer/ad-space-card";
 import type { PlaceOpt } from "@/lib/pricing";
+import { TRADES } from "@/lib/trades";
+import { TRADE_ICONS } from "@/components/customer/trade-icons";
 import type { PublicAd } from "@/types";
 
 const columnOrder = ["vehicles", "for-rent", "pets", "items-for-sale", "services", "real-estate", "community", "jobs"];
@@ -86,6 +88,46 @@ export function HomeDirectory({
           </Reveal>
         </section>
       )}
+
+      <section className="mx-auto mt-10 max-w-7xl px-3 sm:px-6">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-[2rem] border bg-card p-5 shadow-soft sm:p-8">
+            <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
+            <div className="relative grid gap-8 lg:grid-cols-[1fr_1.35fr] lg:items-center">
+              <div>
+                <p className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-primary"><Wrench className="h-3.5 w-3.5" /> Local Pros</p>
+                <h2 className="mt-3 font-display text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl">Skilled people, right near you</h2>
+                <p className="mt-2 text-sm text-muted-foreground sm:text-base">Plumbers, electricians, mechanics and more. Pick the work you need, see who is closest and call them directly.</p>
+                <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                  <Link href="/pros" className="lift group rounded-2xl bg-gradient-to-br from-indigo-600 to-fuchsia-600 p-4 text-white shadow-glow">
+                    <span className="text-xs font-bold uppercase tracking-wider text-white/80">I need someone</span>
+                    <span className="mt-0.5 flex items-center justify-between font-display text-lg font-extrabold">Find near me <ArrowUpRight className="h-5 w-5 transition group-hover:translate-x-1" /></span>
+                    <span className="text-xs text-white/85">Search by trade, call or WhatsApp</span>
+                  </Link>
+                  <Link href="/post?trade=plumber" className="lift group rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5 p-4">
+                    <span className="text-xs font-bold uppercase tracking-wider text-primary">I am a professional</span>
+                    <span className="mt-0.5 flex items-center justify-between font-display text-lg font-extrabold">List myself free <ArrowUpRight className="h-5 w-5 text-primary transition group-hover:translate-x-1" /></span>
+                    <span className="text-xs text-muted-foreground">Get calls from people nearby</span>
+                  </Link>
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+                {TRADES.map((trade, index) => {
+                  const Ico = TRADE_ICONS[trade.icon] || Wrench;
+                  return (
+                    <motion.div key={trade.slug} initial={reduce ? false : { opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.03 }}>
+                      <Link href={`/pros?trade=${trade.slug}`} className="lift group flex h-full flex-col items-center rounded-2xl border bg-background p-3 text-center hover:border-primary/50">
+                        <span className={`grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br ${trade.color} text-white shadow-md transition group-hover:scale-110 group-hover:-rotate-6`}><Ico className="h-6 w-6" /></span>
+                        <span className="mt-2 text-[13px] font-bold leading-tight">{trade.name}</span>
+                      </Link>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
 
       {promoted.length > 0 && (
         <section className="relative mx-auto mt-10 max-w-7xl px-3 sm:px-6">

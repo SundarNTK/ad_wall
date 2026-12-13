@@ -121,7 +121,7 @@ type CatalogMaps = {
 };
 
 /** Category, subcategory and location records from the 60-second cache, keyed by id. */
-async function catalogMaps(): Promise<CatalogMaps> {
+export async function catalogMaps(): Promise<CatalogMaps> {
   const [cats, subsAll, locs] = await Promise.all([
     cached("all-cats", 60_000, () => Category.find().select("name slug icon").lean()),
     cached("all-subs", 60_000, () => SubCategory.find().select("name slug fields category").lean()),
@@ -135,7 +135,7 @@ async function catalogMaps(): Promise<CatalogMaps> {
 }
 
 /** Replaces the id fields of an ad row with the matching catalog records (what populate used to do, without extra queries). */
-function withNames<T extends object>(row: T, maps: CatalogMaps) {
+export function withNames<T extends object>(row: T, maps: CatalogMaps) {
   const source = row as Record<string, unknown>;
   const idOf = (value: unknown) => String((value as { _id?: unknown })?._id || value);
   return {

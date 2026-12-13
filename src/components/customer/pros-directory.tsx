@@ -1,0 +1,174 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
+import { BadgeCheck, Clock, Crosshair, Loader2, MapPin, MessageCircle, Phone, Search, Sparkles, Wallet, Wrench, X } from "lucide-react";
+import { TRADE_ICONS } from "@/components/customer/trade-icons";
+import { api } from "@/lib/client";
+import { TRADES } from "@/lib/trades";
+import { money } from "@/lib/pricing";
+
+const ICONS = TRADE_ICONS;
+
+export type Pro = {
+  id: string;
+  title: string;
+  slug: string;
+  description: string;
+  price: number;
+  priceType: string;
+  attributes: Record<string, string | number>;
+  contactName: string;
+  contactPhone: string;
+  city: string;
+  subCategory: { name: string; slug: string } | null;
+  distanceKm: number | null;
+  promoRank: number;
+};
+
+const tradeOf = (slug?: string) => TRADES.find((item) => item.slug === slug);
+
+function ProCard({ pro, index }: { pro: Pro; index: number }) {
+  const trade = tradeOf(pro.subCategory?.slug);
+  const Ico = ICONS[trade?.icon || "Wrench"] || Wrench;
+  const phone = (pro.contactPhone || "").replace(/[^\d+]/g, "");
+  const waNumber = phone.replace(/^\+/, "");
+  const attrs = pro.attributes || {};
+  const charge = pro.priceType === "contact" || !pro.price ? "Quote on request" : `${money(pro.price)}${attrs.charges ? ` ${String(attrs.charges).toLowerCase()}` : ""}`;
+  return (
+    <motion.article initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index, 8) * 0.04 }} className="lift flex flex-col rounded-3xl border bg-card p-4 shadow-soft">
+      <div className="flex items-start gap-3">
+        <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${trade?.color || "from-indigo-400 to-violet-600"} text-white shadow-lg`}><Ico className="h-7 w-7" /></span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-display text-base font-bold leading-tight">{pro.contactName}</p>
+          <p className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary"><BadgeCheck className="h-3 w-3" /> {pro.subCategory?.name || "Local pro"}</p>
+        </div>
+        {pro.distanceKm !== null && <span className="shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">{pro.distanceKm < 1 ? "< 1 km" : `${pro.distanceKm} km`}</span>}
+      </div>
+      <p className="mt-3 line-clamp-2 text-sm text-muted-foreground">{pro.description}</p>
+      <ul className="mt-3 grid gap-1.5 text-[13px]">
+        <li className="flex items-center gap-2"><Clock className="h-3.5 w-3.5 shrink-0 text-primary" /> {attrs.experience ? `${attrs.experience} years experience` : "Experienced"} · {String(attrs.availability || "Call to check")}</li>
+        <li className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5 shrink-0 text-primary" /> <span className="truncate">{String(attrs.service_area || pro.city)}</span></li>
+        <li className="flex items-center gap-2 font-semibold"><Wallet className="h-3.5 w-3.5 shrink-0 text-primary" /> {charge}</li>
+      </ul>
+      <div className="mt-4 grid grid-cols-[1fr_1fr] gap-2">
+        {phone ? (
+          <a href={`tel:${phone}`} className="btn-shine inline-flex items-center justify-center gap-1.5 rounded-full bg-primary px-3 py-2.5 text-sm font-bold text-primary-foreground"><Phone className="h-4 w-4" /> Call</a>
+        ) : (
+          <Link href={`/ad/${pro.slug}`} className="inline-flex items-center justify-center rounded-full bg-primary px-3 py-2.5 text-sm font-bold text-primary-foreground">Contact</Link>
+        )}
+        {phone ? (
+          <a href={`https://wa.me/${waNumber}?text=${encodeURIComponent(`Hi ${pro.contactName}, I found you on AdWall. I need a ${pro.subCategory?.name?.toLowerCase() || "service"}.`)}`} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-1.5 rounded-full bg-emerald-500 px-3 py-2.5 text-sm font-bold text-white"><MessageCircle className="h-4 w-4" /> WhatsApp</a>
+        ) : (
+          <Link href={`/ad/${pro.slug}`} className="inline-flex items-center justify-center rounded-full border px-3 py-2.5 text-sm font-semibold">View</Link>
+        )}
+      </div>
+      <Link href={`/ad/${pro.slug}`} className="mt-2 text-center text-xs font-semibold text-primary hover:underline">View full profile</Link>
+    </motion.article>
+  );
+}
+
+export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial: Pro[]; counts: Record<string, number>; initialTrade?: string }) {
+  const [trade, setTrade] = useState(initialTrade);
+  const [q, setQ] = useState("");
+  const [pos, setPos] = useState<{ lat: number; lng: number } | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [geoError, setGeoError] = useState("");
+  const [items, setItems] = useState<Pro[]>(initial);
+  const [loading, setLoading] = useState(false);
+  const first = useRef(true);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  const load = useCallback(async (nextTrade: string, nextQ: string, nextPos: { lat: number; lng: number } | null) => {
+    setLoading(true);
+    const params = new URLSearchParams();
+    if (nextTrade) params.set("trade", nextTrade);
+    if (nextQ.trim()) params.set("q", nextQ.trim());
+    if (nextPos) { params.set("lat", String(nextPos.lat)); params.set("lng", String(nextPos.lng)); }
+    const result = await api<{ items: Pro[] }>(`/api/pros?${params}`);
+    setItems(result.data?.items || []);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    const timer = setTimeout(() => load(trade, q, pos), q ? 300 : 0);
+    return () => clearTimeout(timer);
+  }, [trade, q, pos, load]);
+
+  function locate() {
+    setGeoError("");
+    if (!navigator.geolocation) { setGeoError("Your browser cannot share its location."); return; }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => { setPos({ lat: position.coords.latitude, lng: position.coords.longitude }); setLocating(false); },
+      () => { setGeoError("We could not get your location. Allow location access, or search by area name."); setLocating(false); },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+    );
+  }
+
+  function pick(slug: string) {
+    setTrade(slug);
+    setTimeout(() => listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  }
+
+  const active = tradeOf(trade);
+  return (
+    <div>
+      <div className="rounded-3xl border bg-card p-3 shadow-soft sm:p-4">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full border bg-background px-4 py-2.5">
+            <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Search a trade, name or area, e.g. plumber Lawspet" aria-label="Search local pros" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+            {q && <button type="button" aria-label="Clear search" onClick={() => setQ("")}><X className="h-4 w-4 text-muted-foreground" /></button>}
+          </label>
+          <button type="button" onClick={locate} disabled={locating} className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold ${pos ? "bg-emerald-500 text-white" : "bg-primary text-primary-foreground"}`}>
+            {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crosshair className="h-4 w-4" />} {pos ? "Showing nearest first" : "Find near me"}
+          </button>
+        </div>
+        {geoError && <p className="mt-2 px-2 text-xs text-danger">{geoError}</p>}
+        {pos && <button type="button" onClick={() => setPos(null)} className="mt-2 px-2 text-xs font-semibold text-primary hover:underline">Stop using my location</button>}
+      </div>
+
+      <div className="mt-5 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
+        <button type="button" onClick={() => pick("")} className={`rounded-2xl border p-3 text-center transition ${trade === "" ? "border-primary bg-primary/10" : "bg-card hover:border-primary/40"}`}>
+          <span className="mx-auto grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 text-white"><Sparkles className="h-5 w-5" /></span>
+          <span className="mt-1.5 block text-[13px] font-bold">All pros</span>
+          <span className="text-[11px] text-muted-foreground">{Object.values(counts).reduce((sum, value) => sum + value, 0)} listed</span>
+        </button>
+        {TRADES.map((item) => {
+          const Ico = ICONS[item.icon] || Wrench;
+          return (
+            <button key={item.slug} type="button" onClick={() => pick(item.slug)} className={`rounded-2xl border p-3 text-center transition ${trade === item.slug ? "border-primary bg-primary/10" : "bg-card hover:border-primary/40"}`}>
+              <span className={`mx-auto grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br ${item.color} text-white`}><Ico className="h-5 w-5" /></span>
+              <span className="mt-1.5 block text-[13px] font-bold leading-tight">{item.name}</span>
+              <span className="text-[11px] text-muted-foreground">{counts[item.slug] || 0} listed</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div ref={listRef} className="mt-8 scroll-mt-24">
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+          <h2 className="font-display text-xl font-extrabold sm:text-2xl">{active ? `${active.name}s` : "Local pros"}{pos ? " near you" : ""}</h2>
+          <p className="text-sm text-muted-foreground">{loading ? "Searching…" : `${items.length} ${items.length === 1 ? "result" : "results"}${pos ? ", nearest first" : ""}`}</p>
+        </div>
+        {active && <p className="mb-3 text-sm text-muted-foreground">{active.tip}</p>}
+        <AnimatePresence mode="popLayout">
+          {items.length === 0 && !loading ? (
+            <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-3xl border border-dashed bg-card p-8 text-center">
+              <p className="font-display text-lg font-bold">No {active ? active.name.toLowerCase() : "pros"} listed here yet</p>
+              <p className="mt-1 text-sm text-muted-foreground">Are you one? Be the first to list yourself, it is free.</p>
+              <Link href={active ? `/post?trade=${active.slug}` : "/post"} className="btn-shine bg-aurora mt-4 inline-flex rounded-full px-5 py-2.5 text-sm font-bold text-white">List myself free</Link>
+            </motion.div>
+          ) : (
+            <div key="list" className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ${loading ? "opacity-60" : ""}`}>
+              {items.map((pro, index) => <ProCard key={pro.id} pro={pro} index={index} />)}
+            </div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}

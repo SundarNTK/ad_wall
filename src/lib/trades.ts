@@ -1,0 +1,22 @@
+/** The skilled trades shown in the Local Pros directory. Slugs match the subcategories created by scripts/seed-pros.ts. */
+export const PROS_CATEGORY = "local-pros";
+
+export const TRADES = [
+  { name: "Plumber", slug: "plumber", icon: "Droplets", color: "from-sky-400 to-blue-600", tip: "Leaks, taps, pipes, bathroom fittings" },
+  { name: "Electrician", slug: "electrician", icon: "Zap", color: "from-amber-300 to-orange-500", tip: "Wiring, fans, lights, switchboards" },
+  { name: "Carpenter", slug: "carpenter", icon: "Hammer", color: "from-orange-400 to-amber-700", tip: "Furniture, doors, wardrobes, repairs" },
+  { name: "Painter", slug: "painter", icon: "PaintRoller", color: "from-fuchsia-400 to-purple-600", tip: "Home painting, polish, waterproofing" },
+  { name: "Mason", slug: "mason", icon: "BrickWall", color: "from-stone-400 to-red-700", tip: "Construction, tiles, plastering" },
+  { name: "AC & Appliance Repair", slug: "ac-appliance-repair", icon: "Snowflake", color: "from-cyan-300 to-teal-600", tip: "AC, fridge, washing machine, TV" },
+  { name: "Mechanic", slug: "mechanic", icon: "Wrench", color: "from-slate-400 to-slate-700", tip: "Bike and car repair and service" },
+  { name: "Driver", slug: "driver", icon: "Car", color: "from-indigo-400 to-violet-600", tip: "Car and auto drivers, daily or trips" },
+  { name: "Welder", slug: "welder", icon: "Flame", color: "from-red-400 to-orange-600", tip: "Gates, grills, roofing, fabrication" },
+  { name: "Gardener", slug: "gardener", icon: "Sprout", color: "from-lime-400 to-green-600", tip: "Garden care, lawn, plants" },
+  { name: "Cook & Catering", slug: "cook-catering", icon: "ChefHat", color: "from-rose-400 to-pink-600", tip: "Home cooks, event catering" },
+  { name: "Home Cleaner", slug: "home-cleaner", icon: "Sparkles", color: "from-emerald-300 to-teal-500", tip: "Deep cleaning, maids, sanitising" },
+] as const;
+
+export type Trade = (typeof TRADES)[number];
+
+export const AVAILABILITY = ["Available now", "Same day", "Weekdays only", "Weekends only", "By appointment"];
+export const CHARGES = ["Per visit", "Per hour", "Per day", "Quote after inspection"];

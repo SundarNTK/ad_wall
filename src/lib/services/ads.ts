@@ -69,7 +69,9 @@ export async function saveAd(user: SessionUser, body: unknown, adId?: string): P
   const current = adId ? await Ad.findOne({ _id: adId, user: user.id, status: { $ne: "deleted" } }).select("status campaign durationDays promoRank isFeatured").lean() : null;
   const lockedCampaign = Boolean(current && current.status === "live" && current.campaign?.paymentStatus === "paid");
   let quote: ReturnType<typeof computeQuote> | null = null;
-  if (advertising && !lockedCampaign) {
+  // Local Pros listings (plumbers, electricians...) are free: they only go through the paid flow if they choose to promote themselves.
+  const isPro = category.slug === "local-pros";
+  if (advertising && !lockedCampaign && !(isPro && !parsed.data.campaign)) {
     if (!parsed.data.campaign) return { status: 400, message: "Choose where your ad should run", errors: { campaign: "Choose where your ad should run" } };
     const input = parsed.data.campaign;
     quote = computeQuote({ mediaType: input.mediaType, sitePlaceId: input.sitePlaceId || undefined, flexPlaceId: input.flexPlaceId || undefined, flexSizeId: input.flexSizeId || undefined, durationId: input.durationId || undefined, promotionId: input.promotionId || undefined }, masters);
