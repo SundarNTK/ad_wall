@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Home } from "lucide-react";
 import { toast } from "@/components/shared/feedback";
 import { api, priceLabel, when } from "@/lib/client";
+import { AdLoader } from "@/components/shared/ad-loader";
 import type { PublicAd, SessionUser } from "@/types";
 import { MEDIA_LABEL, money } from "@/lib/pricing";
 
@@ -15,6 +16,7 @@ type SearchItem = { _id: string; label: string; query: Record<string, string> };
 export function AccountPanel({ tab }: { tab: string }) {
   const router = useRouter();
   const [user, setUser] = useState<SessionUser | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [ads, setAds] = useState<PublicAd[]>([]);
   const [favorites, setFavorites] = useState<PublicAd[]>([]);
   const [messages, setMessages] = useState<MessageItem[]>([]);
@@ -38,6 +40,7 @@ export function AccountPanel({ tab }: { tab: string }) {
     setFavorites(favRes.data?.items || []);
     setMessages(msgRes.data?.items || []);
     setSearches(searchRes.data?.items || []);
+    setLoaded(true);
   }
 
   useEffect(() => { load(); }, []);
@@ -58,7 +61,8 @@ export function AccountPanel({ tab }: { tab: string }) {
           <Link key={key} href={key === "ads" ? "/account" : `/account?tab=${key}`} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition active:scale-95 ${current === key ? "bg-aurora text-white shadow-glow" : "border bg-card/80 hover:border-primary/50 hover:text-primary"}`}>{label}</Link>
         ))}
       </div>
-      {current === "ads" && (
+      {!loaded && <AdLoader label="Loading your ads" compact />}
+      {loaded && current === "ads" && (
         <div className="mt-6 space-y-3">
           {ads.length === 0 && <p className="rounded-2xl border border-dashed p-8 text-center text-muted-foreground">You have not posted an ad yet.</p>}
           {ads.map((ad) => {

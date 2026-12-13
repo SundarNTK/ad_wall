@@ -74,7 +74,7 @@ const CONFIG: Record<Kind, { title: string; noun: string; subtitle: string; blan
   places: {
     title: "Ad Spaces",
     noun: "ad space",
-    subtitle: "Website slots, flex spots and billboards customers can book. Each has a photo, a location and a daily rate.",
+    subtitle: "Website slots, flex spots and billboards customers can book. Website slots sit on a page of the site; flex and billboard spots are physical locations with a street and city. Each has a photo and a daily rate.",
     blank: { name: "", kind: "flex", locationName: "", city: "", image: "", description: "", ratePerDay: "0", order: "0", isActive: true },
   },
   sizes: {
@@ -114,6 +114,7 @@ function bodyFrom(kind: Kind, form: Form) {
   const body: Record<string, unknown> = { ...form };
   if (kind === "plans") body.perks = String(form.perks || "").split(/\r?\n|,/).map((line) => line.trim()).filter(Boolean);
   if (kind === "sizes") body.place = form.place || null;
+  if (kind === "places" && form.kind === "site") body.city = "";
   return body;
 }
 
@@ -208,7 +209,7 @@ export function AdvertisingMaster({ kind }: { kind: Kind }) {
         <div className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {item.image ? <img src={String(item.image)} alt="" className="h-10 w-14 rounded-md object-cover" /> : <div className="h-10 w-14 rounded-md bg-harbor-100" />}
-          <div className="min-w-0"><p className="truncate font-semibold text-ink">{String(item.name)}</p><p className="truncate text-[12px] text-inkmute">{String(item.locationName || "")}{item.city ? `, ${item.city}` : ""}</p></div>
+          <div className="min-w-0"><p className="truncate font-semibold text-ink">{String(item.name)}</p><p className="truncate text-[12px] text-inkmute">{item.kind === "site" ? `On the website${item.locationName ? ` · ${item.locationName}` : ""}` : `${item.locationName || ""}${item.city ? `, ${item.city}` : ""}`}</p></div>
         </div>
       ) },
       { key: "kind", label: "Type", render: (item: Row) => kindTone(item.kind) },
@@ -269,8 +270,12 @@ export function AdvertisingMaster({ kind }: { kind: Kind }) {
                   <option value="flex">Flex spot</option>
                   <option value="billboard">Billboard</option>
                 </SelectField>
-                {text("locationName", "Location name", { hint: "Street, junction or landmark." })}
-                {text("city", "City")}
+                {form.kind === "site"
+                  ? <div className="sm:col-span-2">{text("locationName", "Where it appears on the website", { hint: "For example: Top of every category page. Website slots have no street location or city." })}</div>
+                  : <>
+                      {text("locationName", "Location name", { required: true, hint: "Street, junction or landmark where the board stands." })}
+                      {text("city", "City", { required: true })}
+                    </>}
                 {text("ratePerDay", "Rate per day (₹)", { type: "number", required: true })}
                 {text("order", "Order", { type: "number" })}
                 <ImageField value={String(form.image || "")} onChange={(url) => setForm({ image: url })} />

@@ -3,6 +3,7 @@
 import { useEffect, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Dropdown } from "@/components/shared/dropdown";
+import { AdLoader } from "@/components/shared/ad-loader";
 import { Pencil, Plus, Search, Trash2, X } from "lucide-react";
 
 export const fieldLabel = "mb-1 block text-[12.5px] font-semibold leading-none text-brand";
@@ -219,7 +220,7 @@ export function AdminTable<T>({
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={span} className="px-4 py-8 text-center text-inkmute">Loading…</td>
+                  <td colSpan={span} className="px-4"><AdLoader compact /></td>
                 </tr>
               ) : rows.length === 0 ? (
                 <tr>

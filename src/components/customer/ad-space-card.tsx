@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin } from "lucide-react";
+import { Globe, MapPin } from "lucide-react";
 import { money, type PlaceOpt } from "@/lib/pricing";
 
 const KIND: Record<PlaceOpt["kind"], { label: string; tone: string }> = {
@@ -20,7 +20,7 @@ export function AdSpaceCard({ place, href = "/post" }: { place: PlaceOpt; href?:
         <span className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow ${kind.tone}`}>{kind.label}</span>
         <div className="absolute inset-x-0 bottom-0 p-4 text-white">
           <p className="font-display text-lg font-extrabold leading-tight">{place.name}</p>
-          <p className="mt-1 flex items-center gap-1 text-xs text-white/80"><MapPin className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{place.locationName}{place.city ? `, ${place.city}` : ""}</span></p>
+          <p className="mt-1 flex items-center gap-1 text-xs text-white/80">{place.kind === "site" ? <Globe className="h-3.5 w-3.5 shrink-0" /> : <MapPin className="h-3.5 w-3.5 shrink-0" />}<span className="truncate">{place.kind === "site" ? (place.locationName || "On the website") : `${place.locationName}${place.city ? `, ${place.city}` : ""}`}</span></p>
           <div className="mt-3 flex items-center justify-between">
             <span className="rounded-full bg-white px-3 py-1 text-sm font-extrabold text-slate-900">{money(place.ratePerDay)}<span className="text-[11px] font-semibold text-slate-500"> / day</span></span>
             <span className="text-xs font-semibold text-white/90 transition group-hover:translate-x-1">Book now →</span>

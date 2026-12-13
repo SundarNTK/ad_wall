@@ -29,7 +29,8 @@ export const advertisingKinds = {
       order: z.coerce.number().default(0),
       isActive: z.boolean().default(true),
     }),
-    prepare(data: { name: string; slug?: string; description?: string }) {
+    prepare(data: { name: string; slug?: string; description?: string; kind?: string; city?: string }) {
+      if (data.kind === "site") data = { ...data, city: "" };
       return { ...data, slug: slugify(data.slug || data.name), description: sanitizeText(data.description || "") };
     },
     async inUse(id: string) {

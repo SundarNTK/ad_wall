@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { Banknote, CheckCircle2, CreditCard, Landmark, Loader2, Lock, ShieldCheck, Smartphone } from "lucide-react";
 import { toast } from "@/components/shared/feedback";
 import { api } from "@/lib/client";
+import { AdLoader } from "@/components/shared/ad-loader";
 import { MEDIA_LABEL, money } from "@/lib/pricing";
 import type { PublicAd } from "@/types";
 
@@ -62,7 +63,7 @@ export function PayPanel({ id }: { id: string }) {
     setDone(result.data);
   }
 
-  if (state === "loading") return <div className="mx-auto max-w-4xl px-4 py-16"><div className="h-72 animate-pulse rounded-3xl bg-muted" /></div>;
+  if (state === "loading") return <AdLoader label="Preparing your invoice" />;
   if (state === "missing" || !ad || !c) {
     return (
       <div className="mx-auto max-w-xl px-4 py-20 text-center">

@@ -10,6 +10,7 @@ import { api, priceLabel } from "@/lib/client";
 import type { FieldDef, PublicAd, SessionUser } from "@/types";
 import dynamic from "next/dynamic";
 import { Dropdown } from "@/components/shared/dropdown";
+import { AdLoader } from "@/components/shared/ad-loader";
 import { PlacementStep, QuoteCard, emptyCampaign, quoteFor, type CampaignDraft } from "@/components/customer/placement-step";
 import { MEDIA_LABEL, money, type AdMasters } from "@/lib/pricing";
 
@@ -347,6 +348,8 @@ export function PostWizard({ editId }: { editId?: string }) {
     center: { opacity: 1, x: 0, y: 0 },
     exit: (dir: number) => (reduceMotion ? { opacity: 0 } : { opacity: 0, x: dir * -28, y: -6 }),
   };
+
+  if (!meta || !user) return <AdLoader label="Opening the ad studio" />;
 
   return (
     <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 lg:grid-cols-[1fr_320px]">
