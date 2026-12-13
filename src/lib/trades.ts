@@ -20,3 +20,16 @@ export type Trade = (typeof TRADES)[number];
 
 export const AVAILABILITY = ["Available now", "Same day", "Weekdays only", "Weekends only", "By appointment"];
 export const CHARGES = ["Per visit", "Per hour", "Per day", "Quote after inspection"];
+
+/** Areas people can pick when they do not want to share their device location. */
+export const AREAS: { name: string; lat: number; lng: number }[] = [
+  { name: "Pondicherry centre", lat: 11.9416, lng: 79.8083 },
+  { name: "White Town", lat: 11.934, lng: 79.836 },
+  { name: "Muthialpet", lat: 11.934, lng: 79.833 },
+  { name: "Lawspet", lat: 11.9667, lng: 79.8 },
+  { name: "Reddiarpalayam", lat: 11.956, lng: 79.819 },
+  { name: "Mudaliarpet", lat: 11.915, lng: 79.81 },
+  { name: "Ariyankuppam", lat: 11.9, lng: 79.82 },
+  { name: "Villianur", lat: 11.91, lng: 79.75 },
+  { name: "Kalapet", lat: 12.01, lng: 79.85 },
+];

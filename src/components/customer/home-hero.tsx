@@ -44,12 +44,12 @@ export function HomeHero({ popular, ads = [] }: { popular: { name: string; slug:
             className="mt-5 font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl"
           >
             Buy, sell &amp; rent{" "}
-            <span className="relative inline-block align-baseline [clip-path:inset(-0.06em_-0.1em)]">
+            <span className="relative inline-block align-baseline [clip-path:inset(-0.1em_-0.15em_-0.4em_-0.15em)]">
               <span aria-hidden className="invisible">Homes</span>
               {words.map((word, index) => (
                 <span
                   key={word}
-                  className="text-gradient absolute left-0 top-0 whitespace-nowrap opacity-0"
+                  className="text-gradient absolute left-0 top-0 whitespace-nowrap pb-[0.25em] pr-[0.05em] opacity-0"
                   style={reduce ? (index === 0 ? { opacity: 1 } : undefined) : { animation: `wordIn ${words.length * 2.2}s ${index * 2.2}s infinite` }}
                 >
                   {word}

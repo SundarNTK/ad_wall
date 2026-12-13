@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { BadgeCheck, Clock, Crosshair, Loader2, MapPin, MessageCircle, Phone, Search, Sparkles, Wallet, Wrench, X } from "lucide-react";
+import { BadgeCheck, Clock, Languages, Crosshair, Loader2, MapPin, MessageCircle, Phone, Search, Sparkles, Wallet, Wrench, X } from "lucide-react";
 import { TRADE_ICONS } from "@/components/customer/trade-icons";
 import { api } from "@/lib/client";
-import { TRADES } from "@/lib/trades";
+import { AREAS, TRADES } from "@/lib/trades";
 import { money } from "@/lib/pricing";
 
 const ICONS = TRADE_ICONS;
@@ -19,12 +19,14 @@ export type Pro = {
   price: number;
   priceType: string;
   attributes: Record<string, string | number>;
+  images?: { url: string }[];
   contactName: string;
   contactPhone: string;
   city: string;
   subCategory: { name: string; slug: string } | null;
   distanceKm: number | null;
   promoRank: number;
+  views?: number;
 };
 
 const tradeOf = (slug?: string) => TRADES.find((item) => item.slug === slug);
@@ -35,21 +37,34 @@ function ProCard({ pro, index }: { pro: Pro; index: number }) {
   const phone = (pro.contactPhone || "").replace(/[^\d+]/g, "");
   const waNumber = phone.replace(/^\+/, "");
   const attrs = pro.attributes || {};
+  const photo = pro.images?.[0]?.url || "";
+  const skills = String(attrs.skills || "").split(",").map((item) => item.trim()).filter(Boolean).slice(0, 4);
   const charge = pro.priceType === "contact" || !pro.price ? "Quote on request" : `${money(pro.price)}${attrs.charges ? ` ${String(attrs.charges).toLowerCase()}` : ""}`;
   return (
     <motion.article initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index, 8) * 0.04 }} className="lift flex flex-col rounded-3xl border bg-card p-4 shadow-soft">
       <div className="flex items-start gap-3">
-        <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${trade?.color || "from-indigo-400 to-violet-600"} text-white shadow-lg`}><Ico className="h-7 w-7" /></span>
+        <div className="relative shrink-0">
+          {photo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={photo} alt={pro.contactName} loading="lazy" className="h-16 w-16 rounded-2xl object-cover shadow-md ring-2 ring-primary/20" />
+          ) : (
+            <span className={`grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br ${trade?.color || "from-indigo-400 to-violet-600"} text-3xl font-extrabold text-white shadow-md`}>{pro.contactName.slice(0, 1)}</span>
+          )}
+          <span className={`absolute -bottom-1.5 -right-1.5 grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br ${trade?.color || "from-indigo-400 to-violet-600"} text-white ring-2 ring-card`}><Ico className="h-3.5 w-3.5" /></span>
+        </div>
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-base font-bold leading-tight">{pro.contactName}</p>
-          <p className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary"><BadgeCheck className="h-3 w-3" /> {pro.subCategory?.name || "Local pro"}</p>
+          <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary"><BadgeCheck className="h-3 w-3" /> {pro.subCategory?.name || "Local pro"}</p>
+          <p className="mt-1 text-[11px] text-muted-foreground">{pro.views ? `${pro.views} people viewed` : "New on AdWall"}</p>
         </div>
         {pro.distanceKm !== null && <span className="shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">{pro.distanceKm < 1 ? "< 1 km" : `${pro.distanceKm} km`}</span>}
       </div>
-      <p className="mt-3 line-clamp-2 text-sm text-muted-foreground">{pro.description}</p>
+      <p className="mt-3 line-clamp-3 text-sm text-muted-foreground">{pro.description}</p>
+      {skills.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{skills.map((skill) => <span key={skill} className="rounded-full border bg-muted/60 px-2.5 py-1 text-[11px] font-semibold">{skill}</span>)}</div>}
       <ul className="mt-3 grid gap-1.5 text-[13px]">
         <li className="flex items-center gap-2"><Clock className="h-3.5 w-3.5 shrink-0 text-primary" /> {attrs.experience ? `${attrs.experience} years experience` : "Experienced"} · {String(attrs.availability || "Call to check")}</li>
         <li className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5 shrink-0 text-primary" /> <span className="truncate">{String(attrs.service_area || pro.city)}</span></li>
+        {attrs.languages ? <li className="flex items-center gap-2"><Languages className="h-3.5 w-3.5 shrink-0 text-primary" /> {String(attrs.languages)}</li> : null}
         <li className="flex items-center gap-2 font-semibold"><Wallet className="h-3.5 w-3.5 shrink-0 text-primary" /> {charge}</li>
       </ul>
       <div className="mt-4 grid grid-cols-[1fr_1fr] gap-2">
@@ -73,6 +88,8 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
   const [trade, setTrade] = useState(initialTrade);
   const [q, setQ] = useState("");
   const [pos, setPos] = useState<{ lat: number; lng: number } | null>(null);
+  const [posLabel, setPosLabel] = useState("");
+  const [radius, setRadius] = useState(25);
   const [locating, setLocating] = useState(false);
   const [geoError, setGeoError] = useState("");
   const [items, setItems] = useState<Pro[]>(initial);
@@ -102,8 +119,8 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
     if (!navigator.geolocation) { setGeoError("Your browser cannot share its location."); return; }
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
-      (position) => { setPos({ lat: position.coords.latitude, lng: position.coords.longitude }); setLocating(false); },
-      () => { setGeoError("We could not get your location. Allow location access, or search by area name."); setLocating(false); },
+      (position) => { setPos({ lat: position.coords.latitude, lng: position.coords.longitude }); setPosLabel("your current location"); setLocating(false); },
+      () => { setGeoError("We could not get your location. Allow location access in the browser, or pick your area below."); setLocating(false); },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
     );
   }
@@ -114,6 +131,8 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
   }
 
   const active = tradeOf(trade);
+  const nearItems = pos ? items.filter((pro) => pro.distanceKm !== null && pro.distanceKm <= radius) : items;
+  const farItems = pos ? items.filter((pro) => pro.distanceKm === null || pro.distanceKm > radius) : [];
   return (
     <div>
       <div className="rounded-3xl border bg-card p-3 shadow-soft sm:p-4">
@@ -124,11 +143,27 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
             {q && <button type="button" aria-label="Clear search" onClick={() => setQ("")}><X className="h-4 w-4 text-muted-foreground" /></button>}
           </label>
           <button type="button" onClick={locate} disabled={locating} className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold ${pos ? "bg-emerald-500 text-white" : "bg-primary text-primary-foreground"}`}>
-            {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crosshair className="h-4 w-4" />} {pos ? "Showing nearest first" : "Find near me"}
+            {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crosshair className="h-4 w-4" />} {pos ? "Location on" : "Find near me"}
           </button>
         </div>
         {geoError && <p className="mt-2 px-2 text-xs text-danger">{geoError}</p>}
-        {pos && <button type="button" onClick={() => setPos(null)} className="mt-2 px-2 text-xs font-semibold text-primary hover:underline">Stop using my location</button>}
+        <div className="mt-3 flex flex-wrap items-center gap-2 px-1 text-sm">
+          <label className="inline-flex items-center gap-2 rounded-full border bg-background py-1.5 pl-3 pr-2">
+            <MapPin className="h-4 w-4 text-primary" />
+            <span className="sr-only">Pick your area</span>
+            <select value={posLabel && AREAS.some((area) => area.name === posLabel) ? posLabel : ""} onChange={(event) => { const area = AREAS.find((item) => item.name === event.target.value); if (area) { setPos({ lat: area.lat, lng: area.lng }); setPosLabel(area.name); setGeoError(""); } else { setPos(null); setPosLabel(""); } }} className="bg-transparent pr-1 text-sm font-medium outline-none">
+              <option value="">Or pick your area</option>
+              {AREAS.map((area) => <option key={area.name} value={area.name}>{area.name}</option>)}
+            </select>
+          </label>
+          {pos && (
+            <>
+              <span className="text-xs font-semibold text-muted-foreground">Within</span>
+              {[5, 10, 25, 50].map((km) => <button key={km} type="button" onClick={() => setRadius(km)} className={`rounded-full border px-3 py-1 text-xs font-bold transition ${radius === km ? "border-primary bg-primary text-primary-foreground" : "hover:border-primary/40"}`}>{km} km</button>)}
+              <button type="button" onClick={() => { setPos(null); setPosLabel(""); }} className="ml-1 text-xs font-semibold text-primary hover:underline">Clear location</button>
+            </>
+          )}
+        </div>
       </div>
 
       <div className="mt-5 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
@@ -163,8 +198,21 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
               <Link href={active ? `/post?trade=${active.slug}` : "/post"} className="btn-shine bg-aurora mt-4 inline-flex rounded-full px-5 py-2.5 text-sm font-bold text-white">List myself free</Link>
             </motion.div>
           ) : (
-            <div key="list" className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ${loading ? "opacity-60" : ""}`}>
-              {items.map((pro, index) => <ProCard key={pro.id} pro={pro} index={index} />)}
+            <div key="list" className={loading ? "opacity-60" : ""}>
+              {pos && nearItems.length > 0 && <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-sm font-bold text-emerald-700 dark:text-emerald-300"><MapPin className="h-4 w-4" /> {nearItems.length} within {radius} km of {posLabel}</p>}
+              {pos && nearItems.length === 0 && items.length > 0 && (
+                <div className="mb-4 rounded-2xl border border-amber-300/60 bg-amber-50 p-4 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
+                  <p className="font-bold">No {active ? active.name.toLowerCase() : "pro"} within {radius} km of {posLabel}.</p>
+                  <p className="mt-0.5">Here are the ones available in other areas, nearest first. You can also try a bigger distance.</p>
+                </div>
+              )}
+              {nearItems.length > 0 && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{nearItems.map((pro, index) => <ProCard key={pro.id} pro={pro} index={index} />)}</div>}
+              {farItems.length > 0 && (
+                <>
+                  {pos && nearItems.length > 0 && <p className="mb-3 mt-8 text-sm font-bold text-muted-foreground">Also available in other areas</p>}
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{farItems.map((pro, index) => <ProCard key={pro.id} pro={pro} index={index} />)}</div>
+                </>
+              )}
             </div>
           )}
         </AnimatePresence>

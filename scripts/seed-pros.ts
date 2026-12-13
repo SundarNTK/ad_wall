@@ -17,6 +17,8 @@ const FIELDS = [
   { key: "experience", label: "Experience (years)", type: "number", options: [], required: true, filterable: true },
   { key: "service_area", label: "Areas you serve", type: "text", options: [], required: true, filterable: false },
   { key: "availability", label: "Availability", type: "select", options: AVAILABILITY, required: true, filterable: true },
+  { key: "skills", label: "What you do (comma separated)", type: "text", options: [], required: false, filterable: false },
+  { key: "languages", label: "Languages you speak", type: "text", options: [], required: false, filterable: false },
   { key: "charges", label: "How you charge", type: "select", options: CHARGES, required: true, filterable: true },
 ];
 
@@ -25,19 +27,19 @@ const AREAS: Record<string, [number, number]> = {
   Lawspet: [11.9667, 79.8], Muthialpet: [11.934, 79.833], Reddiarpalayam: [11.956, 79.819], Ariyankuppam: [11.9, 79.82], Villianur: [11.91, 79.75], Mudaliarpet: [11.915, 79.81], Kalapet: [12.01, 79.85], "White Town": [11.934, 79.836],
 };
 
-const PROS: { trade: string; name: string; person: string; phone: string; area: string; years: number; avail: string; charges: string; price: number; about: string }[] = [
-  { trade: "plumber", name: "Murugan Plumbing Works", person: "Murugan", phone: "+919876510001", area: "Lawspet", years: 12, avail: "Available now", charges: "Per visit", price: 300, about: "Leak repair, tap and flush fitting, motor and tank connections, bathroom pipe work. Quick response across Pondicherry." },
-  { trade: "plumber", name: "Selvam Pipe & Fittings", person: "Selvam", phone: "+919876510002", area: "Mudaliarpet", years: 7, avail: "Same day", charges: "Quote after inspection", price: 0, about: "New bathroom and kitchen plumbing, water tank and borewell pipe lines, drain cleaning." },
-  { trade: "electrician", name: "Karthik Electricals", person: "Karthik", phone: "+919876510003", area: "Reddiarpalayam", years: 9, avail: "Available now", charges: "Per visit", price: 350, about: "House wiring, fan and light fitting, MCB and switchboard repair, inverter connections." },
-  { trade: "electrician", name: "Ravi Wiring & Repairs", person: "Ravi", phone: "+919876510004", area: "Muthialpet", years: 15, avail: "Weekdays only", charges: "Per day", price: 900, about: "Full home and shop wiring, earthing, power failures and short-circuit faults sorted." },
-  { trade: "carpenter", name: "Anbu Wood Works", person: "Anbu", phone: "+919876510005", area: "Villianur", years: 14, avail: "By appointment", charges: "Quote after inspection", price: 0, about: "Wardrobes, modular kitchen, doors and windows, furniture polish and repair." },
-  { trade: "painter", name: "Senthil Painters", person: "Senthil", phone: "+919876510006", area: "Ariyankuppam", years: 11, avail: "Weekends only", charges: "Per day", price: 800, about: "Interior and exterior painting, putty and texture work, waterproofing coat." },
-  { trade: "ac-appliance-repair", name: "CoolFix AC & Appliance Service", person: "Imran", phone: "+919876510007", area: "White Town", years: 8, avail: "Same day", charges: "Per visit", price: 450, about: "AC service and gas filling, fridge, washing machine and TV repair at your home." },
-  { trade: "mechanic", name: "Bala Bike & Car Garage", person: "Bala", phone: "+919876510008", area: "Kalapet", years: 13, avail: "Available now", charges: "Per visit", price: 250, about: "Two-wheeler and car service, breakdown help, battery and brake work." },
-  { trade: "mason", name: "Kumar Construction Works", person: "Kumar", phone: "+919876510009", area: "Lawspet", years: 18, avail: "By appointment", charges: "Per day", price: 1100, about: "Brick work, plastering, tile and flooring, small extensions and repairs." },
-  { trade: "driver", name: "Rajesh Drivers", person: "Rajesh", phone: "+919876510010", area: "Muthialpet", years: 10, avail: "Available now", charges: "Per day", price: 900, about: "Experienced car driver for daily use, airport trips and outstation. Clean driving record." },
-  { trade: "cook-catering", name: "Lakshmi Home Catering", person: "Lakshmi", phone: "+919876510011", area: "Reddiarpalayam", years: 6, avail: "By appointment", charges: "Quote after inspection", price: 0, about: "Home cooking for functions and parties, South Indian meals and tiffin for up to 150 guests." },
-  { trade: "home-cleaner", name: "SparkleHome Cleaning", person: "Priya", phone: "+919876510012", area: "Mudaliarpet", years: 5, avail: "Same day", charges: "Per visit", price: 700, about: "Deep home cleaning, bathroom and kitchen scrub, sofa and carpet cleaning with proper equipment." },
+const PROS: { trade: string; name: string; person: string; phone: string; area: string; years: number; avail: string; charges: string; price: number; about: string; photo: string; skills: string; languages: string }[] = [
+  { trade: "plumber", name: "Murugan Plumbing Works", person: "Murugan", phone: "+919876510001", area: "Lawspet", years: 12, avail: "Available now", charges: "Per visit", price: 300, about: "Leak repair, tap and flush fitting, motor and tank connections, bathroom pipe work. Quick response across Pondicherry.", photo: "https://randomuser.me/api/portraits/men/32.jpg", skills: "Leak repair, Tap & flush fitting, Motor connection, Bathroom pipes", languages: "Tamil, English" },
+  { trade: "plumber", name: "Selvam Pipe & Fittings", person: "Selvam", phone: "+919876510002", area: "Mudaliarpet", years: 7, avail: "Same day", charges: "Quote after inspection", price: 0, about: "New bathroom and kitchen plumbing, water tank and borewell pipe lines, drain cleaning.", photo: "https://randomuser.me/api/portraits/men/45.jpg", skills: "Kitchen plumbing, Water tank lines, Borewell pipes, Drain cleaning", languages: "Tamil, Telugu" },
+  { trade: "electrician", name: "Karthik Electricals", person: "Karthik", phone: "+919876510003", area: "Reddiarpalayam", years: 9, avail: "Available now", charges: "Per visit", price: 350, about: "House wiring, fan and light fitting, MCB and switchboard repair, inverter connections.", photo: "https://randomuser.me/api/portraits/men/52.jpg", skills: "House wiring, Fan & light fitting, MCB repair, Inverter setup", languages: "Tamil, English" },
+  { trade: "electrician", name: "Ravi Wiring & Repairs", person: "Ravi", phone: "+919876510004", area: "Muthialpet", years: 15, avail: "Weekdays only", charges: "Per day", price: 900, about: "Full home and shop wiring, earthing, power failures and short-circuit faults sorted.", photo: "https://randomuser.me/api/portraits/men/61.jpg", skills: "Shop wiring, Earthing, Short-circuit faults, Meter boards", languages: "Tamil, Hindi" },
+  { trade: "carpenter", name: "Anbu Wood Works", person: "Anbu", phone: "+919876510005", area: "Villianur", years: 14, avail: "By appointment", charges: "Quote after inspection", price: 0, about: "Wardrobes, modular kitchen, doors and windows, furniture polish and repair.", photo: "https://randomuser.me/api/portraits/men/67.jpg", skills: "Wardrobes, Modular kitchen, Doors & windows, Furniture polish", languages: "Tamil" },
+  { trade: "painter", name: "Senthil Painters", person: "Senthil", phone: "+919876510006", area: "Ariyankuppam", years: 11, avail: "Weekends only", charges: "Per day", price: 800, about: "Interior and exterior painting, putty and texture work, waterproofing coat.", photo: "https://randomuser.me/api/portraits/men/71.jpg", skills: "Interior painting, Exterior painting, Texture work, Waterproofing", languages: "Tamil, English" },
+  { trade: "ac-appliance-repair", name: "CoolFix AC & Appliance Service", person: "Imran", phone: "+919876510007", area: "White Town", years: 8, avail: "Same day", charges: "Per visit", price: 450, about: "AC service and gas filling, fridge, washing machine and TV repair at your home.", photo: "https://randomuser.me/api/portraits/men/75.jpg", skills: "AC service, Gas filling, Fridge repair, Washing machine, TV repair", languages: "Tamil, Urdu, English" },
+  { trade: "mechanic", name: "Bala Bike & Car Garage", person: "Bala", phone: "+919876510008", area: "Kalapet", years: 13, avail: "Available now", charges: "Per visit", price: 250, about: "Two-wheeler and car service, breakdown help, battery and brake work.", photo: "https://randomuser.me/api/portraits/men/81.jpg", skills: "Bike service, Car service, Battery & brakes, Breakdown help", languages: "Tamil, English" },
+  { trade: "mason", name: "Kumar Construction Works", person: "Kumar", phone: "+919876510009", area: "Lawspet", years: 18, avail: "By appointment", charges: "Per day", price: 1100, about: "Brick work, plastering, tile and flooring, small extensions and repairs.", photo: "https://randomuser.me/api/portraits/men/85.jpg", skills: "Brick work, Plastering, Tiles & flooring, Small extensions", languages: "Tamil" },
+  { trade: "driver", name: "Rajesh Drivers", person: "Rajesh", phone: "+919876510010", area: "Muthialpet", years: 10, avail: "Available now", charges: "Per day", price: 900, about: "Experienced car driver for daily use, airport trips and outstation. Clean driving record.", photo: "https://randomuser.me/api/portraits/men/18.jpg", skills: "Daily driving, Airport trips, Outstation, Wedding cars", languages: "Tamil, English, Hindi" },
+  { trade: "cook-catering", name: "Lakshmi Home Catering", person: "Lakshmi", phone: "+919876510011", area: "Reddiarpalayam", years: 6, avail: "By appointment", charges: "Quote after inspection", price: 0, about: "Home cooking for functions and parties, South Indian meals and tiffin for up to 150 guests.", photo: "https://randomuser.me/api/portraits/women/65.jpg", skills: "Function catering, South Indian meals, Tiffin service, Party snacks", languages: "Tamil, English" },
+  { trade: "home-cleaner", name: "SparkleHome Cleaning", person: "Priya", phone: "+919876510012", area: "Mudaliarpet", years: 5, avail: "Same day", charges: "Per visit", price: 700, about: "Deep home cleaning, bathroom and kitchen scrub, sofa and carpet cleaning with proper equipment.", photo: "https://randomuser.me/api/portraits/women/44.jpg", skills: "Deep cleaning, Bathroom scrub, Kitchen cleaning, Sofa & carpet", languages: "Tamil, English" },
 ];
 
 async function main() {
@@ -64,8 +66,13 @@ async function main() {
     const email = `${slugify(pro.person)}.pro@adwall.local`;
     let user = await User.findOne({ email });
     if (!user) user = await User.create({ name: pro.person, email, phone: pro.phone, passwordHash: await bcrypt.hash("Demo1234!", 10), role: "customer", status: "active", emailVerified: true });
-    if (await Ad.findOne({ user: user._id, title: pro.name })) continue;
     const trade = TRADES.find((item) => item.slug === pro.trade)!;
+    const found = await Ad.findOne({ user: user._id, title: `${trade.name} in ${pro.area}: ${pro.name}` });
+    if (found) {
+      // rerun: refresh the photo and the extra details on pros created earlier
+      await Ad.updateOne({ _id: found._id }, { $set: { images: [{ url: pro.photo, publicId: "" }], "attributes.skills": pro.skills, "attributes.languages": pro.languages } });
+      continue;
+    }
     const counter = await Counter.findOneAndUpdate({ key: "ad" }, { $inc: { seq: 1 } }, { new: true, upsert: true, setDefaultsOnInsert: true });
     const [lat, lng] = AREAS[pro.area] || [11.9416, 79.8083];
     await Ad.create({
@@ -78,8 +85,8 @@ async function main() {
       description: pro.about,
       price: pro.price,
       priceType: pro.price ? "fixed" : "contact",
-      attributes: { experience: pro.years, service_area: `${pro.area} and nearby areas`, availability: pro.avail, charges: pro.charges },
-      images: [],
+      attributes: { experience: pro.years, service_area: `${pro.area} and nearby areas`, availability: pro.avail, charges: pro.charges, skills: pro.skills, languages: pro.languages },
+      images: [{ url: pro.photo, publicId: "" }],
       contactName: pro.person,
       contactEmail: email,
       contactPhone: pro.phone,
