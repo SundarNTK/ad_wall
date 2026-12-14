@@ -424,12 +424,12 @@ export function PostWizard({ editId, trade }: { editId?: string; trade?: string 
               <Field label="Description"><textarea value={draft.description} onChange={(event) => patch({ description: event.target.value })} placeholder="Condition, features, and anything a buyer should know" className={`${fieldClass} min-h-36`} /></Field>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Price type">
-                  <select value={draft.priceType} onChange={(event) => patch({ priceType: event.target.value as Draft["priceType"] })} className={fieldClass}>
+                  <Dropdown tall aria-label="Price type" value={draft.priceType} onChange={(event) => patch({ priceType: event.target.value as Draft["priceType"] })}>
                     <option value="fixed">Fixed price</option>
                     <option value="negotiable">Negotiable</option>
                     <option value="free">Free</option>
                     <option value="contact">Contact for price</option>
-                  </select>
+                  </Dropdown>
                 </Field>
                 {draft.priceType !== "free" && draft.priceType !== "contact" && (
                   <Field label="Price"><input value={draft.price} onChange={(event) => patch({ price: event.target.value })} placeholder="0" className={fieldClass} /></Field>
@@ -437,10 +437,10 @@ export function PostWizard({ editId, trade }: { editId?: string; trade?: string 
               </div>
               {fields.map((field) => field.type === "select" ? (
                 <Field key={field.key} label={field.label}>
-                  <select value={draft.attributes[field.key] || ""} onChange={(event) => patch({ attributes: { ...draft.attributes, [field.key]: event.target.value } })} className={fieldClass}>
+                  <Dropdown tall aria-label={field.label} placeholder="Choose" value={draft.attributes[field.key] || ""} onChange={(event) => patch({ attributes: { ...draft.attributes, [field.key]: event.target.value } })}>
                     <option value="">Choose</option>
                     {(field.options || []).map((option) => <option key={option}>{option}</option>)}
-                  </select>
+                  </Dropdown>
                 </Field>
               ) : (
                 <Field key={field.key} label={field.label + (field.required ? " *" : "")}>

@@ -8,7 +8,7 @@ import { HomeHero } from "@/components/customer/home-hero";
 import { Reveal } from "@/components/customer/reveal";
 import { Counter } from "@/components/customer/fx";
 import { AdCard } from "@/components/customer/ad-card";
-import { Spotlight } from "@/components/customer/spotlight";
+import { SpotlightSection } from "@/components/customer/spotlight";
 import { AdSpaceCard } from "@/components/customer/ad-space-card";
 import type { PlaceOpt } from "@/lib/pricing";
 import { LocalProsSection } from "@/components/customer/local-pros-section";
@@ -90,21 +90,7 @@ export function HomeDirectory({
 
       <LocalProsSection />
 
-      {promoted.length > 0 && (
-        <section className="relative mx-auto mt-10 max-w-7xl px-3 sm:px-6">
-          <Reveal>
-            <div className="mb-4 flex items-end justify-between gap-3 px-1">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Now showing</p>
-                <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">In the spotlight</h2>
-                <p className="mt-1 text-sm text-muted-foreground">Ads from advertisers on the Promoted and Top Spotlight plans, running on AdWall and around the city.</p>
-              </div>
-              <Link href="/search" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary transition hover:gap-2">All ads <ArrowUpRight className="h-4 w-4" /></Link>
-            </div>
-          </Reveal>
-          <Spotlight ads={promoted} />
-        </section>
-      )}
+      <SpotlightSection ads={promoted} />
 
       {featured.length > 0 && (
         <section className="mx-auto mt-10 max-w-7xl px-3 sm:px-6">

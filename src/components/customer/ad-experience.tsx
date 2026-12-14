@@ -1,5 +1,6 @@
 "use client";
 
+import { Dropdown } from "@/components/shared/dropdown";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -200,9 +201,9 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
           <form action={sendReport} className="w-full max-w-md space-y-3 rounded-2xl bg-card p-5" onClick={(event) => event.stopPropagation()}>
             <h2 className="text-lg font-semibold">Report this ad</h2>
             <input name="website" tabIndex={-1} autoComplete="off" className="absolute -left-[9999px]" aria-hidden />
-            <select name="type" className="w-full rounded-xl border bg-background px-3 py-2" required>
+            <Dropdown tall name="type" required defaultValue={types[0]?.key} aria-label="Report type">
               {types.map((type) => <option key={type.key} value={type.key}>{type.label}</option>)}
-            </select>
+            </Dropdown>
             <input name="email" type="email" required placeholder="Your email" className="w-full rounded-xl border bg-background px-3 py-2" />
             <textarea name="comment" placeholder="What should we know?" className="min-h-24 w-full rounded-xl border bg-background px-3 py-2" />
             <button className="w-full rounded-full bg-primary py-2 text-sm font-semibold text-primary-foreground">Submit report</button>

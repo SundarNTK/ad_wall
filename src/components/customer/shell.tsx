@@ -1,5 +1,6 @@
 "use client";
 
+import { Dropdown } from "@/components/shared/dropdown";
 import Link from "next/link";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { usePathname, useRouter } from "next/navigation";
@@ -51,21 +52,19 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
         </Link>
         <form action="/search" className="mx-auto hidden min-w-0 max-w-3xl flex-1 items-center rounded-full border bg-card py-1 pl-4 pr-1 shadow-soft md:flex">
           <LayoutGrid className="h-4 w-4 shrink-0 text-muted-foreground" />
-          <label className="sr-only" htmlFor="nav-category">Category</label>
-          <select id="nav-category" name="category" defaultValue="" className="max-w-[7.5rem] shrink-0 bg-transparent py-2 pl-2 text-sm outline-none">
+          <Dropdown bare name="category" defaultValue="" aria-label="Category" placeholder="All categories" className="w-[9rem] shrink-0">
             <option value="">All categories</option>
             {categories.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
-          </select>
+          </Dropdown>
           <span className="mx-2 h-5 w-px bg-border" />
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <input name="q" aria-label="Search ads" placeholder="Search ads" className="w-full min-w-[5rem] flex-1 bg-transparent px-2 py-2 text-sm outline-none" />
           <span className="mx-1 hidden h-5 w-px bg-border xl:block" />
           <MapPin className="hidden h-4 w-4 shrink-0 text-primary xl:block" />
-          <label className="sr-only" htmlFor="nav-loc">Location</label>
-          <select id="nav-loc" name="loc" defaultValue={locations.find((item) => item.slug === "pondy")?.slug || locations[0]?.slug || ""} className="hidden max-w-[6rem] shrink-0 bg-transparent py-2 pl-1 text-sm outline-none xl:block">
+          <Dropdown bare name="loc" defaultValue={locations.find((item) => item.slug === "pondy")?.slug || locations[0]?.slug || ""} aria-label="Location" placeholder="Anywhere" className="hidden w-[7rem] shrink-0 xl:block">
             <option value="">Anywhere</option>
             {locations.map((item) => <option key={item.slug} value={item.slug}>{item.city}</option>)}
-          </select>
+          </Dropdown>
           <button aria-label="Search" className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground">
             <Search className="h-4 w-4" /> <span className="hidden 2xl:inline">Search</span>
           </button>

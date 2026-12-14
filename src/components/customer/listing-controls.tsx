@@ -1,5 +1,6 @@
 "use client";
 
+import { Dropdown } from "@/components/shared/dropdown";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LayoutGrid, List, SlidersHorizontal } from "lucide-react";
@@ -51,19 +52,19 @@ export function ListingView({
       <label className="block text-sm font-medium">Minimum price<input name="minPrice" defaultValue={initial.minPrice || ""} className="mt-1 w-full rounded-xl border bg-background px-3 py-2" /></label>
       <label className="block text-sm font-medium">Maximum price<input name="maxPrice" defaultValue={initial.maxPrice || ""} className="mt-1 w-full rounded-xl border bg-background px-3 py-2" /></label>
       <label className="block text-sm font-medium">Location
-        <select name="loc" defaultValue={initial.loc || ""} className="mt-1 w-full rounded-xl border bg-background px-3 py-2">
+        <Dropdown tall name="loc" defaultValue={initial.loc || ""} aria-label="Location" className="mt-1">
           <option value="">Anywhere</option>
           {locations.map((location) => <option key={location.slug} value={location.slug}>{location.city}, {location.state}</option>)}
-        </select>
+        </Dropdown>
       </label>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="seller" value="private" defaultChecked={initial.seller === "private"} /> Private sellers only</label>
       <label className="block text-sm font-medium">Posted within
-        <select name="posted" defaultValue={initial.posted || ""} className="mt-1 w-full rounded-xl border bg-background px-3 py-2">
+        <Dropdown tall name="posted" defaultValue={initial.posted || ""} aria-label="Posted within" className="mt-1">
           <option value="">Any time</option>
           <option value="1">24 hours</option>
           <option value="7">7 days</option>
           <option value="30">30 days</option>
-        </select>
+        </Dropdown>
       </label>
       {fields.filter((field) => field.filterable).map((field) => field.type === "number" ? (
         <div key={field.key} className="grid grid-cols-2 gap-2">
@@ -72,10 +73,10 @@ export function ListingView({
         </div>
       ) : field.type === "select" ? (
         <label key={field.key} className="block text-sm font-medium">{field.label}
-          <select name={`attr_${field.key}`} defaultValue={initial[`attr_${field.key}`] || ""} className="mt-1 w-full rounded-xl border bg-background px-3 py-2">
+          <Dropdown tall name={`attr_${field.key}`} defaultValue={initial[`attr_${field.key}`] || ""} aria-label={field.label} className="mt-1">
             <option value="">Any</option>
             {(field.options || []).map((option) => <option key={option}>{option}</option>)}
-          </select>
+          </Dropdown>
         </label>
       ) : (
         <label key={field.key} className="block text-sm font-medium">{field.label}
@@ -94,11 +95,11 @@ export function ListingView({
           <p className="text-sm font-semibold"><span className="text-gradient font-display text-lg font-extrabold">{total}</span> <span className="text-muted-foreground">result{total === 1 ? "" : "s"}</span></p>
           <div className="flex flex-wrap gap-2">
             <button className="inline-flex items-center gap-2 rounded-full bg-aurora px-3.5 py-2 text-sm font-semibold text-white shadow-glow transition active:scale-95 lg:hidden" onClick={() => setOpen(true)}><SlidersHorizontal className="h-4 w-4" /> Filters</button>
-            <select aria-label="Sort" className="rounded-full border bg-card px-3 py-2 text-sm" value={initial.sort || "newest"} onChange={(event) => go({ sort: event.target.value })}>
+            <Dropdown site aria-label="Sort by" className="w-48" buttonClassName="!min-h-0 !rounded-full !py-2" value={initial.sort || "newest"} onChange={(event) => go({ sort: event.target.value })}>
               <option value="newest">Newest</option>
               <option value="price_asc">Price: low to high</option>
               <option value="price_desc">Price: high to low</option>
-            </select>
+            </Dropdown>
             <div className="rounded-full border p-1 text-sm">
               <button className={`rounded-full px-3 py-1 transition ${view === "grid" ? "bg-primary text-primary-foreground shadow-sm" : "hover:text-primary"}`} onClick={() => setView("grid")}><LayoutGrid className="mr-1 inline h-3.5 w-3.5" /> Grid</button>
               <button className={`rounded-full px-3 py-1 transition ${view === "list" ? "bg-primary text-primary-foreground shadow-sm" : "hover:text-primary"}`} onClick={() => setView("list")}><List className="mr-1 inline h-3.5 w-3.5" /> List</button>

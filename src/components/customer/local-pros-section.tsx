@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Crosshair, MapPin, PhoneCall, Wrench } from "lucide-react";
 import { TRADES } from "@/lib/trades";
+import { sized } from "@/lib/client";
 import { TRADE_ICONS } from "@/components/customer/trade-icons";
 
 const WORDS = ["plumber", "electrician", "carpenter", "painter", "mechanic", "driver", "cook"];
@@ -86,11 +87,18 @@ export function LocalProsSection() {
             {TRADES.map((trade, index) => {
               const Ico = TRADE_ICONS[trade.icon] || Wrench;
               return (
-                <motion.div key={trade.slug} initial={reduce ? false : { opacity: 0, y: 24, scale: 0.9 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true }} transition={{ delay: index * 0.05, type: "spring", stiffness: 220, damping: 18 }}>
-                  <motion.div animate={reduce ? undefined : { y: [0, index % 2 ? -5 : 5, 0] }} transition={{ duration: 3.6 + (index % 4) * 0.5, repeat: Infinity, ease: "easeInOut", delay: index * 0.15 }}>
-                    <Link href={`/pros?trade=${trade.slug}`} className="group relative flex h-full flex-col items-center rounded-2xl border border-white/15 bg-white/10 p-3 text-center backdrop-blur transition duration-300 hover:-translate-y-1 hover:scale-105 hover:border-white/50 hover:bg-white/20 hover:shadow-[0_18px_40px_-12px_rgba(255,255,255,0.35)]">
-                      <span className={`grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br ${trade.color} text-white shadow-lg ring-2 ring-white/30 transition duration-300 group-hover:rotate-[-8deg] group-hover:scale-110 sm:h-14 sm:w-14`}><Ico className="h-6 w-6 sm:h-7 sm:w-7" /></span>
-                      <span className="mt-2 text-[12px] font-bold leading-tight sm:text-[13px]">{trade.name}</span>
+                <motion.div key={trade.slug} initial={reduce ? false : { opacity: 0, y: 24, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.15 + index * 0.05, type: "spring", stiffness: 220, damping: 18 }}>
+                  <motion.div animate={reduce ? undefined : { y: [0, index % 2 ? -4 : 4, 0] }} transition={{ duration: 3.6 + (index % 4) * 0.5, repeat: Infinity, ease: "easeInOut", delay: index * 0.15 }}>
+                    <Link href={`/pros?trade=${trade.slug}`} className="group relative block aspect-[4/5] overflow-hidden rounded-2xl ring-1 ring-white/25 transition duration-300 hover:-translate-y-1.5 hover:ring-2 hover:ring-white/70 hover:shadow-[0_22px_44px_-14px_rgba(255,255,255,0.45)] sm:aspect-[5/6]">
+                      <img src={sized(trade.image, 360)} alt={trade.name} className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110" />
+                      <span className={`absolute inset-0 bg-gradient-to-t ${trade.color} opacity-30 mix-blend-multiply transition group-hover:opacity-10`} />
+                      <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
+                      <span className="absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-white/25 blur-sm transition-all duration-700 group-hover:left-[130%]" />
+                      <span className={`absolute left-2 top-2 grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br ${trade.color} text-white shadow-lg ring-1 ring-white/50`}><Ico className="h-4 w-4" /></span>
+                      <span className="absolute inset-x-2 bottom-2 text-left">
+                        <span className="block text-[13px] font-extrabold leading-tight drop-shadow sm:text-sm">{trade.name}</span>
+                        <span className="mt-0.5 hidden items-center gap-1 text-[10.5px] font-semibold text-white/80 sm:flex">Find near you <ArrowUpRight className="h-3 w-3 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
+                      </span>
                     </Link>
                   </motion.div>
                 </motion.div>

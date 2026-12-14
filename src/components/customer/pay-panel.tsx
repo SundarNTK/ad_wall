@@ -1,5 +1,6 @@
 "use client";
 
+import { Dropdown } from "@/components/shared/dropdown";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -136,7 +137,7 @@ export function PayPanel({ id }: { id: string }) {
           {method === "upi" && <label className="block"><span className="mb-1.5 block text-sm font-medium">UPI ID</span><input className={field} placeholder="name@bank" value={form.upiId} onChange={(event) => set({ upiId: event.target.value })} /><Err text={errors.upiId} /></label>}
           {method === "netbanking" && (
             <label className="block"><span className="mb-1.5 block text-sm font-medium">Choose your bank</span>
-              <select className={field} value={form.bank} onChange={(event) => set({ bank: event.target.value })}><option value="">Select a bank</option>{BANKS.map((bank) => <option key={bank}>{bank}</option>)}</select>
+              <Dropdown tall aria-label="Bank" placeholder="Select a bank" value={form.bank} onChange={(event) => set({ bank: event.target.value })}><option value="">Select a bank</option>{BANKS.map((bank) => <option key={bank}>{bank}</option>)}</Dropdown>
               <Err text={errors.bank} />
             </label>
           )}

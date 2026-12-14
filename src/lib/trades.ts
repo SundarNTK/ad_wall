@@ -2,18 +2,18 @@
 export const PROS_CATEGORY = "local-pros";
 
 export const TRADES = [
-  { name: "Plumber", slug: "plumber", icon: "Droplets", color: "from-sky-400 to-blue-600", tip: "Leaks, taps, pipes, bathroom fittings" },
-  { name: "Electrician", slug: "electrician", icon: "Zap", color: "from-amber-300 to-orange-500", tip: "Wiring, fans, lights, switchboards" },
-  { name: "Carpenter", slug: "carpenter", icon: "Hammer", color: "from-orange-400 to-amber-700", tip: "Furniture, doors, wardrobes, repairs" },
-  { name: "Painter", slug: "painter", icon: "PaintRoller", color: "from-fuchsia-400 to-purple-600", tip: "Home painting, polish, waterproofing" },
-  { name: "Mason", slug: "mason", icon: "BrickWall", color: "from-stone-400 to-red-700", tip: "Construction, tiles, plastering" },
-  { name: "AC & Appliance Repair", slug: "ac-appliance-repair", icon: "Snowflake", color: "from-cyan-300 to-teal-600", tip: "AC, fridge, washing machine, TV" },
-  { name: "Mechanic", slug: "mechanic", icon: "Wrench", color: "from-slate-400 to-slate-700", tip: "Bike and car repair and service" },
-  { name: "Driver", slug: "driver", icon: "Car", color: "from-indigo-400 to-violet-600", tip: "Car and auto drivers, daily or trips" },
-  { name: "Welder", slug: "welder", icon: "Flame", color: "from-red-400 to-orange-600", tip: "Gates, grills, roofing, fabrication" },
-  { name: "Gardener", slug: "gardener", icon: "Sprout", color: "from-lime-400 to-green-600", tip: "Garden care, lawn, plants" },
-  { name: "Cook & Catering", slug: "cook-catering", icon: "ChefHat", color: "from-rose-400 to-pink-600", tip: "Home cooks, event catering" },
-  { name: "Home Cleaner", slug: "home-cleaner", icon: "Sparkles", color: "from-emerald-300 to-teal-500", tip: "Deep cleaning, maids, sanitising" },
+  { name: "Plumber", slug: "plumber", image: "https://images.unsplash.com/photo-1676210134188-4c05dd172f89", icon: "Droplets", color: "from-sky-400 to-blue-600", tip: "Leaks, taps, pipes, bathroom fittings" },
+  { name: "Electrician", slug: "electrician", image: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e", icon: "Zap", color: "from-amber-300 to-orange-500", tip: "Wiring, fans, lights, switchboards" },
+  { name: "Carpenter", slug: "carpenter", image: "https://images.unsplash.com/photo-1779031242515-205111711b23", icon: "Hammer", color: "from-orange-400 to-amber-700", tip: "Furniture, doors, wardrobes, repairs" },
+  { name: "Painter", slug: "painter", image: "https://images.unsplash.com/photo-1717281234297-3def5ae3eee1", icon: "PaintRoller", color: "from-fuchsia-400 to-purple-600", tip: "Home painting, polish, waterproofing" },
+  { name: "Mason", slug: "mason", image: "https://images.unsplash.com/photo-1788330937240-99666c5a078f", icon: "BrickWall", color: "from-stone-400 to-red-700", tip: "Construction, tiles, plastering" },
+  { name: "AC & Appliance Repair", slug: "ac-appliance-repair", image: "https://images.unsplash.com/photo-1792799881226-e841c0f9c125", icon: "Snowflake", color: "from-cyan-300 to-teal-600", tip: "AC, fridge, washing machine, TV" },
+  { name: "Mechanic", slug: "mechanic", image: "https://images.unsplash.com/photo-1615906655593-ad0386982a0f", icon: "Wrench", color: "from-slate-400 to-slate-700", tip: "Bike and car repair and service" },
+  { name: "Driver", slug: "driver", image: "https://images.unsplash.com/photo-1642167177659-4ae9ff6eaec3", icon: "Car", color: "from-indigo-400 to-violet-600", tip: "Car and auto drivers, daily or trips" },
+  { name: "Welder", slug: "welder", image: "https://images.unsplash.com/photo-1455165814004-1126a7199f9b", icon: "Flame", color: "from-red-400 to-orange-600", tip: "Gates, grills, roofing, fabrication" },
+  { name: "Gardener", slug: "gardener", image: "https://images.unsplash.com/photo-1758524053218-a80cebab26ad", icon: "Sprout", color: "from-lime-400 to-green-600", tip: "Garden care, lawn, plants" },
+  { name: "Cook & Catering", slug: "cook-catering", image: "https://images.unsplash.com/photo-1775403834271-619d9a264f0e", icon: "ChefHat", color: "from-rose-400 to-pink-600", tip: "Home cooks, event catering" },
+  { name: "Home Cleaner", slug: "home-cleaner", image: "https://images.unsplash.com/photo-1758273238415-01ec03d9ef27", icon: "Sparkles", color: "from-emerald-300 to-teal-500", tip: "Deep cleaning, maids, sanitising" },
 ] as const;
 
 export type Trade = (typeof TRADES)[number];
