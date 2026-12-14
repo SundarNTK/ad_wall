@@ -28,7 +28,7 @@ export default async function ProsPage({ searchParams }: { searchParams: Promise
   return (
     <>
       <PageHero eyebrow="Local Pros" title="Find skilled people near you" subtitle="Plumbers, electricians, carpenters, mechanics and more. See who is nearby and call them directly." crumbs={[{ label: "Home", href: "/" }, { label: "Local Pros" }]} />
-      <div className="mx-auto max-w-7xl space-y-14 px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-[1640px] space-y-14 px-4 sm:px-8 lg:px-14 py-8 sm:px-6">
         <ProsDirectory initial={items as unknown as Pro[]} counts={counts} initialTrade={initialTrade} />
 
         <section>

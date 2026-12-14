@@ -23,7 +23,7 @@ export function HomeHero({ popular, ads = [] }: { popular: { name: string; slug:
         <div className="absolute bottom-0 left-1/3 h-56 w-56 animate-drift rounded-full bg-amber-300/25 blur-3xl [animation-delay:-9s]" />
       </div>
 
-      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-10 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[1.15fr_0.85fr] lg:pb-14 lg:pt-16">
+      <div className="mx-auto grid max-w-[1640px] items-center gap-10 px-4 pb-10 pt-10 sm:px-8 lg:px-14 sm:pt-14 lg:grid-cols-[1.15fr_0.85fr] lg:pb-14 lg:pt-16">
         <div className="min-w-0">
           <motion.span
             initial={reduce ? false : { opacity: 0, y: 12 }}

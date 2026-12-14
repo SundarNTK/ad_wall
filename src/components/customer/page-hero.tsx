@@ -17,7 +17,7 @@ export function PageHero({ eyebrow, title, subtitle, crumbs = [], children, comp
         <div className="absolute -left-20 -top-24 h-64 w-64 animate-drift rounded-full bg-primary/25 blur-3xl" />
         <div className="absolute -right-10 top-0 h-56 w-56 animate-drift rounded-full bg-pink-400/25 blur-3xl [animation-delay:-6s]" />
       </div>
-      <div className={`mx-auto max-w-7xl px-4 sm:px-6 ${compact ? "py-6 sm:py-8" : "py-8 sm:py-12"}`}>
+      <div className={`mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-14 ${compact ? "py-6 sm:py-8" : "py-8 sm:py-12"}`}>
         {crumbs.length > 0 && (
           <motion.nav {...fade(0)} aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-1 text-xs font-medium text-muted-foreground sm:text-sm">
             {crumbs.map((crumb, index) => (

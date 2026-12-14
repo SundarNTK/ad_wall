@@ -124,7 +124,7 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
         </div>
       </div>
       <ScrollProgress />
-      <form action="/search" className="mx-auto flex max-w-7xl gap-2 px-4 pb-3 md:hidden">
+      <form action="/search" className="mx-auto flex max-w-[1640px] gap-2 px-4 sm:px-8 lg:px-14 pb-3 md:hidden">
         <input name="q" aria-label="Search ads" placeholder="Search for..." className="min-w-0 flex-1 rounded-full border bg-card px-4 py-2 text-sm outline-none" />
         <button className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Search</button>
       </form>
@@ -190,7 +190,7 @@ export function Footer({ siteName }: { siteName: string }) {
       <div className="bg-aurora absolute inset-x-0 top-0 h-[3px]" />
       <div className="pointer-events-none absolute -left-20 top-10 h-56 w-56 animate-drift rounded-full bg-primary/15 blur-3xl" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-primary/10 to-transparent" />
-      <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 md:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
+      <div className="relative mx-auto grid max-w-[1640px] gap-8 px-4 sm:px-8 lg:px-14 py-10 sm:grid-cols-2 md:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
         <div>
           <Brand siteName={siteName} />
           <p className="mt-3 max-w-xs text-sm text-muted-foreground">{siteName} is your local marketplace to buy, sell, rent, and more.</p>

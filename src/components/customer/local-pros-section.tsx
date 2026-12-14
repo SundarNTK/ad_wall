@@ -38,7 +38,7 @@ export function LocalProsSection() {
   }, [reduce]);
 
   return (
-    <section className="mx-auto mt-10 max-w-7xl px-3 sm:px-6">
+    <section className="mx-auto mt-10 max-w-[1640px] px-3 sm:px-8 lg:px-14">
       <div className="relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-900 p-5 text-white shadow-[0_30px_80px_-30px_rgba(79,70,229,0.7)] sm:p-9">
         {/* radar */}
         <div aria-hidden className="pointer-events-none absolute -left-24 top-1/2 -z-10 h-[34rem] w-[34rem] -translate-y-1/2">

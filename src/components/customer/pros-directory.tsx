@@ -67,7 +67,7 @@ function Avatar({ pro, size, round }: { pro: Pro; size: string; round?: boolean 
 function RatingLine({ pro }: { pro: Pro }) {
   return (
     <Link href={`/ad/${pro.slug}#reviews`} className="inline-flex items-center gap-1.5 text-[12px] hover:underline">
-      {pro.ratingCount ? <><Stars value={pro.ratingAvg || 0} size="h-3.5 w-3.5" /><span className="font-bold">{(pro.ratingAvg || 0).toFixed(1)}</span><span className="text-muted-foreground">({pro.ratingCount})</span></> : <span className="text-muted-foreground">No reviews yet</span>}
+      {pro.ratingCount ? <><Stars value={pro.ratingAvg || 0} size="h-3.5 w-3.5" /><span className="text-sm font-bold">{(pro.ratingAvg || 0).toFixed(1)}</span><span className="text-sm text-muted-foreground">({pro.ratingCount})</span></> : <span className="text-muted-foreground">No reviews yet</span>}
     </Link>
   );
 }
@@ -77,16 +77,16 @@ function Actions({ pro, compact }: { pro: Pro; compact?: boolean }) {
   return (
     <div className={`grid gap-2 ${compact ? "grid-cols-2 sm:grid-cols-1" : "grid-cols-[1fr_1fr_auto]"}`}>
       {phone ? (
-        <a href={`tel:${phone}`} className="btn-shine inline-flex items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground transition hover:scale-[1.03] active:scale-95"><Phone className="h-4 w-4" /> Call</a>
+        <a href={`tel:${phone}`} className="btn-shine inline-flex items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground 2xl:text-[15px] transition hover:scale-[1.03] active:scale-95"><Phone className="h-4 w-4" /> Call</a>
       ) : (
-        <Link href={`/ad/${pro.slug}`} className="inline-flex items-center justify-center rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground">Contact</Link>
+        <Link href={`/ad/${pro.slug}`} className="inline-flex items-center justify-center rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Contact</Link>
       )}
       {phone ? (
-        <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-1.5 rounded-full bg-emerald-500 px-4 py-2.5 text-sm font-bold text-white transition hover:scale-[1.03] active:scale-95"><MessageCircle className="h-4 w-4" /> WhatsApp</a>
+        <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-1.5 rounded-full bg-emerald-500 px-4 py-2 text-sm font-bold text-white 2xl:text-[15px] transition hover:scale-[1.03] active:scale-95"><MessageCircle className="h-4 w-4" /> WhatsApp</a>
       ) : (
-        <Link href={`/ad/${pro.slug}`} className="inline-flex items-center justify-center rounded-full border px-4 py-2.5 text-sm font-semibold">View</Link>
+        <Link href={`/ad/${pro.slug}`} className="inline-flex items-center justify-center rounded-full border px-4 py-2 text-sm font-semibold">View</Link>
       )}
-      {!compact && <Link href={`/ad/${pro.slug}`} aria-label="View full profile" title="View full profile" className="grid h-10 w-10 place-items-center rounded-full border transition hover:border-primary hover:text-primary"><ArrowUpRight className="h-4 w-4" /></Link>}
+      {!compact && <Link href={`/ad/${pro.slug}`} aria-label="View full profile" title="View full profile" className="grid h-9 w-9 place-items-center rounded-full border transition hover:border-primary hover:text-primary"><ArrowUpRight className="h-4 w-4" /></Link>}
     </div>
   );
 }
@@ -96,31 +96,31 @@ function ProCard({ pro, index }: { pro: Pro; index: number }) {
   const { Ico, attrs, skills, charge, availableNow, topRated, color } = useProFacts(pro);
   return (
     <motion.article initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: Math.min(index, 9) * 0.05, type: "spring", stiffness: 200, damping: 20 }} whileHover={{ y: -8 }} className="group flex flex-col overflow-hidden rounded-3xl border bg-card shadow-soft transition-shadow duration-300 hover:shadow-glow">
-      <div className={`relative h-28 overflow-hidden bg-gradient-to-br ${color}`}>
+      <div className={`relative h-20 overflow-hidden bg-gradient-to-br ${color}`}>
         <span className="absolute inset-0 bg-gradient-to-br from-slate-900/55 via-slate-900/20 to-transparent" />
         <span className="grid-bg absolute inset-0 opacity-20" />
-        <Ico strokeWidth={1} className="absolute -right-2 -top-2 h-28 w-28 rotate-12 text-white/25 transition duration-700 group-hover:rotate-[22deg] group-hover:scale-110" />
+        <Ico strokeWidth={1} className="absolute -right-2 -top-3 h-24 w-24 rotate-12 text-white/25 transition duration-700 group-hover:rotate-[22deg] group-hover:scale-110" />
         <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
           {topRated ? <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-extrabold text-amber-600 shadow"><Star className="h-3 w-3 fill-amber-400 text-amber-400" /> Top rated</span> : <span />}
           {pro.distanceKm !== null && <span className="inline-flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur"><MapPin className="h-3 w-3" /> {pro.distanceKm < 1 ? "< 1 km" : `${pro.distanceKm} km`}</span>}
         </div>
       </div>
       <div className="flex flex-1 flex-col px-4 pb-4">
-        <div className="-mt-12 flex items-end justify-between gap-2">
-          <Avatar pro={pro} size="h-24 w-24" round />
+        <div className="-mt-10 flex items-end justify-between gap-2">
+          <Avatar pro={pro} size="h-20 w-20" round />
           {availableNow && <span className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300"><span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" /></span> Available now</span>}
         </div>
-        <h3 className="mt-2.5 truncate font-display text-xl font-extrabold leading-tight">{pro.contactName}</h3>
-        <p className="mt-1 inline-flex w-fit items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary"><BadgeCheck className="h-3.5 w-3.5" /> {pro.subCategory?.name || "Local pro"}</p>
-        <div className="mt-2"><RatingLine pro={pro} /></div>
-        {skills.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{skills.slice(0, 3).map((skill) => <span key={skill} className="rounded-full border bg-muted/60 px-2.5 py-1 text-[11px] font-semibold">{skill}</span>)}{skills.length > 3 && <span className="rounded-full px-2 py-1 text-[11px] font-bold text-primary">+{skills.length - 3}</span>}</div>}
-        <dl className="mt-3 grid grid-cols-2 gap-2 text-[12px]">
-          <div className="rounded-2xl bg-muted/60 p-2.5"><dt className="flex items-center gap-1 text-muted-foreground"><Clock className="h-3 w-3" /> Experience</dt><dd className="mt-0.5 font-bold">{attrs.experience ? `${attrs.experience} years` : "Experienced"}</dd></div>
-          <div className="rounded-2xl bg-muted/60 p-2.5"><dt className="flex items-center gap-1 text-muted-foreground"><Wallet className="h-3 w-3" /> Charges</dt><dd className="mt-0.5 truncate font-bold">{charge}</dd></div>
-          <div className="col-span-2 rounded-2xl bg-muted/60 p-2.5"><dt className="flex items-center gap-1 text-muted-foreground"><MapPin className="h-3 w-3" /> Serves</dt><dd className="mt-0.5 truncate font-bold">{String(attrs.service_area || pro.city)}</dd></div>
-          {attrs.languages ? <div className="col-span-2 flex items-center gap-1.5 px-1 text-muted-foreground"><Languages className="h-3.5 w-3.5 text-primary" /> {String(attrs.languages)}</div> : null}
+        <h3 className="mt-1.5 truncate font-display text-lg font-extrabold leading-tight 2xl:text-xl">{pro.contactName}</h3>
+        <p className="mt-1 inline-flex w-fit items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary 2xl:text-[13px]"><BadgeCheck className="h-3.5 w-3.5" /> {pro.subCategory?.name || "Local pro"}</p>
+        <div className="mt-1.5"><RatingLine pro={pro} /></div>
+        {skills.length > 0 && <div className="mt-2 flex flex-nowrap gap-1.5 overflow-hidden">{skills.slice(0, 2).map((skill) => <span key={skill} className="shrink-0 whitespace-nowrap rounded-full border bg-muted/60 px-2.5 py-0.5 text-xs font-semibold 2xl:text-[13px]">{skill}</span>)}{skills.length > 2 && <span className="shrink-0 rounded-full px-1.5 py-1 text-xs font-bold text-primary">+{skills.length - 2}</span>}</div>}
+        <dl className="mt-2 grid grid-cols-2 gap-1.5 text-xs 2xl:text-[13px]">
+          <div className="rounded-xl bg-muted/60 px-2.5 py-1.5"><dt className="flex items-center gap-1 text-muted-foreground"><Clock className="h-3 w-3" /> Experience</dt><dd className="font-bold text-[13px] 2xl:text-[15px]">{attrs.experience ? `${attrs.experience} years` : "Experienced"}</dd></div>
+          <div className="rounded-xl bg-muted/60 px-2.5 py-1.5"><dt className="flex items-center gap-1 text-muted-foreground"><Wallet className="h-3 w-3" /> Charges</dt><dd className="truncate font-bold text-[13px] 2xl:text-[15px]">{charge}</dd></div>
+          <div className="col-span-2 rounded-xl bg-muted/60 px-2.5 py-1.5"><dt className="flex items-center gap-1 text-muted-foreground"><MapPin className="h-3 w-3" /> Serves</dt><dd className="truncate font-bold text-[13px] 2xl:text-[15px]">{String(attrs.service_area || pro.city)}</dd></div>
+          {attrs.languages ? <div className="col-span-2 flex items-center gap-1.5 truncate px-1 text-xs text-muted-foreground 2xl:text-[13px]"><Languages className="h-3.5 w-3.5 text-primary" /> {String(attrs.languages)}</div> : null}
         </dl>
-        <div className="mt-auto pt-4"><Actions pro={pro} /></div>
+        <div className="mt-auto pt-3"><Actions pro={pro} /></div>
       </div>
     </motion.article>
   );
@@ -269,7 +269,7 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
         </div>
       </div>
 
-      <div className="mt-5 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
+      <div className="mt-5 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-[repeat(auto-fill,minmax(130px,1fr))]">
         <button type="button" onClick={() => pick("")} className={`rounded-2xl border p-3 text-center transition ${trade === "" ? "border-primary bg-primary/10" : "bg-card hover:border-primary/40"}`}>
           <span className="mx-auto grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 text-white"><Sparkles className="h-5 w-5" /></span>
           <span className="mt-1.5 block text-[13px] font-bold">All pros</span>
@@ -316,11 +316,11 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
                   <p className="mt-0.5">Here are the ones available in other areas, nearest first. You can also try a bigger distance.</p>
                 </div>
               )}
-              {nearItems.length > 0 && <div className={view === "grid" ? "grid gap-5 sm:grid-cols-2 lg:grid-cols-3" : "grid gap-3"}>{nearItems.map((pro, index) => (view === "grid" ? <ProCard key={pro.id} pro={pro} index={index} /> : <ProRow key={pro.id} pro={pro} index={index} />))}</div>}
+              {nearItems.length > 0 && <div className={view === "grid" ? "grid gap-5 grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] 2xl:grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))]" : "grid gap-3 2xl:grid-cols-2"}>{nearItems.map((pro, index) => (view === "grid" ? <ProCard key={pro.id} pro={pro} index={index} /> : <ProRow key={pro.id} pro={pro} index={index} />))}</div>}
               {farItems.length > 0 && (
                 <>
                   {pos && nearItems.length > 0 && <p className="mb-3 mt-8 text-sm font-bold text-muted-foreground">Also available in other areas</p>}
-                  <div className={view === "grid" ? "grid gap-5 sm:grid-cols-2 lg:grid-cols-3" : "grid gap-3"}>{farItems.map((pro, index) => (view === "grid" ? <ProCard key={pro.id} pro={pro} index={index} /> : <ProRow key={pro.id} pro={pro} index={index} />))}</div>
+                  <div className={view === "grid" ? "grid gap-5 grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] 2xl:grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))]" : "grid gap-3 2xl:grid-cols-2"}>{farItems.map((pro, index) => (view === "grid" ? <ProCard key={pro.id} pro={pro} index={index} /> : <ProRow key={pro.id} pro={pro} index={index} />))}</div>
                 </>
               )}
             </div>

@@ -67,7 +67,7 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
   }
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 pb-24 md:pb-8 lg:grid-cols-[1fr_340px]">
+    <div className="mx-auto grid max-w-[1640px] gap-8 px-4 sm:px-8 lg:px-14 py-8 pb-24 md:pb-8 lg:grid-cols-[1fr_340px]">
       <div>
         <p className="text-sm text-muted-foreground"><Link href="/">Home</Link> / <Link href={`/category/${ad.category?.slug}`}>{ad.category?.name}</Link> / {ad.subCategory?.name}</p>
         {(neighbors?.prev || neighbors?.next) && (

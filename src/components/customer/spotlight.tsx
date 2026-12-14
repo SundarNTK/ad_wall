@@ -11,19 +11,19 @@ import type { PublicAd } from "@/types";
 
 
 /** Cinematic poster wall of the advertisements people paid to promote. */
-export function Spotlight({ ads, scroller }: { ads: PublicAd[]; scroller?: React.RefObject<HTMLDivElement | null> }) {
+export function Spotlight({ ads, scroller, pinned = false }: { ads: PublicAd[]; scroller?: React.RefObject<HTMLDivElement | null>; pinned?: boolean }) {
   const reduce = useReducedMotion();
   if (!ads.length) return null;
   return (
-    <div ref={scroller} className="no-scrollbar -mx-3 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-3 py-4 sm:mx-0 sm:px-1">
+    <div ref={scroller} className={`no-scrollbar -mx-3 flex gap-4 overflow-x-auto px-3 py-4 sm:mx-0 sm:px-1 ${pinned ? "" : "snap-x snap-mandatory scroll-smooth"}`}>
       {ads.map((ad, index) => {
         const c = ad.campaign;
         const MediaIcon = c?.mediaType === "billboard" ? Megaphone : c?.mediaType === "site" ? Globe2 : LayoutPanelTop;
         const tier = tierOf(ad.promoRank);
         const big = index === 0;
         return (
-          <motion.div key={ad.id} initial={reduce ? false : { opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ delay: Math.min(index, 4) * 0.07, duration: 0.55, ease: [0.2, 0.8, 0.2, 1] }} className={`shrink-0 snap-start ${big ? "w-[84%] sm:w-[52%] lg:w-[36%]" : "w-[66%] sm:w-[34%] lg:w-[24%]"}`}>
-            <Link href={`/ad/${ad.slug}`} className={`lift group relative block h-[26rem] overflow-hidden rounded-3xl bg-slate-900 shadow-[0_24px_50px_-18px_rgba(0,0,0,0.8)] sm:h-[30rem] ${(ad.promoRank || 0) >= 3 ? "ring-2 ring-amber-300/90 shadow-[0_0_40px_-6px_rgba(251,191,36,0.6)]" : "ring-1 ring-white/25"}`}>
+          <motion.div key={ad.id} initial={reduce ? false : { opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ delay: Math.min(index, 4) * 0.07, duration: 0.55, ease: [0.2, 0.8, 0.2, 1] }} className={`shrink-0 ${pinned ? "" : "snap-start"} ${big ? "w-[84%] sm:w-[52%] lg:w-[36%]" : "w-[66%] sm:w-[34%] lg:w-[24%]"}`}>
+            <Link href={`/ad/${ad.slug}`} className={`lift group relative block overflow-hidden rounded-3xl bg-slate-900 shadow-[0_24px_50px_-18px_rgba(0,0,0,0.8)] ${pinned ? "h-[clamp(14rem,calc(100svh-30rem),30rem)]" : "h-[26rem] sm:h-[30rem]"} ${(ad.promoRank || 0) >= 3 ? "ring-2 ring-amber-300/90 shadow-[0_0_40px_-6px_rgba(251,191,36,0.6)]" : "ring-1 ring-white/25"}`}>
               <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 z-10 w-1/3 -skew-x-12 bg-white/20 opacity-0 blur-md transition duration-700 group-hover:translate-x-[460%] group-hover:opacity-100" />
               {ad.images?.[0]?.url && (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -58,28 +58,69 @@ export function SpotlightSection({ ads }: { ads: PublicAd[] }) {
   const [edge, setEdge] = useState({ start: true, end: false });
   const top = ads.filter((ad) => (ad.promoRank || 0) >= 3).length;
 
+  const outer = useRef<HTMLDivElement>(null);
+  const [pin, setPin] = useState(false);
+  const [extra, setExtra] = useState(0);
+  const STICKY = 76;
+  const DWELL = 360; // extra scroll held on the last card before the page moves on (about 3 mouse-wheel notches)
+
   const measure = useCallback(() => {
     const el = scroller.current;
     if (!el) return;
     setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 });
   }, []);
+
+  // Pinned mode (desktop): the section sticks while page scrolling moves the cards sideways. When the last card is reached the page continues down.
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const size = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      const on = !reduce && window.innerWidth >= 768 && max > 40;
+      setPin(on);
+      setExtra(on ? Math.round(max) : 0);
+    };
+    size();
+    const timer = setTimeout(size, 600);
+    window.addEventListener("resize", size);
+    return () => { clearTimeout(timer); window.removeEventListener("resize", size); };
+  }, [ads.length, reduce]);
+
   useEffect(() => {
     const el = scroller.current;
     if (!el) return;
     measure();
+    let frame = 0;
+    const onPage = () => {
+      if (!pin || !outer.current || !extra) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const rect = outer.current!.getBoundingClientRect();
+        const progress = Math.min(1, Math.max(0, (STICKY - rect.top) / extra));
+        el.scrollLeft = progress * extra;
+      });
+    };
+    onPage();
     el.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("scroll", onPage, { passive: true });
     window.addEventListener("resize", measure);
-    return () => { el.removeEventListener("scroll", measure); window.removeEventListener("resize", measure); };
-  }, [measure, ads.length]);
+    return () => { cancelAnimationFrame(frame); el.removeEventListener("scroll", measure); window.removeEventListener("scroll", onPage); window.removeEventListener("resize", measure); };
+  }, [measure, ads.length, pin, extra]);
 
   function go(direction: 1 | -1) {
     const el = scroller.current;
-    if (el) el.scrollBy({ left: direction * Math.max(280, el.clientWidth * 0.7), behavior: "smooth" });
+    if (!el) return;
+    const step = Math.max(280, el.clientWidth * 0.7);
+    if (pin && outer.current) {
+      const target = Math.min(extra, Math.max(0, el.scrollLeft + direction * step));
+      const top = window.scrollY + outer.current.getBoundingClientRect().top - STICKY + target;
+      window.scrollTo({ top, behavior: "smooth" });
+    } else el.scrollBy({ left: direction * step, behavior: "smooth" });
   }
   if (!ads.length) return null;
   return (
-    <section className="relative mx-auto mt-10 max-w-7xl px-3 sm:px-6">
-      <div className="relative isolate overflow-hidden rounded-[2rem] border border-white/70 bg-gradient-to-br from-amber-50 via-white to-fuchsia-50 px-4 pb-6 pt-7 shadow-[0_30px_80px_-35px_rgba(168,85,247,0.55)] dark:border-white/10 dark:from-slate-900 dark:via-indigo-950 dark:to-purple-950 sm:px-8 sm:pb-8 sm:pt-9">
+    <section ref={outer} className="relative mx-auto mt-10 max-w-[1640px] px-3 sm:px-8 lg:px-14">
+      <div className={`relative isolate overflow-hidden rounded-[2rem] border border-white/70 bg-gradient-to-br from-amber-50 via-white to-fuchsia-50 px-4 pb-6 pt-7 shadow-[0_30px_80px_-35px_rgba(168,85,247,0.55)] dark:border-white/10 dark:from-slate-900 dark:via-indigo-950 dark:to-purple-950 sm:px-8 sm:pb-8 sm:pt-9 ${pin ? "sticky top-[76px]" : ""}`}>
         <div aria-hidden className="pointer-events-none absolute -left-20 -top-24 -z-10 h-80 w-80 animate-drift rounded-full bg-amber-300/50 blur-3xl dark:bg-amber-400/20" />
         <div aria-hidden className="pointer-events-none absolute -right-16 top-6 -z-10 h-72 w-72 animate-drift rounded-full bg-fuchsia-300/45 blur-3xl [animation-delay:-5s] dark:bg-fuchsia-500/20" />
         <div aria-hidden className="pointer-events-none absolute bottom-[-6rem] left-1/3 -z-10 h-72 w-72 animate-drift rounded-full bg-sky-300/40 blur-3xl [animation-delay:-9s] dark:bg-sky-500/15" />
@@ -100,7 +141,7 @@ export function SpotlightSection({ ads }: { ads: PublicAd[] }) {
             <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
               Ads in the <span className="bg-gradient-to-r from-amber-500 via-pink-500 to-violet-600 bg-clip-text text-transparent">spotlight</span>
             </h2>
-            <p className="mt-2 max-w-xl text-sm text-muted-foreground sm:text-base">Offers from advertisers on the Promoted and Top Spotlight plans. They are shown first, everywhere on AdWall.</p>
+            <p className="mt-2 max-w-xl text-sm text-muted-foreground sm:text-base [@media(max-height:760px)]:hidden">Offers from advertisers on the Promoted and Top Spotlight plans. They are shown first, everywhere on AdWall.</p>
             <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
               <span className="rounded-full border bg-white px-3 py-1 shadow-sm dark:bg-white/10">{ads.length} live now</span>
               {top > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-3 py-1 text-slate-900"><Crown className="h-3 w-3" /> {top} Top Spotlight</span>}
@@ -114,10 +155,11 @@ export function SpotlightSection({ ads }: { ads: PublicAd[] }) {
         </div>
 
         <div className="relative mt-4">
-          <Spotlight ads={ads} scroller={scroller} />
+          <Spotlight ads={ads} scroller={scroller} pinned={pin} />
           {!edge.end && <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-fuchsia-50/90 to-transparent dark:from-indigo-950/60" />}
         </div>
       </div>
+      {pin && <div aria-hidden style={{ height: extra + DWELL }} />}
     </section>
   );
 }

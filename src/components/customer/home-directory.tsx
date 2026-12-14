@@ -73,7 +73,7 @@ export function HomeDirectory({
       <HomeHero popular={ordered.map((item) => ({ name: item.name, slug: item.slug }))} ads={ads} />
 
       {statItems.length > 0 && (
-        <section className="mx-auto -mt-2 max-w-5xl px-4 sm:px-6">
+        <section className="mx-auto -mt-2 max-w-[1640px] px-4 sm:px-8 lg:px-14">
           <Reveal>
             <div className="neon-border glass grid grid-cols-3 divide-x rounded-3xl p-4 text-center shadow-soft sm:p-6">
               {statItems.map((item) => (
@@ -93,7 +93,7 @@ export function HomeDirectory({
       <SpotlightSection ads={promoted} />
 
       {featured.length > 0 && (
-        <section className="mx-auto mt-10 max-w-7xl px-3 sm:px-6">
+        <section className="mx-auto mt-10 max-w-[1640px] px-3 sm:px-8 lg:px-14">
           <Reveal>
             <div className="mb-4 flex items-end justify-between gap-3 px-1">
               <div>
@@ -104,13 +104,13 @@ export function HomeDirectory({
             </div>
           </Reveal>
           <div className="no-scrollbar -mx-3 flex snap-x snap-mandatory gap-4 overflow-x-auto px-3 py-3 sm:mx-0 sm:px-1">
-            {featured.map((ad, index) => <div key={ad.id} className="w-[78%] shrink-0 snap-start sm:w-[44%] md:w-[31%] xl:w-[23.5%]"><AdCard ad={ad} index={index} /></div>)}
+            {featured.map((ad, index) => <div key={ad.id} className="flex w-[78%] shrink-0 snap-start sm:w-[44%] md:w-[31%] xl:w-[23.5%]"><AdCard ad={ad} index={index} /></div>)}
           </div>
         </section>
       )}
 
       {trending.length > 0 && (
-        <section className="mx-auto mt-10 max-w-7xl px-3 sm:px-6">
+        <section className="mx-auto mt-10 max-w-[1640px] px-3 sm:px-8 lg:px-14">
           <Reveal>
             <div className="mb-4 flex items-end justify-between gap-3 px-1">
               <div>
@@ -122,7 +122,7 @@ export function HomeDirectory({
           </Reveal>
           <div className="no-scrollbar -mx-3 flex snap-x snap-mandatory gap-4 overflow-x-auto px-3 py-3 sm:mx-0 sm:px-1">
             {trending.map((ad, index) => (
-              <div key={ad.id} className="w-[78%] shrink-0 snap-start sm:w-[44%] md:w-[31%] xl:w-[23.5%]"><AdCard ad={ad} index={index} /></div>
+              <div key={ad.id} className="flex w-[78%] shrink-0 snap-start sm:w-[44%] md:w-[31%] xl:w-[23.5%]"><AdCard ad={ad} index={index} /></div>
             ))}
           </div>
         </section>
@@ -180,7 +180,7 @@ export function HomeDirectory({
         </div>
       </section>
 
-      <section className="mx-auto mt-10 max-w-6xl px-4 sm:px-6">
+      <section className="mx-auto mt-10 max-w-[1640px] px-4 sm:px-8 lg:px-14">
         <Reveal>
           <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-primary">How it works</p>
           <h2 className="text-center font-display text-2xl font-extrabold tracking-tight sm:text-3xl">From idea to live advertisement</h2>
@@ -200,7 +200,7 @@ export function HomeDirectory({
       </section>
 
       {showSpaces.length > 0 && (
-        <section className="mx-auto mt-12 max-w-7xl px-3 sm:px-6">
+        <section className="mx-auto mt-12 max-w-[1640px] px-3 sm:px-8 lg:px-14">
           <Reveal>
             <div className="mb-4 flex items-end justify-between gap-3 px-1">
               <div>
@@ -217,7 +217,7 @@ export function HomeDirectory({
         </section>
       )}
 
-      <section className="mx-auto mt-10 max-w-6xl px-4 sm:px-6">
+      <section className="mx-auto mt-10 max-w-[1640px] px-4 sm:px-8 lg:px-14">
         <Reveal>
           <div className="bg-aurora relative overflow-hidden rounded-3xl px-6 py-10 text-center text-white shadow-glow sm:px-12 sm:py-14">
             <div className="pointer-events-none absolute -left-10 -top-10 h-44 w-44 animate-drift rounded-full bg-white/20 blur-2xl" />
