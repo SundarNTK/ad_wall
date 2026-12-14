@@ -8,6 +8,7 @@ import { ArrowUpRight, BadgeCheck, Clock, LayoutGrid, List, Languages, Crosshair
 import { Stars } from "@/components/customer/stars";
 import { TRADE_ICONS } from "@/components/customer/trade-icons";
 import { api, sized } from "@/lib/client";
+import { TradeCover } from "@/components/customer/trade-cover";
 import { AREAS, TRADES } from "@/lib/trades";
 import { money } from "@/lib/pricing";
 
@@ -95,18 +96,19 @@ function Actions({ pro, compact }: { pro: Pro; compact?: boolean }) {
 function ProCard({ pro, index }: { pro: Pro; index: number }) {
   const { Ico, attrs, skills, charge, availableNow, topRated, color } = useProFacts(pro);
   return (
-    <motion.article initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: Math.min(index, 9) * 0.05, type: "spring", stiffness: 200, damping: 20 }} whileHover={{ y: -8 }} className="group flex flex-col overflow-hidden rounded-3xl border bg-card shadow-soft transition-shadow duration-300 hover:shadow-glow">
-      <div className={`relative h-20 overflow-hidden bg-gradient-to-br ${color}`}>
-        <span className="absolute inset-0 bg-gradient-to-br from-slate-900/55 via-slate-900/20 to-transparent" />
-        <span className="grid-bg absolute inset-0 opacity-20" />
-        <Ico strokeWidth={1} className="absolute -right-2 -top-3 h-24 w-24 rotate-12 text-white/25 transition duration-700 group-hover:rotate-[22deg] group-hover:scale-110" />
+    <motion.article initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: Math.min(index, 9) * 0.05, type: "spring", stiffness: 200, damping: 20 }} whileHover={{ y: -8 }} className="group relative flex flex-col overflow-hidden rounded-3xl border bg-card shadow-soft transition-shadow duration-300 hover:shadow-glow">
+      <span aria-hidden className={`pointer-events-none absolute inset-0 z-20 rounded-3xl opacity-0 ring-2 ring-inset ring-white/0 transition duration-300 group-hover:opacity-100 group-hover:ring-primary/40`} />
+      <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 z-10 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-0 transition-all duration-700 group-hover:left-[130%] group-hover:opacity-100" />
+      <div className={`relative h-24 overflow-hidden bg-gradient-to-br ${color}`}>
+        <span className="absolute inset-0 bg-gradient-to-br from-slate-900/45 via-slate-900/10 to-transparent" />
+        <TradeCover slug={pro.subCategory?.slug || ""} />
         <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
           {topRated ? <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-extrabold text-amber-600 shadow"><Star className="h-3 w-3 fill-amber-400 text-amber-400" /> Top rated</span> : <span />}
           {pro.distanceKm !== null && <span className="inline-flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur"><MapPin className="h-3 w-3" /> {pro.distanceKm < 1 ? "< 1 km" : `${pro.distanceKm} km`}</span>}
         </div>
       </div>
       <div className="flex flex-1 flex-col px-4 pb-4">
-        <div className="-mt-10 flex items-end justify-between gap-2">
+        <div className="-mt-11 flex items-end justify-between gap-2">
           <Avatar pro={pro} size="h-20 w-20" round />
           {availableNow && <span className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300"><span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" /></span> Available now</span>}
         </div>

@@ -62,7 +62,8 @@ export function SpotlightSection({ ads }: { ads: PublicAd[] }) {
   const [pin, setPin] = useState(false);
   const [extra, setExtra] = useState(0);
   const STICKY = 76;
-  const DWELL = 360; // extra scroll held on the last card before the page moves on (about 3 mouse-wheel notches)
+  const LEAD = 240; // scroll held on the first card before the cards start moving (about 2 mouse-wheel notches)
+  const DWELL = 240; // scroll held on the last card before the page moves on (about 2 notches)
 
   const measure = useCallback(() => {
     const el = scroller.current;
@@ -96,7 +97,7 @@ export function SpotlightSection({ ads }: { ads: PublicAd[] }) {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const rect = outer.current!.getBoundingClientRect();
-        const progress = Math.min(1, Math.max(0, (STICKY - rect.top) / extra));
+        const progress = Math.min(1, Math.max(0, (STICKY - rect.top - LEAD) / extra));
         el.scrollLeft = progress * extra;
       });
     };
@@ -113,7 +114,7 @@ export function SpotlightSection({ ads }: { ads: PublicAd[] }) {
     const step = Math.max(280, el.clientWidth * 0.7);
     if (pin && outer.current) {
       const target = Math.min(extra, Math.max(0, el.scrollLeft + direction * step));
-      const top = window.scrollY + outer.current.getBoundingClientRect().top - STICKY + target;
+      const top = window.scrollY + outer.current.getBoundingClientRect().top - STICKY + LEAD + target;
       window.scrollTo({ top, behavior: "smooth" });
     } else el.scrollBy({ left: direction * step, behavior: "smooth" });
   }
@@ -159,7 +160,7 @@ export function SpotlightSection({ ads }: { ads: PublicAd[] }) {
           {!edge.end && <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-fuchsia-50/90 to-transparent dark:from-indigo-950/60" />}
         </div>
       </div>
-      {pin && <div aria-hidden style={{ height: extra + DWELL }} />}
+      {pin && <div aria-hidden style={{ height: LEAD + extra + DWELL }} />}
     </section>
   );
 }
