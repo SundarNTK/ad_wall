@@ -5,7 +5,6 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Crosshair, MapPin, PhoneCall, Wrench } from "lucide-react";
 import { TRADES } from "@/lib/trades";
-import { sized } from "@/lib/client";
 import { TRADE_ICONS } from "@/components/customer/trade-icons";
 
 const WORDS = ["plumber", "electrician", "carpenter", "painter", "mechanic", "driver", "cook"];
@@ -87,20 +86,15 @@ export function LocalProsSection() {
             {TRADES.map((trade, index) => {
               const Ico = TRADE_ICONS[trade.icon] || Wrench;
               return (
-                <motion.div key={trade.slug} initial={reduce ? false : { opacity: 0, y: 24, scale: 0.92 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.15 + index * 0.05, type: "spring", stiffness: 220, damping: 18 }}>
-                  <motion.div animate={reduce ? undefined : { y: [0, index % 2 ? -4 : 4, 0] }} transition={{ duration: 3.6 + (index % 4) * 0.5, repeat: Infinity, ease: "easeInOut", delay: index * 0.15 }}>
-                    <Link href={`/pros?trade=${trade.slug}`} className="group relative block aspect-[4/5] overflow-hidden rounded-2xl ring-1 ring-white/25 transition duration-300 hover:-translate-y-1.5 hover:ring-2 hover:ring-white/70 hover:shadow-[0_22px_44px_-14px_rgba(255,255,255,0.45)] sm:aspect-[5/6]">
-                      <img src={sized(trade.image, 360)} alt={trade.name} className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110" />
-                      <span className={`absolute inset-0 bg-gradient-to-t ${trade.color} opacity-30 mix-blend-multiply transition group-hover:opacity-10`} />
-                      <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
-                      <span className="absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-white/25 blur-sm transition-all duration-700 group-hover:left-[130%]" />
-                      <span className={`absolute left-2 top-2 grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br ${trade.color} text-white shadow-lg ring-1 ring-white/50`}><Ico className="h-4 w-4" /></span>
-                      <span className="absolute inset-x-2 bottom-2 text-left">
-                        <span className="block text-[13px] font-extrabold leading-tight drop-shadow sm:text-sm">{trade.name}</span>
-                        <span className="mt-0.5 hidden items-center gap-1 text-[10.5px] font-semibold text-white/80 sm:flex">Find near you <ArrowUpRight className="h-3 w-3 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
-                      </span>
-                    </Link>
-                  </motion.div>
+                <motion.div key={trade.slug} initial={reduce ? false : { opacity: 0, y: 20, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.15 + index * 0.05, type: "spring", stiffness: 220, damping: 20 }}>
+                  <Link href={`/pros?trade=${trade.slug}`} className="group relative flex h-full flex-col items-center rounded-2xl border border-white/10 bg-white/[0.06] px-2 py-4 text-center backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-white/30 hover:bg-white/10">
+                    <span className="relative grid h-14 w-14 place-items-center rounded-2xl bg-slate-950/60 ring-1 ring-white/15 transition duration-300 group-hover:ring-white/40">
+                      <span aria-hidden className={`absolute inset-1 rounded-xl bg-gradient-to-br ${trade.color} opacity-20 blur-md transition duration-300 group-hover:opacity-60`} />
+                      <Ico strokeWidth={1.5} className={`relative h-7 w-7 ${trade.accent} transition duration-300 group-hover:scale-110`} />
+                    </span>
+                    <span className="mt-2.5 text-[13px] font-semibold leading-tight">{trade.name}</span>
+                    <span className="mt-0.5 hidden px-1 text-[10.5px] leading-snug text-white/50 sm:line-clamp-1">{trade.tip}</span>
+                  </Link>
                 </motion.div>
               );
             })}

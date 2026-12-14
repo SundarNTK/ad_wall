@@ -46,7 +46,7 @@ function useProFacts(pro: Pro) {
   const availableNow = String(attrs.availability || "") === "Available now";
   const topRated = (pro.ratingCount || 0) >= 3 && (pro.ratingAvg || 0) >= 4.5;
   const wa = `https://wa.me/${phone.replace(/^\+/, "")}?text=${encodeURIComponent(`Hi ${pro.contactName}, I found you on AdWall. I need a ${pro.subCategory?.name?.toLowerCase() || "service"}.`)}`;
-  return { trade, Ico, phone, attrs, photo, skills, charge, availableNow, topRated, wa, color: trade?.color || "from-indigo-400 to-violet-600", cover: trade?.image || "" };
+  return { trade, Ico, phone, attrs, photo, skills, charge, availableNow, topRated, wa, color: trade?.color || "from-indigo-400 to-violet-600" };
 }
 
 function Avatar({ pro, size, round }: { pro: Pro; size: string; round?: boolean }) {
@@ -93,13 +93,13 @@ function Actions({ pro, compact }: { pro: Pro; compact?: boolean }) {
 
 /** Grid card: coloured cover, overlapping photo, rating, skills, quick facts and big call buttons. */
 function ProCard({ pro, index }: { pro: Pro; index: number }) {
-  const { Ico, attrs, skills, charge, availableNow, topRated, color, cover } = useProFacts(pro);
+  const { Ico, attrs, skills, charge, availableNow, topRated, color } = useProFacts(pro);
   return (
     <motion.article initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: Math.min(index, 9) * 0.05, type: "spring", stiffness: 200, damping: 20 }} whileHover={{ y: -8 }} className="group flex flex-col overflow-hidden rounded-3xl border bg-card shadow-soft transition-shadow duration-300 hover:shadow-glow">
       <div className={`relative h-28 overflow-hidden bg-gradient-to-br ${color}`}>
-        {cover && <img src={sized(cover, 600)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110" />}
-        <span className={`absolute inset-0 bg-gradient-to-t ${color} opacity-60 mix-blend-multiply`} />
-        <span className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/10" />
+        <span className="absolute inset-0 bg-gradient-to-br from-slate-900/55 via-slate-900/20 to-transparent" />
+        <span className="grid-bg absolute inset-0 opacity-20" />
+        <Ico strokeWidth={1} className="absolute -right-2 -top-2 h-28 w-28 rotate-12 text-white/25 transition duration-700 group-hover:rotate-[22deg] group-hover:scale-110" />
         <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
           {topRated ? <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-extrabold text-amber-600 shadow"><Star className="h-3 w-3 fill-amber-400 text-amber-400" /> Top rated</span> : <span />}
           {pro.distanceKm !== null && <span className="inline-flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur"><MapPin className="h-3 w-3" /> {pro.distanceKm < 1 ? "< 1 km" : `${pro.distanceKm} km`}</span>}
@@ -279,7 +279,7 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
           const Ico = ICONS[item.icon] || Wrench;
           return (
             <button key={item.slug} type="button" onClick={() => pick(item.slug)} className={`group rounded-2xl border p-3 text-center transition ${trade === item.slug ? "border-primary bg-primary/10" : "bg-card hover:border-primary/40"}`}>
-              <span className={`relative mx-auto block h-14 w-full overflow-hidden rounded-xl bg-gradient-to-br ${item.color}`}><img src={sized(item.image, 300)} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-110" /><span className={`absolute inset-0 bg-gradient-to-t ${item.color} opacity-40`} /><Ico className="absolute bottom-1 right-1 h-4 w-4 text-white drop-shadow" /></span>
+              <span className="relative mx-auto grid h-12 w-12 place-items-center rounded-xl bg-slate-900 ring-1 ring-slate-700/50 dark:bg-white/10"><span aria-hidden className={`absolute inset-1 rounded-lg bg-gradient-to-br ${item.color} opacity-30 blur-md`} /><Ico strokeWidth={1.5} className={`relative h-6 w-6 ${item.accent}`} /></span>
               <span className="mt-1.5 block text-[13px] font-bold leading-tight">{item.name}</span>
               <span className="text-[11px] text-muted-foreground">{counts[item.slug] || 0} listed</span>
             </button>
