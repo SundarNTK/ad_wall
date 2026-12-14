@@ -96,7 +96,7 @@ export function PlacementStep({ masters, value, onChange, quote }: { masters: Ad
 
       {usesSite(media) && (
         <section>
-          <Heading n={2} title="Choose your website slot" hint="Where on AdWall your ad appears." />
+          <Heading n={2} title="Choose your website slot" hint="Where on Townport your ad appears." />
           <div className="grid gap-3 sm:grid-cols-3">
             {sitePlaces.map((place) => <PlaceCard key={place.id} name={place.name} image={place.image} line={place.locationName} rate={place.ratePerDay} selected={value.sitePlaceId === place.id} onClick={() => onChange({ sitePlaceId: place.id })} />)}
           </div>

@@ -104,7 +104,7 @@ const FaqSchema = new Schema(
 const SettingSchema = new Schema(
   {
     key: { type: String, default: "site", unique: true },
-    siteName: { type: String, default: "AdWall" },
+    siteName: { type: String, default: "Townport" },
     logoUrl: { type: String, default: "" },
     contactEmail: { type: String, default: "hello@classinest.local" },
     moderationEnabled: { type: Boolean, default: true },

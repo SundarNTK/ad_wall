@@ -5,7 +5,7 @@ import { ArrowUpRight, Megaphone, Rocket, Sparkles } from "lucide-react";
 import { Reveal } from "@/components/customer/reveal";
 
 const copy = {
-  post: { icon: Rocket, eyebrow: "Advertise with AdWall", title: "Reach local buyers today", text: "Choose a flex banner or website slot, see the price, and go live after approval.", cta: "Create your ad", href: "/post" },
+  post: { icon: Rocket, eyebrow: "Advertise with Townport", title: "Reach local buyers today", text: "Choose a flex banner or website slot, see the price, and go live after approval.", cta: "Create your ad", href: "/post" },
   feature: { icon: Megaphone, eyebrow: "Stand out", title: "Want more eyes on your ad?", text: "Get a Promoted badge, a top spot in listings and a place on the home billboard.", cta: "Ask about promotion", href: "/contact" },
 } as const;
 

@@ -19,7 +19,7 @@ export async function sendMail(input: SendInput) {
     auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
   });
   await transporter.sendMail({
-    from: process.env.EMAIL_FROM || "AdWall <no-reply@localhost>",
+    from: process.env.EMAIL_FROM || "Townport <no-reply@localhost>",
     to: input.to,
     subject: input.subject,
     html: input.html,

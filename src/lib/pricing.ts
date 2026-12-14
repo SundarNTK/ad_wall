@@ -14,9 +14,9 @@ export const MEDIA_LABEL: Record<Media, string> = {
 };
 
 export const MEDIA_HINT: Record<Media, string> = {
-  site: "Your ad runs on AdWall in the slot you pick.",
+  site: "Your ad runs on Townport in the slot you pick.",
   flex: "A printed flex banner is put up at the spot you pick.",
-  both: "Online on AdWall and a printed flex at your chosen spot.",
+  both: "Online on Townport and a printed flex at your chosen spot.",
   billboard: "A large billboard at a premium location.",
 };
 

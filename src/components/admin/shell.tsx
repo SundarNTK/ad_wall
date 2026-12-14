@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -241,12 +240,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         } ${collapsed ? "md:w-20" : ""}`}
       >
         <div className="flex h-[108px] shrink-0 flex-col items-center justify-center gap-2 border-b border-harbor-100 px-4">
-          <Link href="/admin" className={`flex items-center justify-center ${collapsed ? "md:hidden" : ""}`} aria-label="AdWall admin">
+          <Link href="/admin" className={`flex items-center justify-center ${collapsed ? "md:hidden" : ""}`} aria-label="Townport admin">
             <BrandLogo priority />
           </Link>
           <span className={`text-[10.5px] font-semibold uppercase tracking-[0.2em] text-inkmute ${collapsed ? "md:hidden" : ""}`}>Admin console</span>
-          <Link href="/admin" className={collapsed ? "hidden md:block" : "hidden"} aria-label="AdWall admin">
-            <Image src="/AdWall_icon.png" alt="AdWall" width={44} height={44} className="h-10 w-10 rounded-xl object-contain" />
+          <Link href="/admin" className={collapsed ? "hidden md:block" : "hidden"} aria-label="Townport admin">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary font-display text-lg font-extrabold text-primary-foreground">T</span>
           </Link>
         </div>
 
@@ -270,7 +269,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className={`border-t border-harbor-100 px-5 py-4 text-[11px] font-medium text-inkmute ${collapsed ? "md:hidden" : ""}`}>
-          AdWall &copy; {new Date().getFullYear()}
+          Townport &copy; {new Date().getFullYear()}
         </div>
       </aside>
 
@@ -280,7 +279,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <button type="button" onClick={() => setMobileOpen(true)} aria-label="Open menu" className="-ml-1 flex h-9 w-9 items-center justify-center rounded-lg text-inkstone transition-colors hover:bg-harbor-50 hover:text-brand md:hidden">
               <Menu className="h-5 w-5" />
             </button>
-            <p className="hidden truncate text-[13px] font-semibold tracking-[0.1em] text-inkmute sm:block">AdWall Admin</p>
+            <p className="hidden truncate text-[13px] font-semibold tracking-[0.1em] text-inkmute sm:block">Townport Admin</p>
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />

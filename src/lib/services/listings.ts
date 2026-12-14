@@ -14,7 +14,7 @@ async function loadSettings() {
   const existing = await Setting.findOne({ key: "site" }).lean();
   if (existing) return existing;
   return {
-    siteName: "AdWall",
+    siteName: "Townport",
     logoUrl: "",
     contactEmail: "hello@classinest.local",
     moderationEnabled: true,
@@ -322,14 +322,24 @@ export async function getAdBySlug(slug: string) {
   return ad ? withNames(ad, maps) : null;
 }
 
-export async function similarAds(ad: { _id: unknown; subCategory: unknown }) {
+export async function similarAds(ad: { _id: unknown; subCategory: unknown; category?: unknown }) {
   const subId = String((ad.subCategory as { _id?: unknown })?._id || ad.subCategory);
+  const catId = ad.category ? String((ad.category as { _id?: unknown })?._id || ad.category) : "";
   return cached(`similar:${String(ad._id)}`, 30_000, async () => {
-    const [rows, maps] = await Promise.all([
-      Ad.find({ status: "live", expiresAt: { $gt: new Date() }, subCategory: subId, _id: { $ne: ad._id } }).sort({ createdAt: -1 }).limit(4).lean(),
-      catalogMaps(),
-    ]);
-    return rows.map((row) => presentAd(withNames(row, maps)));
+    const live = { status: "live", expiresAt: { $gt: new Date() } };
+    const want = 6;
+    const picked: Record<string, unknown>[] = await Ad.find({ ...live, subCategory: subId, _id: { $ne: ad._id } }).sort({ createdAt: -1 }).limit(want).lean();
+    // Not enough in the same sub-category: fill from the category, then from anywhere, so the page never ends in blank space.
+    if (picked.length < want && catId) {
+      const ids = [ad._id, ...picked.map((row) => row._id)];
+      picked.push(...(await Ad.find({ ...live, category: catId, _id: { $nin: ids } }).sort({ createdAt: -1 }).limit(want - picked.length).lean()));
+    }
+    if (picked.length < want) {
+      const ids = [ad._id, ...picked.map((row) => row._id)];
+      picked.push(...(await Ad.find({ ...live, _id: { $nin: ids } }).sort({ createdAt: -1 }).limit(want - picked.length).lean()));
+    }
+    const maps = await catalogMaps();
+    return picked.map((row) => presentAd(withNames(row as never, maps)));
   });
 }
 

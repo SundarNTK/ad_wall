@@ -172,18 +172,17 @@ export function HomeDirectory({
           <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-primary">How it works</p>
           <h2 className="text-center font-display text-2xl font-extrabold tracking-tight sm:text-3xl">From idea to live advertisement</h2>
         </Reveal>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <ol className="mt-6 grid gap-6 rounded-3xl border bg-card/70 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-5 lg:gap-0 lg:divide-x lg:p-0">
           {steps.map((step, index) => (
-            <Reveal key={step.title} delay={index * 0.1}>
-              <div className="lift neon-border relative h-full rounded-2xl bg-card p-5 shadow-soft">
-                <span className="absolute right-4 top-3 font-display text-5xl font-extrabold text-primary/10">{index + 1}</span>
-                <span className="bg-aurora grid h-11 w-11 place-items-center rounded-xl text-white"><step.icon className="h-5 w-5" /></span>
-                <h3 className="mt-4 font-display text-lg font-bold">{step.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{step.text}</p>
+            <li key={step.title} className="flex gap-3 lg:block lg:p-6">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-bold text-primary">{index + 1}</span>
+              <div className="lg:mt-2.5">
+                <h3 className="font-display text-base font-bold">{step.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
               </div>
-            </Reveal>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
       {showSpaces.length > 0 && (

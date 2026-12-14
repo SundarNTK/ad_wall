@@ -66,7 +66,7 @@ export function HomeHero({ popular, ads = [] }: { popular: { name: string; slug:
             transition={{ delay: 0.18, duration: 0.6 }}
             className="mt-4 max-w-xl text-base text-muted-foreground sm:text-lg"
           >
-            AdWall is your local marketplace. Find great deals nearby or post a free ad and reach buyers in minutes.
+            Townport is your local marketplace. Find great deals nearby or post a free ad and reach buyers in minutes.
           </motion.p>
 
           <motion.form

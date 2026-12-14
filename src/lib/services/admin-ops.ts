@@ -280,7 +280,7 @@ export async function createStaff(actor: SessionUser, body: unknown, ip: string)
     await user.save();
     await sendLinkEmail(user.email, user.name, "invite", token);
   } else {
-    await sendPlainEmail(user.email, "Your AdWall admin account", [
+    await sendPlainEmail(user.email, "Your Townport admin account", [
       `Hello ${user.name}, an administrator created an account for you.`,
       "Sign in with the temporary password you were given, then change it.",
     ]);
@@ -386,7 +386,7 @@ export async function saveSettings(body: Record<string, unknown>, actorId: strin
   const settings = await Setting.findOneAndUpdate(
     { key: "site" },
     {
-      siteName: sanitizeText(String(body.siteName || "AdWall")).slice(0, 60),
+      siteName: sanitizeText(String(body.siteName || "Townport")).slice(0, 60),
       logoUrl: String(body.logoUrl || "").slice(0, 300),
       contactEmail: String(body.contactEmail || "").toLowerCase().slice(0, 120),
       moderationEnabled: Boolean(body.moderationEnabled),

@@ -28,7 +28,7 @@ const IMG = {
 // "was" renames an earlier version of the same space so reruns update it instead of adding a duplicate.
 // Billboards start switched off ("coming soon"). Switch them on in Admin > Ad Spaces and they appear on the site.
 const places: { name: string; was?: string; kind: "site" | "flex" | "billboard"; locationName: string; city: string; image: string; ratePerDay: number; description: string; off?: boolean }[] = [
-  { name: "Home Page Spotlight", kind: "site", locationName: "AdWall home page", city: "", image: img(IMG.bazaar), ratePerDay: 250, description: "The first thing every visitor sees: the cinematic hero carousel and spotlight rows on the AdWall home page." },
+  { name: "Home Page Spotlight", kind: "site", locationName: "Townport home page", city: "", image: img(IMG.bazaar), ratePerDay: 250, description: "The first thing every visitor sees: the cinematic hero carousel and spotlight rows on the Townport home page." },
   { name: "Category Page Banner", kind: "site", locationName: "Top of every category page", city: "", image: img(IMG.marketAutos), ratePerDay: 120, description: "A wide banner above the listings on category pages, so your ad appears next to the category buyers are browsing." },
   { name: "Search Results Top Slot", kind: "site", locationName: "Above search results", city: "", image: img(IMG.chennaiRoad), ratePerDay: 90, description: "Shown above the results when people search, so your offer is seen at the moment they are looking." },
   { name: "Beach Road Junction", kind: "flex", locationName: "Beach Road, near the Gandhi statue", city: "Pondy", image: img(IMG.greenAuto), ratePerDay: 150, description: "A busy seafront road with heavy walking, auto and two-wheeler traffic all day." },

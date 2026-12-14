@@ -71,17 +71,17 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
       <div>
         <p className="text-sm text-muted-foreground"><Link href="/">Home</Link> / <Link href={`/category/${ad.category?.slug}`}>{ad.category?.name}</Link> / {ad.subCategory?.name}</p>
         {(neighbors?.prev || neighbors?.next) && (
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
             {neighbors.prev ? (
-              <Link href={`/ad/${neighbors.prev.slug}`} className="inline-flex max-w-[46%] items-center gap-1 rounded-full border px-3 py-1.5 text-sm font-semibold">
-                <ChevronLeft className="h-4 w-4 shrink-0" /> <span className="truncate">Previous in {ad.category?.name}</span>
+              <Link href={`/ad/${neighbors.prev.slug}`} className="inline-flex max-w-[48%] items-center gap-1 rounded-full bg-primary px-3.5 py-1.5 text-sm font-semibold text-primary-foreground">
+                <ChevronLeft className="h-4 w-4 shrink-0" /> <span>Previous</span>
               </Link>
-            ) : <span />}
+            ) : null}
             {neighbors.next ? (
-              <Link href={`/ad/${neighbors.next.slug}`} className="inline-flex max-w-[46%] items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground">
-                <span className="truncate">Next in {ad.category?.name}</span> <ChevronRight className="h-4 w-4 shrink-0" />
+              <Link href={`/ad/${neighbors.next.slug}`} className="inline-flex max-w-[48%] items-center gap-1 rounded-full bg-primary px-3.5 py-1.5 text-sm font-semibold text-primary-foreground">
+                <span>Next</span> <ChevronRight className="h-4 w-4 shrink-0" />
               </Link>
-            ) : <span />}
+            ) : null}
           </div>
         )}
         <div className="mt-3 grid gap-4 md:grid-cols-[minmax(230px,330px)_1fr]">
@@ -148,8 +148,8 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
         </div>
         {similar.length > 0 && (
           <div className="mt-10">
-            <h2 className="mb-4 text-xl font-semibold">Similar ads</h2>
-            <div className="grid gap-4 sm:grid-cols-2">{similar.map((item) => <AdCard key={item.id} ad={item} />)}</div>
+            <h2 className="mb-3 text-xl font-semibold">More ads you may like</h2>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{similar.map((item) => <AdCard key={item.id} ad={item} />)}</div>
           </div>
         )}
       </div>

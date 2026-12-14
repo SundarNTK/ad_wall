@@ -80,7 +80,7 @@ function AdListHeader() {
   );
 }
 
-export function AdGrid({ ads, view = "grid" }: { ads: PublicAd[]; view?: "grid" | "list" }) {
+export function AdGrid({ ads, view = "list" }: { ads: PublicAd[]; view?: "grid" | "list" }) {
   if (!ads.length) {
     return (
       <div className="rounded-2xl border border-dashed bg-card px-6 py-16 text-center">

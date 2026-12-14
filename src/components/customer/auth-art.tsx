@@ -26,7 +26,7 @@ const CUSTOMER: Theme = {
     { Icon: Zap, grad: "from-emerald-400 to-teal-600", label: "Live now" },
     { Icon: Heart, grad: "from-pink-400 to-rose-600", label: "Loved" },
   ],
-  title: <>You are a few minutes away from going live on <span className="text-slate-900">AdWall</span>.</>,
+  title: <>You are a few minutes away from going live on <span className="text-slate-900">Townport</span>.</>,
   sub: "Flex banners, website slots and promotions. Pay only after approval.",
 };
 

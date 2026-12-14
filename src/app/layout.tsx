@@ -4,13 +4,12 @@ import "./globals.css";
 import { Providers } from "@/components/shared/providers";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const display = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-display", weight: ["600", "700", "800"] });
+const display = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-display" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:5000"),
-  title: { default: "AdWall", template: "%s · AdWall" },
+  title: { default: "Townport", template: "%s · Townport" },
   description: "A modern classifieds marketplace for jobs, vehicles, homes, pets, services, and community listings.",
-  icons: { icon: "/AdWall_icon.png", apple: "/AdWall_icon.png" },
   alternates: { canonical: "/" },
 };
 

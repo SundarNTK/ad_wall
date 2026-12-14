@@ -30,7 +30,7 @@ export function ListingView({
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [view, setView] = useState<"grid" | "list">("grid");
+  const [view, setView] = useState<"grid" | "list">("list");
 
   function go(next: Record<string, string>, resetPage = true) {
     const params = new URLSearchParams(initial);

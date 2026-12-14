@@ -142,7 +142,7 @@ export function SpotlightSection({ ads }: { ads: PublicAd[] }) {
             <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
               Ads in the <span className="bg-gradient-to-r from-amber-500 via-pink-500 to-violet-600 bg-clip-text text-transparent">spotlight</span>
             </h2>
-            <p className="mt-2 max-w-xl text-sm text-muted-foreground sm:text-base [@media(max-height:760px)]:hidden">Offers from advertisers on the Promoted and Top Spotlight plans. They are shown first, everywhere on AdWall.</p>
+            <p className="mt-2 max-w-xl text-sm text-muted-foreground sm:text-base [@media(max-height:760px)]:hidden">Offers from advertisers on the Promoted and Top Spotlight plans. They are shown first, everywhere on Townport.</p>
             <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
               <span className="rounded-full border bg-white px-3 py-1 shadow-sm dark:bg-white/10">{ads.length} live now</span>
               {top > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-3 py-1 text-slate-900"><Crown className="h-3 w-3" /> {top} Top Spotlight</span>}
