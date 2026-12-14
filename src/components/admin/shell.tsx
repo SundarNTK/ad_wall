@@ -173,6 +173,27 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     });
   }, [router]);
 
+  // Warm every screen once the shell is up: prefetch in production, and in development fetch each route so it is already compiled when clicked.
+  useEffect(() => {
+    if (!user) return;
+    const hrefs = NAV.flatMap((item) => (item.children ? item.children.map((leaf) => leaf.href) : item.href ? [item.href] : []));
+    let stop = false;
+    const run = async () => {
+      for (const href of hrefs) {
+        if (stop) return;
+        if (process.env.NODE_ENV === "production") router.prefetch(href);
+        else await fetch(href, { credentials: "same-origin", headers: { RSC: "1" } }).catch(() => undefined);
+        await new Promise((resolve) => setTimeout(resolve, process.env.NODE_ENV === "production" ? 30 : 250));
+      }
+    };
+    const idle = (window as unknown as { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
+    const timer = idle ? idle(() => void run()) : window.setTimeout(() => void run(), 800);
+    return () => {
+      stop = true;
+      if (!idle) clearTimeout(timer as number);
+    };
+  }, [user, router]);
+
   useEffect(() => {
     if (!menu) return;
     const onPointer = (event: MouseEvent | TouchEvent) => {

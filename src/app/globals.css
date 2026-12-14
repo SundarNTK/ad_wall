@@ -226,3 +226,5 @@ body {
   transition: background-color 9999s ease-out 0s;
 }
 .auth-field { color-scheme: dark; }
+
+@keyframes loadbar { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
