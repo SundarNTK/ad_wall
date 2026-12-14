@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight, Eye, MapPin, Sparkles } from "lucide-react";
-import { priceLabel } from "@/lib/client";
+import { priceLabel, sized } from "@/lib/client";
 import { tierOf } from "@/lib/tiers";
 import type { PublicAd } from "@/types";
 
@@ -60,7 +60,7 @@ export function Billboard({ ads }: { ads: PublicAd[] }) {
           className="absolute inset-0"
         >
           {image ? (
-            <img src={image} alt="" draggable={false} className="kenburns absolute inset-0 h-full w-full object-cover" />
+            <img src={sized(image, 1100)} alt="" draggable={false} className="kenburns absolute inset-0 h-full w-full object-cover" />
           ) : (
             <div className="bg-aurora absolute inset-0" />
           )}

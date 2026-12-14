@@ -75,3 +75,11 @@ export function when(value?: string | null) {
   if (!value) return "—";
   return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(new Date(value));
 }
+
+/** Smaller copy of a photo for cards, so pages do not download full-size images (works for Unsplash and Cloudinary links). */
+export function sized(url: string | undefined | null, width = 640) {
+  if (!url) return "";
+  if (url.includes("images.unsplash.com")) return url.replace(/([?&])w=\d+/, `$1w=${width}`).replace(/([?&])q=\d+/, "$1q=70");
+  if (url.includes("res.cloudinary.com") && url.includes("/upload/") && !/\/upload\/[^/]*(w_|c_)/.test(url)) return url.replace("/upload/", `/upload/w_${width},q_auto,f_auto/`);
+  return url;
+}

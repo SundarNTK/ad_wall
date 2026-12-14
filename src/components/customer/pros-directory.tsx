@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { BadgeCheck, Clock, Languages, Crosshair, Loader2, MapPin, MessageCircle, Phone, Search, Sparkles, Wallet, Wrench, X } from "lucide-react";
+import { BadgeCheck, Clock, Languages, Crosshair, Loader2, MapPin, MessageCircle, Phone, Search, Sparkles, Star, Wallet, Wrench, X } from "lucide-react";
+import { Stars } from "@/components/customer/stars";
 import { TRADE_ICONS } from "@/components/customer/trade-icons";
 import { api } from "@/lib/client";
 import { AREAS, TRADES } from "@/lib/trades";
@@ -27,6 +28,8 @@ export type Pro = {
   distanceKm: number | null;
   promoRank: number;
   views?: number;
+  ratingAvg?: number;
+  ratingCount?: number;
 };
 
 const tradeOf = (slug?: string) => TRADES.find((item) => item.slug === slug);
@@ -55,7 +58,9 @@ function ProCard({ pro, index }: { pro: Pro; index: number }) {
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-base font-bold leading-tight">{pro.contactName}</p>
           <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary"><BadgeCheck className="h-3 w-3" /> {pro.subCategory?.name || "Local pro"}</p>
-          <p className="mt-1 text-[11px] text-muted-foreground">{pro.views ? `${pro.views} people viewed` : "New on AdWall"}</p>
+          <Link href={`/ad/${pro.slug}#reviews`} className="mt-1 flex items-center gap-1.5 text-[12px] hover:underline">
+            {pro.ratingCount ? <><Stars value={pro.ratingAvg || 0} size="h-3.5 w-3.5" /><span className="font-bold">{(pro.ratingAvg || 0).toFixed(1)}</span><span className="text-muted-foreground">({pro.ratingCount})</span></> : <span className="text-muted-foreground">No reviews yet</span>}
+          </Link>
         </div>
         {pro.distanceKm !== null && <span className="shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">{pro.distanceKm < 1 ? "< 1 km" : `${pro.distanceKm} km`}</span>}
       </div>
@@ -90,6 +95,7 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
   const [pos, setPos] = useState<{ lat: number; lng: number } | null>(null);
   const [posLabel, setPosLabel] = useState("");
   const [radius, setRadius] = useState(25);
+  const [topRated, setTopRated] = useState(false);
   const [locating, setLocating] = useState(false);
   const [geoError, setGeoError] = useState("");
   const [items, setItems] = useState<Pro[]>(initial);
@@ -114,14 +120,36 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
     return () => clearTimeout(timer);
   }, [trade, q, pos, load]);
 
+  /** Names the position for people: the closest known area and how far it is. */
+  function describe(lat: number, lng: number) {
+    const rad = (value: number) => (value * Math.PI) / 180;
+    let best = AREAS[0];
+    let bestKm = Infinity;
+    for (const area of AREAS) {
+      const h = Math.sin(rad(area.lat - lat) / 2) ** 2 + Math.cos(rad(lat)) * Math.cos(rad(area.lat)) * Math.sin(rad(area.lng - lng) / 2) ** 2;
+      const km = 6371 * 2 * Math.asin(Math.sqrt(h));
+      if (km < bestKm) { best = area; bestKm = km; }
+    }
+    return bestKm <= 3 ? `near ${best.name}` : bestKm <= 60 ? `${Math.round(bestKm)} km from ${best.name}` : `${Math.round(bestKm)} km away from our listed areas`;
+  }
+
   function locate() {
     setGeoError("");
-    if (!navigator.geolocation) { setGeoError("Your browser cannot share its location."); return; }
+    if (!navigator.geolocation) { setGeoError("Your browser cannot share its location. Pick your area from the list instead."); return; }
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
-      (position) => { setPos({ lat: position.coords.latitude, lng: position.coords.longitude }); setPosLabel("your current location"); setLocating(false); },
-      () => { setGeoError("We could not get your location. Allow location access in the browser, or pick your area below."); setLocating(false); },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+      (position) => {
+        const { latitude, longitude, accuracy } = position.coords;
+        setGeoError("");
+        setPos({ lat: latitude, lng: longitude });
+        setPosLabel(`your location (${describe(latitude, longitude)}${accuracy ? `, accurate to ${accuracy > 1000 ? `${Math.round(accuracy / 1000)} km` : `${Math.round(accuracy)} m`}` : ""})`);
+        setLocating(false);
+      },
+      (error) => {
+        setLocating(false);
+        setGeoError(error.code === 1 ? "Location is blocked for this site. Click the lock icon in the address bar, allow Location, then tap the button again." : error.code === 3 ? "Finding your location took too long. Tap the button to try again, or pick your area." : "Your device could not work out its location. Check that location services are on, or pick your area.");
+      },
+      { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 },
     );
   }
 
@@ -131,8 +159,9 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
   }
 
   const active = tradeOf(trade);
-  const nearItems = pos ? items.filter((pro) => pro.distanceKm !== null && pro.distanceKm <= radius) : items;
-  const farItems = pos ? items.filter((pro) => pro.distanceKm === null || pro.distanceKm > radius) : [];
+  const sorted = topRated ? [...items].sort((a, b) => (b.ratingAvg || 0) - (a.ratingAvg || 0) || (b.ratingCount || 0) - (a.ratingCount || 0)) : items;
+  const nearItems = pos ? sorted.filter((pro) => pro.distanceKm !== null && pro.distanceKm <= radius) : sorted;
+  const farItems = pos ? sorted.filter((pro) => pro.distanceKm === null || pro.distanceKm > radius) : [];
   return (
     <div>
       <div className="rounded-3xl border bg-card p-3 shadow-soft sm:p-4">
@@ -146,7 +175,8 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
             {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crosshair className="h-4 w-4" />} {pos ? "Location on" : "Find near me"}
           </button>
         </div>
-        {geoError && <p className="mt-2 px-2 text-xs text-danger">{geoError}</p>}
+        {geoError && !pos && <p className="mt-2 px-2 text-xs font-medium text-danger">{geoError}</p>}
+        {pos && <p className="mt-2 flex items-center gap-1.5 px-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300"><MapPin className="h-4 w-4" /> Using {posLabel}</p>}
         <div className="mt-3 flex flex-wrap items-center gap-2 px-1 text-sm">
           <label className="inline-flex items-center gap-2 rounded-full border bg-background py-1.5 pl-3 pr-2">
             <MapPin className="h-4 w-4 text-primary" />
@@ -189,7 +219,10 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
           <h2 className="font-display text-xl font-extrabold sm:text-2xl">{active ? `${active.name}s` : "Local pros"}{pos ? " near you" : ""}</h2>
           <p className="text-sm text-muted-foreground">{loading ? "Searching…" : `${items.length} ${items.length === 1 ? "result" : "results"}${pos ? ", nearest first" : ""}`}</p>
         </div>
-        {active && <p className="mb-3 text-sm text-muted-foreground">{active.tip}</p>}
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          {active && <p className="mr-auto text-sm text-muted-foreground">{active.tip}</p>}
+          <button type="button" onClick={() => setTopRated((value) => !value)} className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${topRated ? "border-amber-400 bg-amber-400/15 text-amber-700 dark:text-amber-300" : "hover:border-primary/40"}`}><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> Top rated first</button>
+        </div>
         <AnimatePresence mode="popLayout">
           {items.length === 0 && !loading ? (
             <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-3xl border border-dashed bg-card p-8 text-center">

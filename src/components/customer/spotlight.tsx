@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Eye, LayoutPanelTop, MapPin, Megaphone, Sparkles, Globe2 } from "lucide-react";
-import { priceLabel } from "@/lib/client";
+import { priceLabel, sized } from "@/lib/client";
 import { MEDIA_LABEL } from "@/lib/pricing";
 import { tierOf } from "@/lib/tiers";
 import type { PublicAd } from "@/types";
@@ -25,7 +25,7 @@ export function Spotlight({ ads }: { ads: PublicAd[] }) {
             <Link href={`/ad/${ad.slug}`} className="lift neon-border group relative block h-[26rem] overflow-hidden sm:h-[30rem] rounded-3xl bg-slate-900 shadow-soft">
               {ad.images?.[0]?.url && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={ad.images[0].url} alt={ad.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110" />
+                <img src={sized(ad.images[0].url, 720)} alt={ad.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110" />
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/10" />
               <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">

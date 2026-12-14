@@ -5,12 +5,14 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "@/components/shared/feedback";
-import { ChevronLeft, ChevronRight, Flag, Heart, Mail, MapPin, Phone, Share2 } from "lucide-react";
+import { CalendarClock, CalendarDays, ChevronLeft, ChevronRight, Eye, Facebook, Flag, Hash, Heart, Mail, MapPin, MessageCircle, Phone, RefreshCw, Share2 } from "lucide-react";
 import { api, priceLabel, when } from "@/lib/client";
 import { PromoBanner } from "@/components/customer/promo-banner";
 import { MEDIA_LABEL } from "@/lib/pricing";
 import { tierOf } from "@/lib/tiers";
 import { AdCard } from "@/components/customer/ad-card";
+import { ReviewsPanel } from "@/components/customer/reviews-panel";
+import { Stars } from "@/components/customer/stars";
 import type { PublicAd } from "@/types";
 
 const MapView = dynamic(() => import("@/components/shared/map-view").then((mod) => mod.MapView), { ssr: false, loading: () => <div className="h-72 animate-pulse rounded-2xl bg-muted" /> });
@@ -81,7 +83,7 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
             ) : <span />}
           </div>
         )}
-        <div className="neon-border mt-4 overflow-hidden rounded-2xl bg-muted shadow-soft">
+        <div className={`neon-border mt-4 overflow-hidden rounded-2xl bg-muted shadow-soft ${ad.category?.slug === "local-pros" ? "mx-auto max-w-sm" : ""}`}>
           {images[index] ? <img src={images[index].url} alt="" className="max-h-[520px] w-full cursor-zoom-in object-cover transition duration-500 hover:scale-[1.03]" onClick={() => setLightbox(true)} /> : <div className="grid h-72 place-items-center">No photo</div>}
         </div>
         <div className="mt-3 flex gap-2 overflow-x-auto">
@@ -104,16 +106,23 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
           </div>
         </div>
         <div className="mt-3 flex flex-wrap gap-2 text-sm">
-          <button className="rounded-full border px-3 py-1" onClick={() => share("whatsapp")}>WhatsApp</button>
-          <button className="rounded-full border px-3 py-1" onClick={() => share("facebook")}>Facebook</button>
+          <button className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-medium transition hover:border-emerald-500 hover:text-emerald-600" onClick={() => share("whatsapp")}><MessageCircle className="h-4 w-4 text-emerald-500" /> WhatsApp</button>
+          <button className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-medium transition hover:border-blue-500 hover:text-blue-600" onClick={() => share("facebook")}><Facebook className="h-4 w-4 text-blue-600" /> Facebook</button>
         </div>
-        <dl className="mt-6 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
-          <div>Location: {ad.location ? `${ad.location.city}, ${ad.location.state}` : ad.city}</div>
-          <div>Posted {when(ad.createdAt)}</div>
-          <div>Updated {when(ad.updatedAt)}</div>
-          <div>Expires {when(ad.expiresAt)}</div>
-          <div>Ad #{ad.adNumber}</div>
-          <div>{ad.views || 0} views</div>
+        <dl className="mt-6 grid gap-2.5 text-sm sm:grid-cols-2">
+          {([
+            [MapPin, "Location", ad.location ? `${ad.location.city}, ${ad.location.state}` : ad.city],
+            [CalendarDays, "Posted", when(ad.createdAt)],
+            [RefreshCw, "Updated", when(ad.updatedAt)],
+            [CalendarClock, "Expires", when(ad.expiresAt)],
+            [Hash, "Ad", `#${ad.adNumber}`],
+            [Eye, "Views", String(ad.views || 0)],
+          ] as const).map(([Icon, label, value]) => (
+            <div key={label} className="flex items-center gap-2.5 rounded-xl border bg-card px-3 py-2">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon className="h-4 w-4" /></span>
+              <span className="min-w-0"><span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</span><span className="block truncate font-medium">{value}</span></span>
+            </div>
+          ))}
         </dl>
         {ad.attributes && Object.keys(ad.attributes).length > 0 && (
           <table className="mt-6 w-full overflow-hidden rounded-2xl border text-sm">
@@ -125,6 +134,7 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
           </table>
         )}
         <p className="mt-6 whitespace-pre-wrap leading-7">{ad.description}</p>
+        {ad.category?.slug === "local-pros" && <ReviewsPanel adId={ad.id} ownerId={ad.userId} slug={ad.slug} />}
         <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
           Avoid scams: meet in public, inspect items first, and never send wire transfers or gift cards to someone you have not met.
         </div>

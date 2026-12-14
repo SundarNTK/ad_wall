@@ -52,6 +52,8 @@ export type PublicAd = {
   isPrivateSeller?: boolean;
   isFeatured?: boolean;
   promoRank?: number;
+  ratingAvg?: number;
+  ratingCount?: number;
   campaign?: PublicCampaign | null;
   durationDays?: number;
   userId?: string;

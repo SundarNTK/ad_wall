@@ -13,6 +13,7 @@ async function main() {
   await import("../src/models/Ad");
   await import("../src/models/Engagement");
   await import("../src/models/Advertising");
+  await import("../src/models/Review");
   for (const name of mongoose.modelNames()) {
     const model = mongoose.model(name);
     await model.createIndexes();

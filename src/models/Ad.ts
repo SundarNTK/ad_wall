@@ -59,6 +59,9 @@ const AdSchema = new Schema(
     renewedAt: { type: Date },
     durationDays: { type: Number, default: 180 },
     views: { type: Number, default: 0 },
+    /** Average and count of visible reviews, kept up to date by the reviews service so lists never aggregate. */
+    ratingAvg: { type: Number, default: 0 },
+    ratingCount: { type: Number, default: 0 },
     isPrivateSeller: { type: Boolean, default: true },
     isFeatured: { type: Boolean, default: false },
     promoRank: { type: Number, default: 0 },

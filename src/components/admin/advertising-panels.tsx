@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ImagePlus, Loader2 } from "lucide-react";
+import { Eye, EyeOff, ImagePlus, Loader2, Star } from "lucide-react";
 import { toast } from "@/components/shared/feedback";
 import { api } from "@/lib/client";
 import { money } from "@/lib/pricing";
@@ -368,6 +368,94 @@ export function PaymentsPanel() {
         empty="No payments yet."
       />
       <Pager page={data?.page || page} pages={data?.pages || 1} total={data?.total || 0} pageSize={10} onPage={setPage} onPageSize={() => undefined} />
+    </div>
+  );
+}
+
+
+type ReviewRow = { id: string; rating: number; comment: string; reviewer: string; status: "visible" | "hidden"; createdAt: string; adId: string; adTitle: string; adSlug: string; person: string; photo: string };
+type ReviewStats = { total: number; visible: number; hidden: number; average: number; five: number; low: number };
+
+function AdminStars({ value }: { value: number }) {
+  return (
+    <span className="inline-flex items-center gap-0.5" aria-label={`${value} stars`}>
+      {[1, 2, 3, 4, 5].map((star) => <Star key={star} className={`h-3.5 w-3.5 ${value >= star ? "fill-amber-400 text-amber-400" : "text-slate-300"}`} />)}
+    </span>
+  );
+}
+
+/** Ratings and messages customers left about service people. Hide abusive ones, or remove them. */
+export function ReviewsPanel() {
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [q, setQ] = useState("");
+  const [status, setStatus] = useState("");
+  const [rating, setRating] = useState("");
+  const [removeId, setRemoveId] = useState("");
+  const query = useDebounced(q);
+  const { data, loading, reload } = useLoad<Page<ReviewRow> & { stats: ReviewStats }>(`/api/admin/reviews?q=${encodeURIComponent(query)}&page=${page}&limit=${pageSize}&status=${status}&rating=${rating}`);
+  const stats = data?.stats;
+
+  async function toggle(item: ReviewRow) {
+    const result = await api(`/api/admin/reviews/${item.id}`, { method: "PATCH", body: JSON.stringify({ status: item.status === "visible" ? "hidden" : "visible" }) });
+    if (!result.success) toast.error(result.message);
+    else { toast.success(result.message); reload(); }
+  }
+  async function remove() {
+    const result = await api(`/api/admin/reviews/${removeId}`, { method: "DELETE" });
+    if (!result.success) toast.error(result.message);
+    else { toast.success(result.message); setRemoveId(""); reload(); }
+  }
+
+  return (
+    <div className="space-y-3">
+      <PageHeader title="Reviews & Ratings" subtitle="What customers say about service people. Hide or delete reviews that break the rules." />
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <PanelCard title="Average rating"><p className="mt-1 flex items-center gap-2 text-3xl font-bold text-brand">{stats?.total ? stats.average.toFixed(1) : "–"} <Star className="h-6 w-6 fill-amber-400 text-amber-400" /></p></PanelCard>
+        <PanelCard title="Total reviews"><p className="mt-1 text-3xl font-bold text-brand">{stats?.total ?? 0}</p></PanelCard>
+        <PanelCard title="5-star reviews"><p className="mt-1 text-3xl font-bold text-emerald-600">{stats?.five ?? 0}</p></PanelCard>
+        <PanelCard title="Low (1-2 stars) / hidden"><p className="mt-1 text-3xl font-bold text-rose-600">{stats?.low ?? 0} <span className="text-lg text-inkmute">/ {stats?.hidden ?? 0}</span></p></PanelCard>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <SearchBox value={q} onChange={(value) => { setQ(value); setPage(1); }} placeholder="Search person, reviewer or message" />
+        <FilterSelect value={rating} onChange={(event) => { setRating(event.target.value); setPage(1); }}>
+          <option value="">All ratings</option>
+          {[5, 4, 3, 2, 1].map((star) => <option key={star} value={star}>{star} star{star > 1 ? "s" : ""}</option>)}
+        </FilterSelect>
+        <FilterSelect value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }}>
+          <option value="">All statuses</option>
+          <option value="visible">Visible</option>
+          <option value="hidden">Hidden</option>
+        </FilterSelect>
+      </div>
+      <AdminTable
+        columns={[
+          { key: "person", label: "Service person", render: (item: ReviewRow) => (
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {item.photo ? <img src={item.photo} alt="" className="h-10 w-10 rounded-full object-cover" /> : <div className="h-10 w-10 rounded-full bg-harbor-100" />}
+              <div className="min-w-0"><p className="truncate font-semibold text-ink">{item.person || "—"}</p><p className="line-clamp-1 text-[12px] text-inkmute">{item.adTitle}</p></div>
+            </div>
+          ) },
+          { key: "rating", label: "Rating", render: (item: ReviewRow) => <div><AdminStars value={item.rating} /><p className="text-[11px] font-semibold text-inkmute">{item.rating}.0 / 5</p></div> },
+          { key: "msg", label: "Message", render: (item: ReviewRow) => <p className="line-clamp-2 max-w-md text-[13px]">{item.comment || <span className="text-inkmute">No message</span>}</p> },
+          { key: "by", label: "Reviewed by", render: (item: ReviewRow) => item.reviewer },
+          { key: "date", label: "Date", render: (item: ReviewRow) => new Date(item.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) },
+          { key: "status", label: "Visible", render: (item: ReviewRow) => <StatusSwitch on={item.status === "visible"} onChange={() => toggle(item)} /> },
+        ]}
+        rows={data?.items || []}
+        rowKey={(item) => item.id}
+        loading={loading && !data}
+        empty="No reviews yet."
+        actions={(item) => (
+          <>
+            <a href={`/ad/${item.adSlug}#reviews`} target="_blank" rel="noreferrer" aria-label="View listing" title="View listing" className="flex h-8 w-8 items-center justify-center text-sky-600 transition-transform hover:scale-110">{item.status === "visible" ? <Eye className="h-[18px] w-[18px]" /> : <EyeOff className="h-[18px] w-[18px]" />}</a>
+            <DeleteIconButton onClick={() => setRemoveId(item.id)} />
+          </>
+        )}
+      />
+      <Pager page={data?.page || page} pages={data?.pages || 1} total={data?.total || 0} pageSize={pageSize} onPage={setPage} onPageSize={(size) => { setPageSize(size); setPage(1); }} />
+      <ConfirmDialog open={Boolean(removeId)} title="Delete this review?" body="It is removed for good and the person's rating is recalculated." onClose={() => setRemoveId("")} onConfirm={remove} />
     </div>
   );
 }

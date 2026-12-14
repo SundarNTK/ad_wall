@@ -17,8 +17,16 @@ import {
   LogOut,
   Mail,
   MapPin,
+  ClipboardList,
+  Layers,
   Megaphone,
+  PanelTop,
+  Rocket,
+  Ruler,
+  Star,
+  Store,
   Menu,
+  MessageSquareQuote,
   ScrollText,
   Settings,
   ShieldCheck,
@@ -33,7 +41,7 @@ import { ThemeToggle } from "@/components/shared/theme-toggle";
 import type { SessionUser } from "@/types";
 
 type Leaf = { href: string; label: string };
-type Tone = "indigo" | "orange" | "emerald" | "violet" | "sky";
+type Tone = "indigo" | "orange" | "emerald" | "violet" | "sky" | "rose";
 type Item = { label: string; icon: ReactNode; tone: Tone; href?: string; children?: Leaf[] };
 
 const TONES: Record<Tone, string> = {
@@ -42,6 +50,7 @@ const TONES: Record<Tone, string> = {
   emerald: "bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-300",
   violet: "bg-violet-500/10 text-violet-600 dark:bg-violet-400/15 dark:text-violet-300",
   sky: "bg-sky-500/10 text-sky-600 dark:bg-sky-400/15 dark:text-sky-300",
+  rose: "bg-rose-500/10 text-rose-600 dark:bg-rose-400/15 dark:text-rose-300",
 };
 
 function IconTile({ tone, active, children }: { tone: Tone; active?: boolean; children: ReactNode }) {
@@ -53,18 +62,19 @@ const NAV: Item[] = [
   {
     label: "Marketplace",
     tone: "orange",
-    icon: <Megaphone className="h-[18px] w-[18px]" />,
+    icon: <Store className="h-[18px] w-[18px]" />,
     children: [
       { href: "/admin/moderation", label: "Moderation" },
       { href: "/admin/ads", label: "Ads" },
       { href: "/admin/reports", label: "Reports" },
       { href: "/admin/messages", label: "Messages" },
+      { href: "/admin/reviews", label: "Reviews & Ratings" },
     ],
   },
   {
     label: "Advertising",
-    tone: "orange",
-    icon: <Megaphone className="h-[18px] w-[18px]" />,
+    tone: "rose",
+    icon: <Rocket className="h-[18px] w-[18px]" />,
     children: [
       { href: "/admin/ad-spaces", label: "Ad Spaces" },
       { href: "/admin/flex-sizes", label: "Flex & Billboard Sizes" },
@@ -109,18 +119,19 @@ const NAV: Item[] = [
 
 const LEAF_ICONS: Record<string, ReactNode> = {
   "/admin/moderation": <ShieldCheck className="h-3.5 w-3.5" />,
-  "/admin/ads": <Megaphone className="h-3.5 w-3.5" />,
+  "/admin/ads": <ClipboardList className="h-3.5 w-3.5" />,
   "/admin/reports": <Flag className="h-3.5 w-3.5" />,
   "/admin/messages": <Mail className="h-3.5 w-3.5" />,
-  "/admin/ad-spaces": <MapPin className="h-3.5 w-3.5" />,
-  "/admin/flex-sizes": <LayoutGrid className="h-3.5 w-3.5" />,
+  "/admin/reviews": <MessageSquareQuote className="h-3.5 w-3.5" />,
+  "/admin/ad-spaces": <PanelTop className="h-3.5 w-3.5" />,
+  "/admin/flex-sizes": <Ruler className="h-3.5 w-3.5" />,
   "/admin/ad-durations": <Clock className="h-3.5 w-3.5" />,
-  "/admin/promotion-plans": <Megaphone className="h-3.5 w-3.5" />,
+  "/admin/promotion-plans": <Star className="h-3.5 w-3.5" />,
   "/admin/payments": <FileText className="h-3.5 w-3.5" />,
   "/admin/customers": <Users className="h-3.5 w-3.5" />,
   "/admin/admins": <UserCog className="h-3.5 w-3.5" />,
   "/admin/categories": <Tags className="h-3.5 w-3.5" />,
-  "/admin/subcategories": <Tags className="h-3.5 w-3.5" />,
+  "/admin/subcategories": <Layers className="h-3.5 w-3.5" />,
   "/admin/locations": <MapPin className="h-3.5 w-3.5" />,
   "/admin/keywords": <Ban className="h-3.5 w-3.5" />,
   "/admin/expiry": <Clock className="h-3.5 w-3.5" />,

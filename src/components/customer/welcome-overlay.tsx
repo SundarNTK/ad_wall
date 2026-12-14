@@ -1,12 +1,15 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { CheckCircle2 } from "lucide-react";
 
 /** Small corner toast shown just before redirecting after sign-in. */
 export function WelcomeOverlay({ name, admin }: { name: string; admin: boolean }) {
   const first = name.split(" ")[0];
-  return (
+  // Rendered on <body>: inside the glass card a transform/backdrop filter would make "fixed" relative to the card, not the screen.
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <div className="pointer-events-none fixed inset-x-0 top-4 z-[100] flex justify-center px-4">
     <motion.div
       initial={{ opacity: 0, y: -40 }}
@@ -26,5 +29,7 @@ export function WelcomeOverlay({ name, admin }: { name: string; admin: boolean }
       <motion.div className="h-1 origin-left bg-emerald-500" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.5, ease: "linear" }} />
     </motion.div>
     </div>
+    ,
+    document.body,
   );
 }

@@ -105,6 +105,34 @@ async function main() {
     created += 1;
   }
   console.log(`Sample pros created: ${created}`);
+
+  // sample ratings and messages from other people, so the review feature has something to show
+  const { Review } = await import("../src/models/Review");
+  const raters = await User.find({ email: { $in: ["demo.customer@classinest.local", "meena.boutique@adwall.local", "kiran.motors@adwall.local", "arun.fitness@adwall.local"] } }).select("name").lean();
+  const notes: [number, string][] = [
+    [5, "Came on time and finished the work neatly. Very reasonable charges. Will call again."],
+    [5, "Excellent work, explained the problem clearly and fixed it the same day."],
+    [4, "Good service and polite. Took a little longer than promised but the result is great."],
+    [5, "Honest person. Told me what was really needed instead of upselling."],
+    [4, "Quick response on WhatsApp and fair price. Recommended."],
+    [3, "Work was fine but arrived late. Okay for the price."],
+    [5, "Very experienced, cleaned up after the work too. Thank you!"],
+    [4, "Reliable and skilled. Second time using, again happy."],
+  ];
+  const proAds = await Ad.find({ category: category._id, status: "live" }).select("_id").lean();
+  let rated = 0;
+  for (const [adIndex, ad] of proAds.entries()) {
+    if (await Review.exists({ ad: ad._id })) continue;
+    const count = 2 + (adIndex % 3);
+    for (let i = 0; i < Math.min(count, raters.length); i += 1) {
+      const [rating, comment] = notes[(adIndex * 3 + i) % notes.length];
+      await Review.create({ ad: ad._id, user: raters[i]._id, reviewerName: raters[i].name, rating, comment, createdAt: new Date(Date.now() - (i + adIndex) * 86400000 * 2) });
+      rated += 1;
+    }
+    const all = await Review.find({ ad: ad._id, status: "visible" }).select("rating").lean();
+    await Ad.updateOne({ _id: ad._id }, { $set: { ratingAvg: Math.round((all.reduce((sum, row) => sum + row.rating, 0) / all.length) * 10) / 10, ratingCount: all.length } });
+  }
+  console.log(`Sample reviews created: ${rated}`);
   process.exit(0);
 }
 main().catch((error) => { console.error(error); process.exit(1); });

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Eye, Flame, MapPin, Sparkles } from "lucide-react";
-import { priceLabel, when } from "@/lib/client";
+import { priceLabel, when, sized } from "@/lib/client";
 import { tierOf } from "@/lib/tiers";
 import type { PublicAd } from "@/types";
 
@@ -16,7 +16,7 @@ export function AdCard({ ad, index = 0 }: { ad: PublicAd; index?: number }) {
     <motion.article initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: Math.min(index, 8) * 0.04 }} whileHover={{ y: -6 }} whileTap={{ scale: 0.98 }} className={`group spotlight overflow-hidden rounded-2xl border bg-card shadow-soft transition-shadow duration-300 hover:shadow-glow ${tier?.ring || ""}`} onPointerMove={(event) => { const box = event.currentTarget.getBoundingClientRect(); event.currentTarget.style.setProperty("--mx", `${event.clientX - box.left}px`); event.currentTarget.style.setProperty("--my", `${event.clientY - box.top}px`); }}>
       <Link href={`/ad/${ad.slug}`} className="block">
         <div className="relative h-44 overflow-hidden bg-muted sm:h-48">
-          {image ? <img src={image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-110" /> : <div className="grid h-full place-items-center bg-gradient-to-br from-primary/10 to-pink-400/10 text-sm text-muted-foreground">No photo</div>}
+          {image ? <img src={sized(image, 560)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-110" /> : <div className="grid h-full place-items-center bg-gradient-to-br from-primary/10 to-pink-400/10 text-sm text-muted-foreground">No photo</div>}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/45 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
           <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
             {tier && <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold shadow-md ${tier.badge}`}><Sparkles className="h-3 w-3" /> {tier.name}</span>}

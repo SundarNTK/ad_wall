@@ -236,10 +236,20 @@ async function searchAdsUncached(params: ListParams, includeAll: boolean) {
   ]);
   const shaped = rows.map((row) => withNames(row, maps));
   return {
-    items: shaped.map((row) => (includeAll ? { ...presentAd(row as never, true), owner: (row as { user?: unknown }).user || null } : presentAd(row as never))),
+    items: shaped.map((row) => (includeAll ? { ...presentAd(row as never, true), owner: (row as { user?: unknown }).user || null } : slimAd(presentAd(row as never)))),
     total,
     page,
     pages: Math.max(1, Math.ceil(total / limit)),
+  };
+}
+
+/** Public lists only need card-sized data: a short description, up to three photos and no field definitions. */
+function slimAd<T extends { description?: unknown; images?: unknown; subCategory?: { fields?: unknown } | null }>(ad: T): T {
+  return {
+    ...ad,
+    description: String(ad.description || "").slice(0, 200),
+    images: Array.isArray(ad.images) ? ad.images.slice(0, 3) : ad.images,
+    subCategory: ad.subCategory ? { ...ad.subCategory, fields: [] } : ad.subCategory,
   };
 }
 
@@ -295,6 +305,8 @@ export function presentAd(ad: Record<string, unknown>, reveal = false, withConta
     isPrivateSeller: ad.isPrivateSeller,
     isFeatured: ad.isFeatured,
     promoRank: Number(ad.promoRank || 0),
+    ratingAvg: Number(ad.ratingAvg || 0),
+    ratingCount: Number(ad.ratingCount || 0),
     campaign: presentCampaign(ad.campaign as Record<string, unknown> | undefined, reveal),
     durationDays: ad.durationDays,
     userId: ad.user ? String((ad.user as { _id?: unknown })._id || ad.user) : undefined,

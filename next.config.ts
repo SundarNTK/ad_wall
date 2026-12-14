@@ -27,7 +27,11 @@ const nextConfig: NextConfig = {
   // lets a second dev instance run beside the main one without sharing build files
   distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
-  experimental: { optimizePackageImports: ["framer-motion", "recharts"] },
+  experimental: {
+    optimizePackageImports: ["framer-motion", "recharts", "lucide-react"],
+    // keep visited pages in the browser for a short time, so going back and forth is instant
+    staleTimes: { dynamic: 30, static: 180 },
+  },
   serverExternalPackages: ["mongoose", "bcryptjs", "nodemailer", "cloudinary"],
   images: {
     remotePatterns: [

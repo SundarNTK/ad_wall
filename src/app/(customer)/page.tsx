@@ -18,12 +18,12 @@ export default async function HomePage() {
   let cities: string[] = [];
   let spaces: PlaceOpt[] = [];
   try {
-    const [directory, latest, places] = await Promise.all([homeDirectory(), searchAds({}).catch(() => null), activeLocations().catch(() => [])]);
+    const [directory, latest, places, masters] = await Promise.all([homeDirectory(), searchAds({}).catch(() => null), activeLocations().catch(() => []), loadAdMasters().catch(() => null)]);
     data = directory;
     ads = (latest?.items || []) as PublicAd[];
     totalAds = latest?.total || 0;
     cities = places.map((place) => place.city);
-    spaces = (await loadAdMasters().catch(() => null))?.places || [];
+    spaces = masters?.places || [];
   } catch (error) {
     problem = error instanceof Error ? error.message : "Connect MongoDB to load listings.";
   }
