@@ -12,6 +12,7 @@ export async function GET(req: Request) {
     {
       q: url.searchParams.get("q") || undefined,
       category: url.searchParams.get("category") || undefined,
+      sub: url.searchParams.get("sub") || undefined,
       loc: url.searchParams.get("loc") || undefined,
       status: url.searchParams.get("status") || "all",
       page: url.searchParams.get("page") || "1",

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
+import { Wrench,
   Ban,
   ChevronDown,
   ChevronLeft,
@@ -68,6 +68,7 @@ const NAV: Item[] = [
       { href: "/admin/ads", label: "Ads" },
       { href: "/admin/reports", label: "Reports" },
       { href: "/admin/messages", label: "Messages" },
+      { href: "/admin/local-pros", label: "Local Pros" },
       { href: "/admin/reviews", label: "Reviews & Ratings" },
     ],
   },
@@ -122,6 +123,7 @@ const LEAF_ICONS: Record<string, ReactNode> = {
   "/admin/ads": <ClipboardList className="h-3.5 w-3.5" />,
   "/admin/reports": <Flag className="h-3.5 w-3.5" />,
   "/admin/messages": <Mail className="h-3.5 w-3.5" />,
+  "/admin/local-pros": <Wrench className="h-3.5 w-3.5" />,
   "/admin/reviews": <MessageSquareQuote className="h-3.5 w-3.5" />,
   "/admin/ad-spaces": <PanelTop className="h-3.5 w-3.5" />,
   "/admin/flex-sizes": <Ruler className="h-3.5 w-3.5" />,

@@ -248,6 +248,7 @@ export function PostWizard({ editId, trade }: { editId?: string; trade?: string 
       ...draft,
       campaign: ads ? { mediaType: draft.campaign.mediaType, sitePlaceId: draft.campaign.sitePlaceId || undefined, flexPlaceId: draft.campaign.flexPlaceId || undefined, flexSizeId: draft.campaign.flexSizeId || undefined, durationId: draft.campaign.durationId || undefined, promotionId: draft.campaign.promotionId || undefined } : undefined,
       durationDays: quote && quote.ok ? quote.days : draft.durationDays || 180,
+      isPrivateSeller: isPro ? false : draft.isPrivateSeller,
       price: draft.price === "" ? undefined : Number(draft.price),
       attributes: Object.fromEntries(Object.entries(draft.attributes).map(([key, value]) => [key, fields.find((field) => field.key === key)?.type === "number" ? Number(value) : value])),
     };
@@ -534,7 +535,7 @@ export function PostWizard({ editId, trade }: { editId?: string; trade?: string 
                   })()}
                 </Dropdown>
               </Field>}
-              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.isPrivateSeller} onChange={(event) => patch({ isPrivateSeller: event.target.checked })} /> I am a private seller</label>
+              {!isPro && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.isPrivateSeller} onChange={(event) => patch({ isPrivateSeller: event.target.checked })} /> I am a private seller</label>}
               <input value={draft.website} onChange={(event) => patch({ website: event.target.value })} tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" />
             </div>
           )}

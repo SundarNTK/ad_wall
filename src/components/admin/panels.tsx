@@ -5,7 +5,7 @@ import { toast } from "@/components/shared/feedback";
 import Link from "next/link";
 import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useTheme } from "next-themes";
-import { CheckCircle2, ChevronDown, ChevronUp, Clock, Flag, ShieldCheck, Users } from "lucide-react";
+import { Ban, CheckCircle2, ChevronDown, ChevronUp, Clock, Eye, Flag, KeyRound, Mail, RotateCcw, ShieldCheck, ShieldOff, Trash2, UserCog, UserX, Users, XCircle } from "lucide-react";
 import { api, priceLabel } from "@/lib/client";
 import { AdDetailDrawer } from "@/components/admin/ad-detail";
 import {
@@ -19,6 +19,7 @@ import {
   filterInput,
   FormModal,
   GhostButton,
+  IconAction,
   PageHeader,
   Pager,
   PanelCard,
@@ -427,15 +428,11 @@ export function AdsPanel({ pendingOnly = false }: { pendingOnly?: boolean }) {
           const state = String(ad.status);
           return (
             <>
-              <GhostButton type="button" className="px-3 py-1.5" onClick={() => setViewId(String(ad.id))}>View</GhostButton>
+              <IconAction icon={<Eye />} label="View details" tone="blue" onClick={() => setViewId(String(ad.id))} />
               {state === "live" ? (
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[13px] font-semibold text-emerald-700 dark:text-emerald-300">
-                  <CheckCircle2 className="h-4 w-4" /> Approved
-                </span>
+                <span title="Approved and live" className="flex h-8 w-8 items-center justify-center text-emerald-600"><CheckCircle2 className="h-[18px] w-[18px]" /></span>
               ) : state === "deleted" ? null : (
-                <GhostButton type="button" className="px-3 py-1.5" onClick={() => run("approve", [String(ad.id)])}>
-                  {state === "rejected" ? "Re-approve" : state === "expired" ? "Republish" : "Approve"}
-                </GhostButton>
+                <IconAction icon={state === "rejected" || state === "expired" ? <RotateCcw /> : <CheckCircle2 />} label={state === "rejected" ? "Re-approve" : state === "expired" ? "Republish" : "Approve"} tone="emerald" onClick={() => run("approve", [String(ad.id)])} />
               )}
             </>
           );
@@ -486,11 +483,11 @@ export function ReportsPanel() {
           const ad = report.ad as { slug?: string } | null;
           return (
             <>
-              {ad?.slug && <a className="rounded-md border border-harbor-300 px-2.5 py-1 text-[12.5px] font-medium text-brand hover:bg-harbor-50" href={`/ad/${ad.slug}`} target="_blank" rel="noreferrer">View</a>}
-              <GhostButton type="button" className="px-2.5 py-1" onClick={() => run(String(report._id), "resolve")}>Resolve</GhostButton>
-              <GhostButton type="button" className="px-2.5 py-1" onClick={() => run(String(report._id), "dismiss")}>Dismiss</GhostButton>
-              <GhostButton type="button" className="px-2.5 py-1" onClick={() => run(String(report._id), "delete-ad")}>Delete ad</GhostButton>
-              <GhostButton type="button" className="px-2.5 py-1" onClick={() => run(String(report._id), "block-user")}>Block user</GhostButton>
+              {ad?.slug && <IconAction icon={<Eye />} label="View ad" tone="blue" href={`/ad/${ad.slug}`} />}
+              <IconAction icon={<CheckCircle2 />} label="Resolve" tone="emerald" onClick={() => run(String(report._id), "resolve")} />
+              <IconAction icon={<XCircle />} label="Dismiss" tone="slate" onClick={() => run(String(report._id), "dismiss")} />
+              <IconAction icon={<Trash2 />} label="Delete ad" tone="rose" onClick={() => run(String(report._id), "delete-ad")} />
+              <IconAction icon={<UserX />} label="Block user" tone="amber" onClick={() => run(String(report._id), "block-user")} />
             </>
           );
         }}
@@ -535,10 +532,10 @@ export function CustomersPanel() {
         loading={loading && !data}
         actions={(row) => (
           <>
-            <GhostButton type="button" className="px-2.5 py-1" onClick={() => run(String(row.id), "detail")}>View</GhostButton>
-            <GhostButton type="button" className="px-2.5 py-1" onClick={() => run(String(row.id), row.status === "blocked" ? "unblock" : "block")}>{row.status === "blocked" ? "Unblock" : "Block"}</GhostButton>
-            <GhostButton type="button" className="px-2.5 py-1" onClick={() => run(String(row.id), "resend")}>Resend</GhostButton>
-            <GhostButton type="button" className="px-2.5 py-1" onClick={() => run(String(row.id), "reset")}>Reset</GhostButton>
+            <IconAction icon={<Eye />} label="View details" tone="blue" onClick={() => run(String(row.id), "detail")} />
+            <IconAction icon={row.status === "blocked" ? <ShieldCheck /> : <Ban />} label={row.status === "blocked" ? "Unblock" : "Block"} tone={row.status === "blocked" ? "emerald" : "amber"} onClick={() => run(String(row.id), row.status === "blocked" ? "unblock" : "block")} />
+            <IconAction icon={<Mail />} label="Resend verification email" tone="violet" onClick={() => run(String(row.id), "resend")} />
+            <IconAction icon={<KeyRound />} label="Send password reset" tone="slate" onClick={() => run(String(row.id), "reset")} />
             <DeleteIconButton onClick={() => setRemoveId(String(row.id))} />
           </>
         )}
@@ -612,8 +609,8 @@ export function StaffPanel() {
         loading={loading && !data}
         actions={(user) => (
           <>
-            <GhostButton type="button" className="px-2.5 py-1" onClick={() => update(String(user.id), { status: user.status === "active" ? "blocked" : "active" })}>{user.status === "active" ? "Deactivate" : "Activate"}</GhostButton>
-            <GhostButton type="button" className="px-2.5 py-1" onClick={() => update(String(user.id), { role: user.role === "superadmin" ? "admin" : "superadmin" })}>Toggle role</GhostButton>
+            <IconAction icon={user.status === "active" ? <ShieldOff /> : <ShieldCheck />} label={user.status === "active" ? "Deactivate" : "Activate"} tone={user.status === "active" ? "amber" : "emerald"} onClick={() => update(String(user.id), { status: user.status === "active" ? "blocked" : "active" })} />
+            <IconAction icon={<UserCog />} label={user.role === "superadmin" ? "Make admin" : "Make superadmin"} tone="violet" onClick={() => update(String(user.id), { role: user.role === "superadmin" ? "admin" : "superadmin" })} />
             <DeleteIconButton onClick={() => setRemoveId(String(user.id))} />
           </>
         )}

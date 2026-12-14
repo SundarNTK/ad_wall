@@ -171,6 +171,22 @@ export function EditIconButton({ onClick, label = "Edit" }: { onClick: () => voi
   );
 }
 
+const ICON_TONES = {
+  blue: "text-blue-600 hover:bg-blue-500/10 dark:text-blue-400",
+  rose: "text-rose-600 hover:bg-rose-500/10 dark:text-rose-400",
+  emerald: "text-emerald-600 hover:bg-emerald-500/10 dark:text-emerald-400",
+  amber: "text-amber-600 hover:bg-amber-500/10 dark:text-amber-400",
+  violet: "text-violet-600 hover:bg-violet-500/10 dark:text-violet-400",
+  slate: "text-slate-600 hover:bg-slate-500/10 dark:text-slate-300",
+} as const;
+
+/** Round icon-only action for table rows; the label shows as a tooltip and for screen readers. */
+export function IconAction({ icon, label, tone = "blue", onClick, href, disabled }: { icon: ReactNode; label: string; tone?: keyof typeof ICON_TONES; onClick?: () => void; href?: string; disabled?: boolean }) {
+  const cls = `flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition duration-200 hover:scale-110 disabled:opacity-40 disabled:hover:scale-100 [&>svg]:h-[18px] [&>svg]:w-[18px] ${ICON_TONES[tone]}`;
+  if (href) return <a href={href} target="_blank" rel="noreferrer" aria-label={label} title={label} className={cls}>{icon}</a>;
+  return <button type="button" onClick={onClick} disabled={disabled} aria-label={label} title={label} className={cls}>{icon}</button>;
+}
+
 export function DeleteIconButton({ onClick, label = "Delete" }: { onClick: () => void; label?: string }) {
   return (
     <button type="button" onClick={onClick} aria-label={label} title={label} className="flex h-8 w-8 items-center justify-center text-rose-600 transition-transform duration-200 hover:scale-110 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 dark:text-rose-300">
