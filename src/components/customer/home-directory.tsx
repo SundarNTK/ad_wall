@@ -23,6 +23,7 @@ const looks: Record<string, { icon: LucideIcon; tile: string; chip: string; text
   "items-for-sale": { icon: ShoppingBag, tile: "from-sky-400 to-cyan-600", chip: "hover:bg-sky-500/10 hover:text-sky-700 hover:border-sky-500/30 dark:hover:text-sky-300", text: "text-sky-600" },
   services: { icon: Wrench, tile: "from-amber-400 to-orange-600", chip: "hover:bg-amber-500/10 hover:text-amber-700 hover:border-amber-500/30 dark:hover:text-amber-300", text: "text-amber-600" },
   "real-estate": { icon: Home, tile: "from-lime-400 to-green-600", chip: "hover:bg-lime-500/10 hover:text-lime-700 hover:border-lime-500/30 dark:hover:text-lime-300", text: "text-lime-600" },
+  "local-pros": { icon: Wrench, tile: "from-sky-500 to-indigo-600", chip: "", text: "text-sky-600" },
   community: { icon: Users, tile: "from-violet-400 to-purple-700", chip: "hover:bg-violet-500/10 hover:text-violet-700 hover:border-violet-500/30 dark:hover:text-violet-300", text: "text-violet-600" },
   jobs: { icon: Briefcase, tile: "from-rose-400 to-pink-600", chip: "hover:bg-rose-500/10 hover:text-rose-700 hover:border-rose-500/30 dark:hover:text-rose-300", text: "text-rose-600" },
 };
@@ -73,7 +74,7 @@ export function HomeDirectory({
       <HomeHero popular={ordered.map((item) => ({ name: item.name, slug: item.slug }))} ads={ads} />
 
       {statItems.length > 0 && (
-        <section className="mx-auto -mt-2 max-w-[1640px] px-4 sm:px-8 lg:px-14">
+        <section className="mx-auto -mt-2 px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
           <Reveal>
             <div className="neon-border glass grid grid-cols-3 divide-x rounded-3xl p-4 text-center shadow-soft sm:p-6">
               {statItems.map((item) => (
@@ -93,7 +94,7 @@ export function HomeDirectory({
       <SpotlightSection ads={promoted} />
 
       {featured.length > 0 && (
-        <section className="mx-auto mt-10 max-w-[1640px] px-3 sm:px-8 lg:px-14">
+        <section className="mx-auto mt-10 px-3 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
           <Reveal>
             <div className="mb-4 flex items-end justify-between gap-3 px-1">
               <div>
@@ -110,7 +111,7 @@ export function HomeDirectory({
       )}
 
       {trending.length > 0 && (
-        <section className="mx-auto mt-10 max-w-[1640px] px-3 sm:px-8 lg:px-14">
+        <section className="mx-auto mt-10 px-3 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
           <Reveal>
             <div className="mb-4 flex items-end justify-between gap-3 px-1">
               <div>
@@ -128,59 +129,45 @@ export function HomeDirectory({
         </section>
       )}
 
-      <section className="mx-auto max-w-[1440px] px-3 pt-2 sm:px-5">
+      <section className="mx-auto px-4 pt-2 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
         <Reveal>
-          <div className="mb-5 flex items-end justify-between gap-3 px-1">
+          <div className="mb-6 flex items-end justify-center gap-3 px-1 text-center">
             <div>
               <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Browse by category</h2>
               <p className="mt-1 text-sm text-muted-foreground">Pick a category to see what is on offer near you.</p>
             </div>
           </div>
         </Reveal>
-        <div className="gap-3 sm:columns-2 lg:columns-3 xl:columns-4">
+        <div className="mx-auto flex max-w-5xl flex-wrap justify-center gap-3 sm:gap-4">
           {ordered.map((category, index) => {
-            const subs = [...(subsByCategory[category.slug] || [])].sort((a, b) => a.name.localeCompare(b.name));
+            const count = (subsByCategory[category.slug] || []).length;
             const look = looks[category.slug] || looks.community;
             const Icon = look.icon;
             return (
-              <motion.article
+              <motion.div
                 key={category.slug}
-                initial={reduce ? false : { opacity: 0, y: 22 }}
+                className="w-[calc(50%-0.375rem)] sm:w-40"
+                initial={reduce ? false : { opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
-                transition={{ delay: reduce ? 0 : (index % 4) * 0.07, duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
-                className="lift group/card spotlight mb-3 break-inside-avoid rounded-2xl border bg-card/85 p-3.5 shadow-soft backdrop-blur"
-                onPointerMove={(event) => { const box = event.currentTarget.getBoundingClientRect(); event.currentTarget.style.setProperty("--mx", `${event.clientX - box.left}px`); event.currentTarget.style.setProperty("--my", `${event.clientY - box.top}px`); }}
+                transition={{ delay: reduce ? 0 : (index % 6) * 0.05, duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}
               >
-                <Link href={`/category/${category.slug}`} className="group flex items-center gap-3">
-                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${look.tile} text-white shadow-sm ring-1 ring-black/5 transition duration-300 group-hover/card:rotate-6 group-hover/card:scale-110`}>
-                    <Icon className="h-5 w-5" strokeWidth={2.2} />
+                <Link href={`/category/${category.slug}`} className="group relative flex h-full flex-col items-center gap-1.5 overflow-hidden rounded-3xl border bg-card px-3 py-5 text-center shadow-soft transition duration-300 hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-glow">
+                  <span aria-hidden className={`absolute inset-x-0 top-0 h-16 bg-gradient-to-b ${look.tile} opacity-10 transition duration-300 group-hover:opacity-25`} />
+                  <span className={`relative grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br ${look.tile} text-white shadow-md ring-4 ring-card transition duration-300 group-hover:-rotate-6 group-hover:scale-110`}>
+                    <Icon className="h-7 w-7" strokeWidth={1.8} />
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-display text-base font-bold leading-tight tracking-tight">{category.name}</span>
-                    <span className="block text-xs font-semibold text-foreground/65">{subs.length} categories</span>
-                  </span>
-                  <ArrowUpRight className={`h-4 w-4 shrink-0 text-muted-foreground transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 ${look.text}`} />
+                  <span className="relative mt-1 font-display text-[15px] font-bold leading-tight tracking-tight">{category.name}</span>
+                  <span className="relative text-xs font-medium text-muted-foreground">{count} {count === 1 ? "type" : "types"}</span>
+                  <ArrowUpRight className={`absolute right-3 top-3 h-4 w-4 text-muted-foreground/50 opacity-0 transition group-hover:opacity-100 ${look.text}`} />
                 </Link>
-                <ul className="mt-3 flex flex-wrap gap-1.5">
-                  {subs.map((sub) => (
-                    <li key={sub.slug}>
-                      <Link
-                        href={`/category/${category.slug}/${sub.slug}`}
-                        className={`block rounded-full border border-transparent bg-muted px-2.5 py-1.5 text-[13px] font-medium leading-4 text-slate-700 transition dark:text-slate-200 ${look.chip}`}
-                      >
-                        {sub.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </motion.article>
+              </motion.div>
             );
           })}
         </div>
       </section>
 
-      <section className="mx-auto mt-10 max-w-[1640px] px-4 sm:px-8 lg:px-14">
+      <section className="mx-auto mt-10 px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
         <Reveal>
           <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-primary">How it works</p>
           <h2 className="text-center font-display text-2xl font-extrabold tracking-tight sm:text-3xl">From idea to live advertisement</h2>
@@ -200,7 +187,7 @@ export function HomeDirectory({
       </section>
 
       {showSpaces.length > 0 && (
-        <section className="mx-auto mt-12 max-w-[1640px] px-3 sm:px-8 lg:px-14">
+        <section className="mx-auto mt-12 px-3 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
           <Reveal>
             <div className="mb-4 flex items-end justify-between gap-3 px-1">
               <div>
@@ -217,7 +204,7 @@ export function HomeDirectory({
         </section>
       )}
 
-      <section className="mx-auto mt-10 max-w-[1640px] px-4 sm:px-8 lg:px-14">
+      <section className="mx-auto mt-10 px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
         <Reveal>
           <div className="bg-aurora relative overflow-hidden rounded-3xl px-6 py-10 text-center text-white shadow-glow sm:px-12 sm:py-14">
             <div className="pointer-events-none absolute -left-10 -top-10 h-44 w-44 animate-drift rounded-full bg-white/20 blur-2xl" />

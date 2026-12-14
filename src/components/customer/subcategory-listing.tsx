@@ -24,7 +24,7 @@ export async function SubcategoryListing({ categorySlug, subSlug, initial }: { c
   return (
     <div>
       <PageHero eyebrow={category?.name || "Listings"} title={sub?.name || "Listings"} subtitle={`${result.total} live ad${result.total === 1 ? "" : "s"} right now.`} crumbs={[{ label: "Home", href: "/" }, { label: category?.name || "Category", href: `/category/${categorySlug}` }, { label: sub?.name || "Listings" }]} compact />
-    <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-14 py-8">
+    <div className="mx-auto px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32 py-4 sm:py-5">
       <div>
         <CategoryRail ads={result.items as PublicAd[]} categoryName={sub?.name || category?.name || "this category"} />
         <ListingView

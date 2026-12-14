@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="mx-auto grid max-w-[1640px] gap-6 px-4 sm:px-8 lg:px-14 py-8 lg:grid-cols-[1.4fr_1fr]">
+    <div className="mx-auto grid gap-6 px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32 py-8 lg:grid-cols-[1.4fr_1fr]">
       <div className="space-y-3">
         <div className="shimmer h-[360px] rounded-3xl bg-muted" />
         <div className="flex gap-2">{Array.from({ length: 4 }).map((_, index) => <div key={index} className="shimmer h-16 w-24 rounded-xl bg-muted" />)}</div>

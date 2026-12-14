@@ -120,7 +120,7 @@ export function SpotlightSection({ ads }: { ads: PublicAd[] }) {
   }
   if (!ads.length) return null;
   return (
-    <section ref={outer} className="relative mx-auto mt-10 max-w-[1640px] px-3 sm:px-8 lg:px-14">
+    <section ref={outer} className="relative mx-auto mt-10 px-3 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
       <div className={`relative isolate overflow-hidden rounded-[2rem] border border-white/70 bg-gradient-to-br from-amber-50 via-white to-fuchsia-50 px-4 pb-6 pt-7 shadow-[0_30px_80px_-35px_rgba(168,85,247,0.55)] dark:border-white/10 dark:from-slate-900 dark:via-indigo-950 dark:to-purple-950 sm:px-8 sm:pb-8 sm:pt-9 ${pin ? "sticky top-[76px]" : ""}`}>
         <div aria-hidden className="pointer-events-none absolute -left-20 -top-24 -z-10 h-80 w-80 animate-drift rounded-full bg-amber-300/50 blur-3xl dark:bg-amber-400/20" />
         <div aria-hidden className="pointer-events-none absolute -right-16 top-6 -z-10 h-72 w-72 animate-drift rounded-full bg-fuchsia-300/45 blur-3xl [animation-delay:-5s] dark:bg-fuchsia-500/20" />

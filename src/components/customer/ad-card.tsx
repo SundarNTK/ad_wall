@@ -35,38 +35,48 @@ export function AdCard({ ad, index = 0 }: { ad: PublicAd; index?: number }) {
   );
 }
 
-/** List view: a square photo on the left, title, price, place and a short description on the right. */
-export function AdRow({ ad, index = 0 }: { ad: PublicAd; index?: number }) {
+const AD_COLS = "lg:grid-cols-[minmax(0,3.2fr)_1.3fr_1.4fr_1fr_0.9fr_0.6fr]";
+
+/** List view: one slim table-style row per ad. */
+export function AdRow({ ad }: { ad: PublicAd; index?: number }) {
   const image = ad.images?.[0]?.url;
   const isNew = ad.createdAt ? Date.now() - new Date(ad.createdAt).getTime() < 3 * 86400000 : false;
-  const tier = tierOf(ad.promoRank);
   const isHot = (ad.views || 0) >= 50;
+  const tier = tierOf(ad.promoRank);
   const place = ad.location ? `${ad.location.city}, ${ad.location.state}` : ad.city;
   return (
-    <motion.article initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: Math.min(index, 8) * 0.04 }} whileHover={{ x: 4 }} className={`group overflow-hidden rounded-2xl border bg-card shadow-soft transition-shadow duration-300 hover:shadow-glow ${tier?.ring || ""}`}>
-      <Link href={`/ad/${ad.slug}`} className="flex gap-3 p-3 sm:gap-5 sm:p-4">
-        <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-2xl bg-muted sm:h-40 sm:w-40">
-          {image ? <img src={sized(image, 400)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-110" /> : <div className="grid h-full place-items-center bg-gradient-to-br from-primary/10 to-pink-400/10 text-xs text-muted-foreground">No photo</div>}
-          {tier && <span className={`absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold shadow ${tier.badge}`}><Sparkles className="h-3 w-3" /> {tier.name}</span>}
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {isNew && <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-[11px] font-bold text-white">New</span>}
-            {isHot && <span className="inline-flex items-center gap-1 rounded-full bg-orange-500 px-2 py-0.5 text-[11px] font-bold text-white"><Flame className="h-3 w-3" /> Hot</span>}
-            {ad.category?.name && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">{ad.subCategory?.name || ad.category.name}</span>}
-          </div>
-          <h3 className="mt-1.5 line-clamp-2 font-display text-base font-bold leading-snug transition-colors group-hover:text-primary sm:text-lg">{ad.title}</h3>
-          <p className="mt-1 font-display text-lg font-extrabold text-primary sm:text-xl">{priceLabel(ad.price, ad.priceType)}</p>
-          {ad.description && <p className="mt-1 line-clamp-2 hidden text-sm text-muted-foreground sm:block">{ad.description}</p>}
-          <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {place}</span>
-            <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {when(ad.createdAt)}</span>
-            <span className="inline-flex items-center gap-1"><Eye className="h-3.5 w-3.5" /> {ad.views || 0}</span>
-            {ad.ratingCount ? <span className="inline-flex items-center gap-1 font-semibold text-foreground"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {(ad.ratingAvg || 0).toFixed(1)} ({ad.ratingCount})</span> : null}
-          </div>
-        </div>
-      </Link>
-    </motion.article>
+    <Link href={`/ad/${ad.slug}`} className={`group grid items-center gap-x-4 gap-y-0.5 px-3 py-2.5 transition-colors hover:bg-muted/60 sm:px-4 grid-cols-[auto_minmax(0,1fr)_auto] lg:grid ${AD_COLS}`}>
+      <div className="col-span-2 flex min-w-0 items-center gap-3 lg:col-span-1">
+        <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-muted">
+          {image ? <img src={sized(image, 120)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <span className="grid h-full place-items-center bg-gradient-to-br from-primary/10 to-fuchsia-500/10 text-muted-foreground"><Sparkles className="h-4 w-4" /></span>}
+        </span>
+        <span className="min-w-0">
+          <span className="flex items-center gap-1.5">
+            <span className="truncate text-sm font-semibold transition-colors group-hover:text-primary">{ad.title}</span>
+            {tier && <span className={`hidden shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold sm:inline ${tier.badge}`}>{tier.name}</span>}
+            {isNew && <span className="shrink-0 rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-bold text-white">New</span>}
+            {isHot && <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-orange-500 px-1.5 py-0.5 text-[10px] font-bold text-white"><Flame className="h-2.5 w-2.5" /> Hot</span>}
+          </span>
+          <span className="block truncate text-xs text-muted-foreground lg:hidden">{ad.subCategory?.name || ad.category?.name} · {place}</span>
+        </span>
+      </div>
+      <span className="hidden truncate text-[13px] text-muted-foreground lg:block">{ad.subCategory?.name || ad.category?.name}</span>
+      <span className="hidden items-center gap-1 truncate text-[13px] text-muted-foreground lg:flex"><MapPin className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{place}</span></span>
+      <span className="text-right text-sm font-extrabold text-primary lg:text-left">{priceLabel(ad.price, ad.priceType)}</span>
+      <span className="hidden text-[13px] text-muted-foreground lg:block">{when(ad.createdAt)}</span>
+      <span className="hidden items-center justify-end gap-3 text-[13px] text-muted-foreground lg:flex">
+        <span className="inline-flex items-center gap-1"><Eye className="h-3.5 w-3.5" /> {ad.views || 0}</span>
+        {ad.ratingCount ? <span className="inline-flex items-center gap-0.5 font-semibold text-foreground"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />{(ad.ratingAvg || 0).toFixed(1)}</span> : null}
+      </span>
+    </Link>
+  );
+}
+
+function AdListHeader() {
+  return (
+    <div className={`hidden gap-x-4 border-b bg-muted/50 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground lg:grid ${AD_COLS}`}>
+      <span>Ad</span><span>Category</span><span>Location</span><span>Price</span><span>Posted</span><span className="text-right">Views</span>
+    </div>
   );
 }
 
@@ -80,8 +90,15 @@ export function AdGrid({ ads, view = "grid" }: { ads: PublicAd[]; view?: "grid" 
     );
   }
   return (
-    <div className={view === "list" ? "grid gap-3 2xl:grid-cols-2" : "grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,250px),1fr))]"}>
-      {ads.map((ad, index) => (view === "list" ? <AdRow key={ad.id} ad={ad} index={index} /> : <AdCard key={ad.id} ad={ad} index={index} />))}
-    </div>
+    view === "list" ? (
+      <div className="overflow-hidden rounded-2xl border bg-card shadow-soft">
+        <AdListHeader />
+        <div className="divide-y">{ads.map((ad, index) => <AdRow key={ad.id} ad={ad} index={index} />)}</div>
+      </div>
+    ) : (
+      <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,250px),1fr))]">
+        {ads.map((ad, index) => <AdCard key={ad.id} ad={ad} index={index} />)}
+      </div>
+    )
   );
 }

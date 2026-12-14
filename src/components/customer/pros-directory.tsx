@@ -99,7 +99,7 @@ function ProCard({ pro, index }: { pro: Pro; index: number }) {
     <motion.article initial={{ opacity: 0, y: 24, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: Math.min(index, 9) * 0.05, type: "spring", stiffness: 200, damping: 20 }} whileHover={{ y: -8 }} className="group relative flex flex-col overflow-hidden rounded-3xl border bg-card shadow-soft transition-shadow duration-300 hover:shadow-glow">
       <span aria-hidden className={`pointer-events-none absolute inset-0 z-20 rounded-3xl opacity-0 ring-2 ring-inset ring-white/0 transition duration-300 group-hover:opacity-100 group-hover:ring-primary/40`} />
       <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-1/2 z-10 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-0 transition-all duration-700 group-hover:left-[130%] group-hover:opacity-100" />
-      <div className={`relative h-24 overflow-hidden bg-gradient-to-br ${color}`}>
+      <div className={`relative h-16 overflow-hidden bg-gradient-to-br ${color}`}>
         <span className="absolute inset-0 bg-gradient-to-br from-slate-900/45 via-slate-900/10 to-transparent" />
         <TradeCover slug={pro.subCategory?.slug || ""} />
         <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
@@ -107,59 +107,70 @@ function ProCard({ pro, index }: { pro: Pro; index: number }) {
           {pro.distanceKm !== null && <span className="inline-flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur"><MapPin className="h-3 w-3" /> {pro.distanceKm < 1 ? "< 1 km" : `${pro.distanceKm} km`}</span>}
         </div>
       </div>
-      <div className="flex flex-1 flex-col px-4 pb-4">
-        <div className="-mt-11 flex items-end justify-between gap-2">
-          <Avatar pro={pro} size="h-20 w-20" round />
+      <div className="flex flex-1 flex-col px-3.5 pb-3.5">
+        <div className="-mt-8 flex items-end justify-between gap-2">
+          <Avatar pro={pro} size="h-16 w-16" round />
           {availableNow && <span className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300"><span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" /></span> Available now</span>}
         </div>
         <h3 className="mt-1.5 truncate font-display text-lg font-extrabold leading-tight 2xl:text-xl">{pro.contactName}</h3>
         <p className="mt-1 inline-flex w-fit items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary 2xl:text-[13px]"><BadgeCheck className="h-3.5 w-3.5" /> {pro.subCategory?.name || "Local pro"}</p>
         <div className="mt-1.5"><RatingLine pro={pro} /></div>
-        {skills.length > 0 && <div className="mt-2 flex flex-nowrap gap-1.5 overflow-hidden">{skills.slice(0, 2).map((skill) => <span key={skill} className="shrink-0 whitespace-nowrap rounded-full border bg-muted/60 px-2.5 py-0.5 text-xs font-semibold 2xl:text-[13px]">{skill}</span>)}{skills.length > 2 && <span className="shrink-0 rounded-full px-1.5 py-1 text-xs font-bold text-primary">+{skills.length - 2}</span>}</div>}
-        <dl className="mt-2 grid grid-cols-2 gap-1.5 text-xs 2xl:text-[13px]">
-          <div className="rounded-xl bg-muted/60 px-2.5 py-1.5"><dt className="flex items-center gap-1 text-muted-foreground"><Clock className="h-3 w-3" /> Experience</dt><dd className="font-bold text-[13px] 2xl:text-[15px]">{attrs.experience ? `${attrs.experience} years` : "Experienced"}</dd></div>
-          <div className="rounded-xl bg-muted/60 px-2.5 py-1.5"><dt className="flex items-center gap-1 text-muted-foreground"><Wallet className="h-3 w-3" /> Charges</dt><dd className="truncate font-bold text-[13px] 2xl:text-[15px]">{charge}</dd></div>
-          <div className="col-span-2 rounded-xl bg-muted/60 px-2.5 py-1.5"><dt className="flex items-center gap-1 text-muted-foreground"><MapPin className="h-3 w-3" /> Serves</dt><dd className="truncate font-bold text-[13px] 2xl:text-[15px]">{String(attrs.service_area || pro.city)}</dd></div>
-          {attrs.languages ? <div className="col-span-2 flex items-center gap-1.5 truncate px-1 text-xs text-muted-foreground 2xl:text-[13px]"><Languages className="h-3.5 w-3.5 text-primary" /> {String(attrs.languages)}</div> : null}
+        <dl className="mt-2 grid grid-cols-2 gap-1.5 text-xs">
+          <div className="rounded-xl bg-muted/60 px-2.5 py-1.5"><dt className="flex items-center gap-1 text-[11px] text-muted-foreground"><Clock className="h-3 w-3" /> Experience</dt><dd className="truncate text-[13px] font-bold">{attrs.experience ? `${attrs.experience} yrs` : "Experienced"}</dd></div>
+          <div className="rounded-xl bg-muted/60 px-2.5 py-1.5"><dt className="flex items-center gap-1 text-[11px] text-muted-foreground"><Wallet className="h-3 w-3" /> Charges</dt><dd className="truncate text-[13px] font-bold">{charge}</dd></div>
         </dl>
-        <div className="mt-auto pt-3"><Actions pro={pro} /></div>
+        <p className="mt-2 flex items-center gap-1.5 truncate text-xs text-muted-foreground"><MapPin className="h-3.5 w-3.5 shrink-0 text-primary" /> <span className="truncate">{String(attrs.service_area || pro.city)}</span></p>
+        <div className="mt-auto pt-2.5"><Actions pro={pro} /></div>
       </div>
     </motion.article>
   );
 }
 
-/** List row: photo on the left, details in the middle, call buttons on the right. */
-function ProRow({ pro, index }: { pro: Pro; index: number }) {
-  const { attrs, skills, charge, availableNow, topRated } = useProFacts(pro);
+const PRO_COLS = "lg:grid-cols-[minmax(0,2.4fr)_1.5fr_0.8fr_1.2fr_0.9fr_auto]";
+
+/** List view: one slim table-style row per pro. */
+function ProRow({ pro }: { pro: Pro; index?: number }) {
+  const { attrs, charge, availableNow, topRated, phone, wa, color, photo, Ico } = useProFacts(pro);
+  const place = String(attrs.service_area || pro.city);
   return (
-    <motion.article initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: Math.min(index, 9) * 0.05, type: "spring", stiffness: 200, damping: 22 }} whileHover={{ x: 6 }} className="group flex flex-col gap-4 rounded-3xl border bg-card p-4 shadow-soft transition-shadow duration-300 hover:shadow-glow sm:flex-row sm:items-center sm:p-5">
-      <div className="flex items-center gap-4 sm:items-start">
-        <Avatar pro={pro} size="h-24 w-24 sm:h-28 sm:w-28" />
-        <div className="min-w-0 sm:hidden">
-          <h3 className="truncate font-display text-lg font-extrabold">{pro.contactName}</h3>
-          <p className="text-xs font-bold text-primary">{pro.subCategory?.name}</p>
-          <RatingLine pro={pro} />
-        </div>
+    <div className={`group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 px-3 py-2.5 transition-colors hover:bg-muted/60 sm:px-4 ${PRO_COLS}`}>
+      <Link href={`/ad/${pro.slug}`} className="flex min-w-0 items-center gap-3">
+        {photo ? <img src={photo} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-full object-cover" /> : <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br ${color} font-bold text-white`}>{pro.contactName.slice(0, 1)}</span>}
+        <span className="min-w-0">
+          <span className="flex items-center gap-1.5">
+            <span className="truncate text-sm font-semibold group-hover:text-primary">{pro.contactName}</span>
+            {topRated && <Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400" />}
+            {availableNow && <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" /> Now</span>}
+          </span>
+          <span className="flex items-center gap-1 truncate text-xs text-muted-foreground"><Ico className="h-3 w-3 shrink-0 text-primary" /> {pro.subCategory?.name || "Local pro"}<span className="lg:hidden"> · {charge}</span></span>
+        </span>
+      </Link>
+      <span className="hidden items-center gap-1.5 truncate text-[13px] text-muted-foreground lg:flex"><MapPin className="h-3.5 w-3.5 shrink-0 text-primary" /> <span className="truncate">{place}{pro.distanceKm !== null ? ` · ${pro.distanceKm < 1 ? "<1" : pro.distanceKm} km` : ""}</span></span>
+      <span className="hidden text-[13px] lg:block">{attrs.experience ? `${attrs.experience} yrs` : "—"}</span>
+      <span className="hidden truncate text-[13px] font-semibold lg:block">{charge}</span>
+      <span className="hidden text-[13px] lg:block">{pro.ratingCount ? <span className="inline-flex items-center gap-1 font-semibold"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {(pro.ratingAvg || 0).toFixed(1)} <span className="font-normal text-muted-foreground">({pro.ratingCount})</span></span> : <span className="text-muted-foreground">New</span>}</span>
+      <span className="flex items-center justify-end gap-1.5">
+        {phone && <a href={`tel:${phone}`} aria-label="Call" title="Call" className="grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground transition hover:scale-110"><Phone className="h-4 w-4" /></a>}
+        {phone && <a href={wa} target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp" className="grid h-8 w-8 place-items-center rounded-full bg-emerald-500 text-white transition hover:scale-110"><MessageCircle className="h-4 w-4" /></a>}
+        <Link href={`/ad/${pro.slug}`} aria-label="View profile" title="View profile" className="grid h-8 w-8 place-items-center rounded-full border transition hover:border-primary hover:text-primary"><ArrowUpRight className="h-4 w-4" /></Link>
+      </span>
+    </div>
+  );
+}
+
+function ProGrid({ view, items }: { view: string; items: Pro[] }) {
+  if (view !== "grid") return <ProList items={items} />;
+  return <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] 2xl:grid-cols-[repeat(auto-fill,minmax(min(100%,270px),1fr))]">{items.map((pro, index) => <ProCard key={pro.id} pro={pro} index={index} />)}</div>;
+}
+
+function ProList({ items }: { items: Pro[] }) {
+  return (
+    <div className="overflow-hidden rounded-2xl border bg-card shadow-soft">
+      <div className={`hidden gap-x-4 border-b bg-muted/50 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground lg:grid ${PRO_COLS}`}>
+        <span>Pro</span><span>Area</span><span>Experience</span><span>Charges</span><span>Rating</span><span className="text-right">Contact</span>
       </div>
-      <div className="min-w-0 flex-1">
-        <div className="hidden flex-wrap items-center gap-2 sm:flex">
-          <h3 className="truncate font-display text-xl font-extrabold">{pro.contactName}</h3>
-          <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary"><BadgeCheck className="h-3.5 w-3.5" /> {pro.subCategory?.name}</span>
-          {topRated && <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-700 dark:text-amber-300"><Star className="h-3 w-3 fill-amber-400 text-amber-400" /> Top rated</span>}
-          {availableNow && <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300"><span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" /> Available now</span>}
-        </div>
-        <div className="mt-1 hidden sm:block"><RatingLine pro={pro} /></div>
-        <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{pro.description}</p>
-        {skills.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{skills.slice(0, 4).map((skill) => <span key={skill} className="rounded-full border bg-muted/60 px-2.5 py-1 text-[11px] font-semibold">{skill}</span>)}</div>}
-        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[13px]">
-          <li className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-primary" /> {attrs.experience ? `${attrs.experience} years` : "Experienced"}</li>
-          <li className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-primary" /> {String(attrs.service_area || pro.city)}{pro.distanceKm !== null ? ` · ${pro.distanceKm < 1 ? "< 1 km" : `${pro.distanceKm} km`} away` : ""}</li>
-          <li className="flex items-center gap-1.5 font-semibold"><Wallet className="h-3.5 w-3.5 text-primary" /> {charge}</li>
-          {attrs.languages ? <li className="flex items-center gap-1.5"><Languages className="h-3.5 w-3.5 text-primary" /> {String(attrs.languages)}</li> : null}
-        </ul>
-      </div>
-      <div className="sm:w-40 sm:shrink-0"><Actions pro={pro} compact /><Link href={`/ad/${pro.slug}`} className="mt-2 block text-center text-xs font-semibold text-primary hover:underline">View full profile</Link></div>
-    </motion.article>
+      <div className="divide-y">{items.map((pro, index) => <ProRow key={pro.id} pro={pro} index={index} />)}</div>
+    </div>
   );
 }
 
@@ -246,13 +257,6 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
             <input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Search a trade, name or area, e.g. plumber Lawspet" aria-label="Search local pros" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
             {q && <button type="button" aria-label="Clear search" onClick={() => setQ("")}><X className="h-4 w-4 text-muted-foreground" /></button>}
           </label>
-          <button type="button" onClick={locate} disabled={locating} className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold ${pos ? "bg-emerald-500 text-white" : "bg-primary text-primary-foreground"}`}>
-            {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crosshair className="h-4 w-4" />} {pos ? "Location on" : "Find near me"}
-          </button>
-        </div>
-        {geoError && !pos && <p className="mt-2 px-2 text-xs font-medium text-danger">{geoError}</p>}
-        {pos && <p className="mt-2 flex items-center gap-1.5 px-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300"><MapPin className="h-4 w-4" /> Using {posLabel}</p>}
-        <div className="mt-3 flex flex-wrap items-center gap-2 px-1 text-sm">
           <label className="inline-flex items-center gap-2 rounded-full border bg-background py-1.5 pl-3 pr-2">
             <MapPin className="h-4 w-4 text-primary" />
             <span className="sr-only">Pick your area</span>
@@ -261,6 +265,13 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
               {AREAS.map((area) => <option key={area.name} value={area.name}>{area.name}</option>)}
             </Dropdown>
           </label>
+          <button type="button" onClick={locate} disabled={locating} className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold ${pos ? "bg-emerald-500 text-white" : "bg-primary text-primary-foreground"}`}>
+            {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crosshair className="h-4 w-4" />} {pos ? "Location on" : "Find near me"}
+          </button>
+        </div>
+        {geoError && !pos && <p className="mt-2 px-2 text-xs font-medium text-danger">{geoError}</p>}
+        {pos && <p className="mt-2 flex items-center gap-1.5 px-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300"><MapPin className="h-4 w-4" /> Using {posLabel}</p>}
+        <div className="mt-2 flex flex-wrap items-center gap-2 px-1 text-sm empty:hidden">
           {pos && (
             <>
               <span className="text-xs font-semibold text-muted-foreground">Within</span>
@@ -271,25 +282,26 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
         </div>
       </div>
 
-      <div className="mt-5 grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-[repeat(auto-fill,minmax(130px,1fr))]">
-        <button type="button" onClick={() => pick("")} className={`rounded-2xl border p-3 text-center transition ${trade === "" ? "border-primary bg-primary/10" : "bg-card hover:border-primary/40"}`}>
-          <span className="mx-auto grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 text-white"><Sparkles className="h-5 w-5" /></span>
-          <span className="mt-1.5 block text-[13px] font-bold">All pros</span>
-          <span className="text-[11px] text-muted-foreground">{Object.values(counts).reduce((sum, value) => sum + value, 0)} listed</span>
+      <div className="mt-4 grid gap-4 lg:grid-cols-[230px_1fr] lg:items-start">
+      <nav aria-label="Trades" className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:sticky lg:top-24 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-3xl lg:border lg:bg-card lg:p-2 lg:shadow-soft">
+        <button type="button" onClick={() => pick("")} className={`flex shrink-0 items-center gap-2.5 rounded-2xl border px-3 py-2 text-left transition lg:border-transparent ${trade === "" ? "border-primary bg-primary/10 text-primary" : "bg-card hover:bg-muted"}`}>
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white"><Sparkles className="h-4 w-4" /></span>
+          <span className="min-w-0 flex-1 whitespace-nowrap text-[13px] font-bold">All pros</span>
+          <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground">{Object.values(counts).reduce((sum, value) => sum + value, 0)}</span>
         </button>
         {TRADES.map((item) => {
           const Ico = ICONS[item.icon] || Wrench;
           return (
-            <button key={item.slug} type="button" onClick={() => pick(item.slug)} className={`group rounded-2xl border p-3 text-center transition ${trade === item.slug ? "border-primary bg-primary/10" : "bg-card hover:border-primary/40"}`}>
-              <span className="relative mx-auto grid h-12 w-12 place-items-center rounded-xl bg-slate-900 ring-1 ring-slate-700/50 dark:bg-white/10"><span aria-hidden className={`absolute inset-1 rounded-lg bg-gradient-to-br ${item.color} opacity-30 blur-md`} /><Ico strokeWidth={1.5} className={`relative h-6 w-6 ${item.accent}`} /></span>
-              <span className="mt-1.5 block text-[13px] font-bold leading-tight">{item.name}</span>
-              <span className="text-[11px] text-muted-foreground">{counts[item.slug] || 0} listed</span>
+            <button key={item.slug} type="button" onClick={() => pick(item.slug)} className={`group flex shrink-0 items-center gap-2.5 rounded-2xl border px-3 py-2 text-left transition lg:border-transparent ${trade === item.slug ? "border-primary bg-primary/10 text-primary" : "bg-card hover:bg-muted"}`}>
+              <span className="relative grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-slate-900 ring-1 ring-slate-700/50 dark:bg-white/10"><span aria-hidden className={`absolute inset-0.5 rounded-md bg-gradient-to-br ${item.color} opacity-30 blur-sm`} /><Ico strokeWidth={1.5} className={`relative h-4 w-4 ${item.accent}`} /></span>
+              <span className="min-w-0 flex-1 whitespace-nowrap text-[13px] font-semibold lg:whitespace-normal lg:leading-tight">{item.name}</span>
+              <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground">{counts[item.slug] || 0}</span>
             </button>
           );
         })}
-      </div>
+      </nav>
 
-      <div ref={listRef} className="mt-8 scroll-mt-24">
+      <div ref={listRef} className="min-w-0 scroll-mt-24">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
           <h2 className="font-display text-xl font-extrabold sm:text-2xl">{active ? `${active.name}s` : "Local pros"}{pos ? " near you" : ""}</h2>
           <p className="text-sm text-muted-foreground">{loading ? "Searching…" : `${items.length} ${items.length === 1 ? "result" : "results"}${pos ? ", nearest first" : ""}`}</p>
@@ -318,16 +330,17 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
                   <p className="mt-0.5">Here are the ones available in other areas, nearest first. You can also try a bigger distance.</p>
                 </div>
               )}
-              {nearItems.length > 0 && <div className={view === "grid" ? "grid gap-5 grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] 2xl:grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))]" : "grid gap-3 2xl:grid-cols-2"}>{nearItems.map((pro, index) => (view === "grid" ? <ProCard key={pro.id} pro={pro} index={index} /> : <ProRow key={pro.id} pro={pro} index={index} />))}</div>}
+              {nearItems.length > 0 && <ProGrid view={view} items={nearItems} />}
               {farItems.length > 0 && (
                 <>
                   {pos && nearItems.length > 0 && <p className="mb-3 mt-8 text-sm font-bold text-muted-foreground">Also available in other areas</p>}
-                  <div className={view === "grid" ? "grid gap-5 grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] 2xl:grid-cols-[repeat(auto-fill,minmax(min(100%,340px),1fr))]" : "grid gap-3 2xl:grid-cols-2"}>{farItems.map((pro, index) => (view === "grid" ? <ProCard key={pro.id} pro={pro} index={index} /> : <ProRow key={pro.id} pro={pro} index={index} />))}</div>
+                  <ProGrid view={view} items={farItems} />
                 </>
               )}
             </div>
           )}
         </AnimatePresence>
+      </div>
       </div>
     </div>
   );

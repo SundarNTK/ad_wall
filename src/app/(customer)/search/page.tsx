@@ -24,7 +24,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       <PageHero eyebrow="Search" title={initial.q ? `Results for “${initial.q}”` : "All listings"} subtitle={`${result.total} ad${result.total === 1 ? "" : "s"} found.`} crumbs={[{ label: "Home", href: "/" }, { label: "Search" }]} compact>
         <SaveSearch query={initial} />
       </PageHero>
-    <div className="mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-14 py-8">
+    <div className="mx-auto px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32 py-4 sm:py-5">
       <div className="mt-6">
         <ListingView basePath="/search" initial={initial} fields={[]} locations={locations.map((item) => ({ slug: item.slug, city: item.city, state: item.state }))} ads={result.items as PublicAd[]} total={result.total} page={result.page} pages={result.pages} />
         <PromoBanner variant="post" className="mt-10" />

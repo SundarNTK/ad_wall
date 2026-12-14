@@ -53,27 +53,29 @@ export default async function AdvertisePage() {
         </div>
       </PageHero>
 
-      <section className="mx-auto mt-10 max-w-[1640px] px-4 sm:px-8 lg:px-14">
+      <section className="mx-auto mt-10 px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
         <Heading eyebrow="How it works" title="Five steps from idea to live ad" />
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <ol className="relative mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-5">
+          <span aria-hidden className="absolute left-0 right-0 top-[18px] hidden border-t border-dashed border-primary/30 lg:block" />
           {FLOW.map((step, index) => (
-            <Reveal key={step.title} delay={index * 0.08}>
-              <div className="lift neon-border relative h-full rounded-2xl bg-card p-5 shadow-soft">
-                <span className="absolute right-4 top-3 font-display text-5xl font-extrabold text-primary/10">{index + 1}</span>
-                <span className="bg-aurora grid h-11 w-11 place-items-center rounded-xl text-white"><step.icon className="h-5 w-5" /></span>
-                <h3 className="mt-4 font-display text-base font-bold">{step.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{step.text}</p>
-              </div>
+            <Reveal key={step.title} delay={index * 0.06}>
+              <li className="relative flex gap-3 lg:block">
+                <span className="relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 font-display text-sm font-extrabold text-primary ring-4 ring-background">{index + 1}</span>
+                <div className="lg:mt-3">
+                  <h3 className="font-display text-base font-bold">{step.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
+                </div>
+              </li>
             </Reveal>
           ))}
-        </div>
+        </ol>
       </section>
 
       {groups.map((group) => {
         const list = places.filter((place) => place.kind === group.key);
         if (!list.length) return null;
         return (
-          <section key={group.key} className="mx-auto mt-12 max-w-[1640px] px-4 sm:px-8 lg:px-14">
+          <section key={group.key} className="mx-auto mt-12 px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
             <Heading eyebrow={`${list.length} available`} title={group.title} text={group.text} />
             <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
               {list.map((place) => <Reveal key={place.id}><AdSpaceCard place={place} /></Reveal>)}
@@ -83,7 +85,7 @@ export default async function AdvertisePage() {
       })}
 
       {!hasBillboards && (
-        <section className="mx-auto mt-12 max-w-[1640px] px-4 sm:px-8 lg:px-14">
+        <section className="mx-auto mt-12 px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
           <Reveal>
             <div className="neon-border relative overflow-hidden rounded-3xl bg-card p-6 shadow-soft sm:p-8">
               <span className="rounded-full bg-rose-500 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">Coming soon</span>
@@ -95,7 +97,7 @@ export default async function AdvertisePage() {
       )}
 
       {sizeRows.length > 0 && (
-        <section className="mx-auto mt-12 max-w-[1640px] px-4 sm:px-8 lg:px-14">
+        <section className="mx-auto mt-12 px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
           <Heading eyebrow="Sizes" title={hasBillboards ? "Flex and billboard sizes" : "Flex sizes"} text="The size rate is added to the daily space rate. Printing is a one-time cost." />
           <Reveal>
             <div className="mt-5 overflow-x-auto rounded-2xl border bg-card shadow-soft">
@@ -118,7 +120,7 @@ export default async function AdvertisePage() {
       )}
 
       {masters && masters.durations.length > 0 && (
-        <section className="mx-auto mt-12 max-w-[1640px] px-4 sm:px-8 lg:px-14">
+        <section className="mx-auto mt-12 px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
           <Heading eyebrow="Time" title="Book longer, pay less" text="Choose how long your ad runs. Longer bookings get a discount on the rent." />
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {masters.durations.map((duration, index) => (
@@ -135,7 +137,7 @@ export default async function AdvertisePage() {
       )}
 
       {masters && masters.plans.length > 0 && (
-        <section id="plans" className="mx-auto mt-12 max-w-[1640px] scroll-mt-24 px-4 sm:px-8 lg:px-14">
+        <section id="plans" className="mx-auto mt-12 scroll-mt-24 px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
           <Heading eyebrow="Promotion" title="Be shown first" text="Add a plan to rank higher in listings and appear on the home page." />
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {masters.plans.map((plan, index) => {
@@ -158,7 +160,7 @@ export default async function AdvertisePage() {
         </section>
       )}
 
-      <section className="mx-auto mt-12 max-w-[1640px] px-4 sm:px-8 lg:px-14">
+      <section className="mx-auto mt-12 px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
         <Heading eyebrow="Placement" title="Where each plan shows your ad" text="Higher plans get more prominent places. Within a level, newer ads come first." />
         <div className="mt-5 space-y-3">
           {[
@@ -177,7 +179,7 @@ export default async function AdvertisePage() {
         </div>
       </section>
 
-      <section className="mx-auto mt-12 max-w-[1640px] px-4 sm:px-8 lg:px-14">
+      <section className="mx-auto mt-12 px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
         <Reveal>
           <div className="bg-aurora relative overflow-hidden rounded-3xl px-6 py-10 text-center text-white shadow-glow sm:px-12 sm:py-14">
             <div className="pointer-events-none absolute -left-10 -top-10 h-44 w-44 animate-drift rounded-full bg-white/20 blur-2xl" />

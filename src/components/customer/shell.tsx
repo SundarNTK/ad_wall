@@ -46,22 +46,22 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
 
   return (
     <header className="glass sticky top-0 z-40 border-b">
-      <div className="mx-auto flex max-w-[1500px] items-center gap-3 px-4 py-3 md:px-6 lg:gap-4">
+      <div className="mx-auto flex items-center gap-3 px-4 py-2.5 sm:px-8 md:grid md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-4 lg:px-16 xl:px-24 2xl:px-32">
         <Link href="/" className="shrink-0 transition hover:scale-105 active:scale-95" aria-label={siteName}>
           <Brand siteName={siteName} priority />
         </Link>
-        <form action="/search" className="mx-auto hidden min-w-0 max-w-3xl flex-1 items-center rounded-full border bg-card py-1 pl-4 pr-1 shadow-soft md:flex">
+        <form action="/search" className="hidden min-w-0 w-full max-w-3xl items-center justify-self-center overflow-hidden rounded-full border bg-card py-1 pl-4 pr-1 shadow-soft md:flex">
           <LayoutGrid className="h-4 w-4 shrink-0 text-muted-foreground" />
-          <Dropdown bare name="category" defaultValue="" aria-label="Category" placeholder="All categories" className="w-[9rem] shrink-0">
+          <Dropdown bare name="category" defaultValue="" aria-label="Category" placeholder="All categories" className="w-[8rem] shrink-0 xl:w-[9rem]">
             <option value="">All categories</option>
             {categories.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
           </Dropdown>
           <span className="mx-2 h-5 w-px bg-border" />
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-          <input name="q" aria-label="Search ads" placeholder="Search ads" className="w-full min-w-[5rem] flex-1 bg-transparent px-2 py-2 text-sm outline-none" />
-          <span className="mx-1 hidden h-5 w-px bg-border xl:block" />
-          <MapPin className="hidden h-4 w-4 shrink-0 text-primary xl:block" />
-          <Dropdown bare name="loc" defaultValue={locations.find((item) => item.slug === "pondy")?.slug || locations[0]?.slug || ""} aria-label="Location" placeholder="Anywhere" className="hidden w-[7rem] shrink-0 xl:block">
+          <input name="q" aria-label="Search ads" placeholder="Search ads" className="w-full min-w-0 flex-1 bg-transparent px-2 py-2 text-sm outline-none" />
+          <span className="mx-1 hidden h-5 w-px bg-border min-[1800px]:block" />
+          <MapPin className="hidden h-4 w-4 shrink-0 text-primary min-[1800px]:block" />
+          <Dropdown bare name="loc" defaultValue={locations.find((item) => item.slug === "pondy")?.slug || locations[0]?.slug || ""} aria-label="Location" placeholder="Anywhere" className="hidden w-[7rem] shrink-0 min-[1800px]:block">
             <option value="">Anywhere</option>
             {locations.map((item) => <option key={item.slug} value={item.slug}>{item.city}</option>)}
           </Dropdown>
@@ -69,17 +69,17 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
             <Search className="h-4 w-4" /> <span className="hidden 2xl:inline">Search</span>
           </button>
         </form>
-        <div className="ml-auto hidden items-center gap-2 md:flex">
-          <Link href="/" className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-2.5 text-sm font-semibold hover:bg-muted">
-            <Home className="h-4 w-4" /> <span className="hidden 2xl:inline">Home</span>
+        <div className="ml-auto hidden shrink-0 items-center gap-2 justify-self-end md:flex">
+          <Link href="/" className="group/tip relative hidden items-center gap-1.5 rounded-full border bg-card px-3 py-2.5 text-sm font-semibold hover:bg-muted xl:inline-flex">
+            <Home className="h-4 w-4" /> <span className="hidden min-[1800px]:inline">Home</span><span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white opacity-0 shadow-lg transition duration-150 group-hover/tip:translate-y-0.5 group-hover/tip:opacity-100 group-focus-visible/tip:opacity-100 min-[1800px]:hidden dark:bg-white dark:text-slate-900">Home</span>
           </Link>
-          <Link href="/pros" className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-2.5 text-sm font-semibold hover:bg-muted">
-            <Wrench className="h-4 w-4" /> <span className="hidden 2xl:inline">Local Pros</span>
+          <Link href="/pros" className="group/tip relative inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-2.5 text-sm font-semibold hover:bg-muted">
+            <Wrench className="h-4 w-4" /> <span className="hidden min-[1800px]:inline">Local Pros</span><span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white opacity-0 shadow-lg transition duration-150 group-hover/tip:translate-y-0.5 group-hover/tip:opacity-100 group-focus-visible/tip:opacity-100 min-[1800px]:hidden dark:bg-white dark:text-slate-900">Local Pros</span>
           </Link>
-          <Link href="/advertise" className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-2.5 text-sm font-semibold hover:bg-muted">
-            <Megaphone className="h-4 w-4" /> <span className="hidden 2xl:inline">Advertise</span>
+          <Link href="/advertise" className="group/tip relative inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-2.5 text-sm font-semibold hover:bg-muted">
+            <Megaphone className="h-4 w-4" /> <span className="hidden min-[1800px]:inline">Advertise</span><span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white opacity-0 shadow-lg transition duration-150 group-hover/tip:translate-y-0.5 group-hover/tip:opacity-100 group-focus-visible/tip:opacity-100 min-[1800px]:hidden dark:bg-white dark:text-slate-900">Advertise</span>
           </Link>
-          <button aria-label="Toggle color theme" className="grid h-10 w-10 place-items-center rounded-full border bg-card" onClick={() => setTheme(isDark ? "light" : "dark")}>
+          <button aria-label="Toggle color theme" title="Light / dark mode" className="group/tip relative grid h-10 w-10 place-items-center rounded-full border bg-card" onClick={() => setTheme(isDark ? "light" : "dark")}>
             <Sun className="hidden h-4 w-4 dark:block" />
             <Moon className="h-4 w-4 dark:hidden" />
           </button>
@@ -124,7 +124,7 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
         </div>
       </div>
       <ScrollProgress />
-      <form action="/search" className="mx-auto flex max-w-[1640px] gap-2 px-4 sm:px-8 lg:px-14 pb-3 md:hidden">
+      <form action="/search" className="mx-auto flex gap-2 px-4 sm:px-8 pb-3 md:hidden">
         <input name="q" aria-label="Search ads" placeholder="Search for..." className="min-w-0 flex-1 rounded-full border bg-card px-4 py-2 text-sm outline-none" />
         <button className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Search</button>
       </form>
@@ -190,7 +190,7 @@ export function Footer({ siteName }: { siteName: string }) {
       <div className="bg-aurora absolute inset-x-0 top-0 h-[3px]" />
       <div className="pointer-events-none absolute -left-20 top-10 h-56 w-56 animate-drift rounded-full bg-primary/15 blur-3xl" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-primary/10 to-transparent" />
-      <div className="relative mx-auto grid max-w-[1640px] gap-8 px-4 sm:px-8 lg:px-14 py-10 sm:grid-cols-2 md:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
+      <div className="relative mx-auto grid gap-8 px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32 py-10 sm:grid-cols-2 md:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
         <div>
           <Brand siteName={siteName} />
           <p className="mt-3 max-w-xs text-sm text-muted-foreground">{siteName} is your local marketplace to buy, sell, rent, and more.</p>

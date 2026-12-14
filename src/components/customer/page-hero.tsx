@@ -17,9 +17,9 @@ export function PageHero({ eyebrow, title, subtitle, crumbs = [], children, comp
         <div className="absolute -left-20 -top-24 h-64 w-64 animate-drift rounded-full bg-primary/25 blur-3xl" />
         <div className="absolute -right-10 top-0 h-56 w-56 animate-drift rounded-full bg-pink-400/25 blur-3xl [animation-delay:-6s]" />
       </div>
-      <div className={`mx-auto max-w-[1640px] px-4 sm:px-8 lg:px-14 ${compact ? "py-6 sm:py-8" : "py-8 sm:py-12"}`}>
+      <div className={`mx-auto px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32 ${compact ? "py-3 sm:py-4" : "py-5 sm:py-7"}`}>
         {crumbs.length > 0 && (
-          <motion.nav {...fade(0)} aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-1 text-xs font-medium text-muted-foreground sm:text-sm">
+          <motion.nav {...fade(0)} aria-label="Breadcrumb" className="mb-2 flex flex-wrap items-center gap-1 text-xs font-medium text-muted-foreground sm:text-sm">
             {crumbs.map((crumb, index) => (
               <span key={`${crumb.label}-${index}`} className="inline-flex items-center gap-1">
                 {index > 0 && <ChevronRight className="h-3.5 w-3.5 opacity-60" />}
@@ -28,10 +28,10 @@ export function PageHero({ eyebrow, title, subtitle, crumbs = [], children, comp
             ))}
           </motion.nav>
         )}
-        {eyebrow && <motion.p {...fade(0.05)} className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-primary">{eyebrow}</motion.p>}
-        <motion.h1 {...fade(0.1)} className="font-display text-3xl font-extrabold capitalize tracking-tight sm:text-5xl"><span className="text-gradient">{title}</span></motion.h1>
-        {subtitle && <motion.p {...fade(0.18)} className="mt-3 max-w-2xl text-sm text-muted-foreground sm:text-base">{subtitle}</motion.p>}
-        {children && <motion.div {...fade(0.26)} className="mt-5">{children}</motion.div>}
+        {eyebrow && <motion.p {...fade(0.05)} className="mb-1 text-xs font-bold uppercase tracking-[0.2em] text-primary">{eyebrow}</motion.p>}
+        <motion.h1 {...fade(0.1)} className="font-display text-3xl font-extrabold capitalize tracking-tight sm:text-4xl"><span className="text-gradient">{title}</span></motion.h1>
+        {subtitle && <motion.p {...fade(0.18)} className="mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">{subtitle}</motion.p>}
+        {children && <motion.div {...fade(0.26)} className="mt-2">{children}</motion.div>}
       </div>
     </section>
   );

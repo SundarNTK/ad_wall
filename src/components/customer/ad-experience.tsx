@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "@/components/shared/feedback";
-import { CalendarClock, CalendarDays, ChevronLeft, ChevronRight, Eye, Facebook, Flag, Hash, Heart, Mail, MapPin, MessageCircle, Phone, RefreshCw, Share2 } from "lucide-react";
+import { CalendarClock, CalendarDays, ChevronLeft, ChevronRight, Eye, Facebook, Flag, Hash, Heart, Mail, MapPin, MessageCircle, Phone, RefreshCw, Share2, Maximize2, Tag } from "lucide-react";
 import { api, priceLabel, when } from "@/lib/client";
 import { PromoBanner } from "@/components/customer/promo-banner";
 import { MEDIA_LABEL } from "@/lib/pricing";
@@ -67,11 +67,11 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
   }
 
   return (
-    <div className="mx-auto grid max-w-[1640px] gap-8 px-4 sm:px-8 lg:px-14 py-8 pb-24 md:pb-8 lg:grid-cols-[1fr_340px]">
+    <div className="mx-auto grid gap-6 px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32 py-5 pb-24 md:pb-8 lg:grid-cols-[1fr_320px]">
       <div>
         <p className="text-sm text-muted-foreground"><Link href="/">Home</Link> / <Link href={`/category/${ad.category?.slug}`}>{ad.category?.name}</Link> / {ad.subCategory?.name}</p>
         {(neighbors?.prev || neighbors?.next) && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             {neighbors.prev ? (
               <Link href={`/ad/${neighbors.prev.slug}`} className="inline-flex max-w-[46%] items-center gap-1 rounded-full border px-3 py-1.5 text-sm font-semibold">
                 <ChevronLeft className="h-4 w-4 shrink-0" /> <span className="truncate">Previous in {ad.category?.name}</span>
@@ -84,59 +84,66 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
             ) : <span />}
           </div>
         )}
-        <div className={`neon-border mt-4 overflow-hidden rounded-2xl bg-muted shadow-soft ${ad.category?.slug === "local-pros" ? "mx-auto max-w-sm" : ""}`}>
-          {images[index] ? <img src={images[index].url} alt="" className="max-h-[520px] w-full cursor-zoom-in object-cover transition duration-500 hover:scale-[1.03]" onClick={() => setLightbox(true)} /> : <div className="grid h-72 place-items-center">No photo</div>}
-        </div>
-        <div className="mt-3 flex gap-2 overflow-x-auto">
-          {images.map((image, imageIndex) => (
-            <button key={image.url} onClick={() => setIndex(imageIndex)} className={`h-16 w-20 overflow-hidden rounded-xl border ${imageIndex === index ? "ring-2 ring-primary" : ""}`}>
-              <img src={image.url} alt="" className="h-full w-full object-cover" />
-            </button>
-          ))}
-        </div>
-        <div className="mt-6 flex flex-wrap items-start justify-between gap-3">
+        <div className="mt-3 grid gap-4 md:grid-cols-[minmax(230px,330px)_1fr]">
           <div>
-            {tierOf(ad.promoRank) && <span className={`mb-2 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${tierOf(ad.promoRank)?.badge}`}>{tierOf(ad.promoRank)?.name}</span>}
-            <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-4xl">{ad.title}</h1>
-            <p className="text-gradient mt-2 inline-block font-display text-3xl font-extrabold">{priceLabel(ad.price, ad.priceType)}</p>
-          </div>
-          <div className="flex gap-2">
-            <button onClick={toggleFavorite} className="rounded-full border p-2" aria-label="Save favorite"><Heart className={favorite ? "fill-rose-500 text-rose-500" : ""} /></button>
-            <button onClick={() => share("copy")} className="rounded-full border p-2" aria-label="Share"><Share2 /></button>
-            <button onClick={() => setReportOpen(true)} className="rounded-full border p-2" aria-label="Report this ad"><Flag /></button>
-          </div>
-        </div>
-        <div className="mt-3 flex flex-wrap gap-2 text-sm">
-          <button className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-medium transition hover:border-emerald-500 hover:text-emerald-600" onClick={() => share("whatsapp")}><MessageCircle className="h-4 w-4 text-emerald-500" /> WhatsApp</button>
-          <button className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-medium transition hover:border-blue-500 hover:text-blue-600" onClick={() => share("facebook")}><Facebook className="h-4 w-4 text-blue-600" /> Facebook</button>
-        </div>
-        <dl className="mt-6 grid gap-2.5 text-sm sm:grid-cols-2">
-          {([
-            [MapPin, "Location", ad.location ? `${ad.location.city}, ${ad.location.state}` : ad.city],
-            [CalendarDays, "Posted", when(ad.createdAt)],
-            [RefreshCw, "Updated", when(ad.updatedAt)],
-            [CalendarClock, "Expires", when(ad.expiresAt)],
-            [Hash, "Ad", `#${ad.adNumber}`],
-            [Eye, "Views", String(ad.views || 0)],
-          ] as const).map(([Icon, label, value]) => (
-            <div key={label} className="flex items-center gap-2.5 rounded-xl border bg-card px-3 py-2">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Icon className="h-4 w-4" /></span>
-              <span className="min-w-0"><span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</span><span className="block truncate font-medium">{value}</span></span>
+            <div className="neon-border overflow-hidden rounded-2xl bg-muted shadow-soft">
+              {images[index] ? (
+                <button type="button" onClick={() => setLightbox(true)} className="group relative block aspect-[4/3] w-full cursor-zoom-in" aria-label="Preview photo">
+                  <img src={images[index].url} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                  <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-1 text-[11px] font-semibold text-white backdrop-blur"><Maximize2 className="h-3 w-3" /> Preview</span>
+                </button>
+              ) : <div className="grid aspect-[4/3] place-items-center text-sm text-muted-foreground">No photo</div>}
             </div>
-          ))}
-        </dl>
-        {ad.attributes && Object.keys(ad.attributes).length > 0 && (
-          <table className="mt-6 w-full overflow-hidden rounded-2xl border text-sm">
-            <tbody>
-              {Object.entries(ad.attributes).map(([key, value]) => (
-                <tr key={key} className="border-t"><th className="bg-muted px-4 py-2 text-left font-medium capitalize">{key}</th><td className="px-4 py-2">{String(value)}</td></tr>
+            {images.length > 1 && (
+              <div className="mt-2 flex gap-1.5 overflow-x-auto">
+                {images.map((image, imageIndex) => (
+                  <button key={image.url} onClick={() => setIndex(imageIndex)} className={`h-11 w-14 shrink-0 overflow-hidden rounded-lg border ${imageIndex === index ? "ring-2 ring-primary" : "opacity-80 hover:opacity-100"}`}>
+                    <img src={image.url} alt="" className="h-full w-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                {tierOf(ad.promoRank) && <span className={`mb-1.5 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${tierOf(ad.promoRank)?.badge}`}>{tierOf(ad.promoRank)?.name}</span>}
+                <h1 className="font-display text-xl font-extrabold leading-tight tracking-tight sm:text-3xl">{ad.title}</h1>
+                <p className="text-gradient mt-1 inline-block font-display text-2xl font-extrabold">{priceLabel(ad.price, ad.priceType)}</p>
+              </div>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {([
+                [Heart, favorite ? "Saved" : "Save", toggleFavorite, favorite ? "fill-rose-500 text-rose-500" : ""],
+                [Share2, "Copy link", () => share("copy"), ""],
+                [MessageCircle, "Share on WhatsApp", () => share("whatsapp"), "text-emerald-500"],
+                [Facebook, "Share on Facebook", () => share("facebook"), "text-blue-600"],
+                [Flag, "Report this ad", () => setReportOpen(true), ""],
+              ] as const).map(([Icon, label, action, tone]) => (
+                <button key={label} type="button" onClick={action} aria-label={label} title={label} className="grid h-9 w-9 place-items-center rounded-full border bg-card transition hover:scale-110 hover:border-primary"><Icon className={`h-4 w-4 ${tone}`} /></button>
               ))}
-            </tbody>
-          </table>
-        )}
-        <p className="mt-6 whitespace-pre-wrap leading-7">{ad.description}</p>
+            </div>
+            <dl className="mt-3 grid grid-cols-2 gap-1.5 text-[13px] xl:grid-cols-3">
+              {([
+                [MapPin, "Location", ad.location ? `${ad.location.city}, ${ad.location.state}` : ad.city],
+                [CalendarDays, "Posted", when(ad.createdAt)],
+                [RefreshCw, "Updated", when(ad.updatedAt)],
+                [CalendarClock, "Expires", when(ad.expiresAt)],
+                [Hash, "Ad", `#${ad.adNumber}`],
+                [Eye, "Views", String(ad.views || 0)],
+                ...Object.entries(ad.attributes || {}).map(([key, value]) => [Tag, key.replace(/_/g, " "), String(value)] as const),
+              ] as const).map(([Icon, label, value]) => (
+                <div key={label} className={`flex items-center gap-2 rounded-lg border bg-card px-2 py-1.5 ${String(value).length > 26 ? "col-span-2" : ""}`}>
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-primary/10 text-primary"><Icon className="h-3.5 w-3.5" /></span>
+                  <span className="min-w-0"><span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</span><span className="block truncate font-medium">{value}</span></span>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+        <p className="mt-4 whitespace-pre-wrap text-sm leading-6">{ad.description}</p>
         {ad.category?.slug === "local-pros" && <ReviewsPanel adId={ad.id} ownerId={ad.userId} slug={ad.slug} />}
-        <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
           Avoid scams: meet in public, inspect items first, and never send wire transfers or gift cards to someone you have not met.
         </div>
         {similar.length > 0 && (
@@ -146,16 +153,16 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
           </div>
         )}
       </div>
-      <aside className="h-fit space-y-4 lg:sticky lg:top-28">
+      <aside className="h-fit space-y-3 lg:sticky lg:top-24">
         {ad.campaign && (ad.campaign.placeName || ad.campaign.sizeLabel) && (
           <div className="neon-border overflow-hidden rounded-2xl bg-card shadow-soft">
-            <div className="relative h-36 bg-slate-900">
+            <div className="relative h-24 bg-slate-900">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {ad.campaign.placeImage && <img src={ad.campaign.placeImage} alt={ad.campaign.placeName} className="h-full w-full object-cover" />}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
               <p className="absolute bottom-2 left-4 right-4 text-xs font-bold uppercase tracking-wider text-white/90">Where this ad runs</p>
             </div>
-            <div className="space-y-1 p-4 text-sm">
+            <div className="space-y-0.5 p-3 text-sm">
               <p className="font-display text-base font-bold">{ad.campaign.placeName}</p>
               {(ad.campaign.placeLocation || ad.campaign.placeCity) && <p className="text-muted-foreground">{[ad.campaign.placeLocation, ad.campaign.placeCity].filter(Boolean).join(", ")}</p>}
               <p className="text-muted-foreground">{[MEDIA_LABEL[ad.campaign.mediaType], ad.campaign.sizeLabel, ad.campaign.durationLabel].filter(Boolean).join(" · ")}</p>
@@ -163,23 +170,23 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
             </div>
           </div>
         )}
-        <div className="neon-border rounded-2xl bg-card p-5 shadow-soft">
-        <h2 className="text-lg font-semibold">Contact details</h2>
+        <div className="neon-border rounded-2xl bg-card p-4 shadow-soft">
+        <h2 className="text-base font-semibold">Contact details</h2>
         <p className="mt-1 text-sm text-muted-foreground">{ad.contactName}{ad.isPrivateSeller ? " · Private seller" : ""}</p>
-        <ul className="mt-4 space-y-3 text-sm">
+        <ul className="mt-3 space-y-2 text-sm">
           {ad.contactEmail && (
-            <li><a href={`mailto:${ad.contactEmail}?subject=${encodeURIComponent("Enquiry: " + ad.title)}`} className="flex items-center gap-3 rounded-xl border px-3 py-2.5 font-medium hover:bg-muted"><Mail className="h-4 w-4 shrink-0 text-primary" /><span className="break-all">{ad.contactEmail}</span></a></li>
+            <li><a href={`mailto:${ad.contactEmail}?subject=${encodeURIComponent("Enquiry: " + ad.title)}`} className="flex items-center gap-3 rounded-xl border px-3 py-2 font-medium hover:bg-muted"><Mail className="h-4 w-4 shrink-0 text-primary" /><span className="break-all">{ad.contactEmail}</span></a></li>
           )}
           {ad.showPhone && ad.contactPhone && (
-            <li><a href={`tel:${ad.contactPhone}`} className="flex items-center gap-3 rounded-xl border px-3 py-2.5 font-medium hover:bg-muted"><Phone className="h-4 w-4 shrink-0 text-primary" />{ad.contactPhone}</a></li>
+            <li><a href={`tel:${ad.contactPhone}`} className="flex items-center gap-3 rounded-xl border px-3 py-2 font-medium hover:bg-muted"><Phone className="h-4 w-4 shrink-0 text-primary" />{ad.contactPhone}</a></li>
           )}
-          <li className="flex items-center gap-3 rounded-xl border px-3 py-2.5"><MapPin className="h-4 w-4 shrink-0 text-primary" />{ad.location ? `${ad.location.city}, ${ad.location.state}` : ad.city}</li>
+          <li className="flex items-center gap-3 rounded-xl border px-3 py-2"><MapPin className="h-4 w-4 shrink-0 text-primary" />{ad.location ? `${ad.location.city}, ${ad.location.state}` : ad.city}</li>
         </ul>
         </div>
         {typeof mapLat === "number" && typeof mapLng === "number" && (
-          <div className="rounded-2xl border bg-card p-5 shadow-soft">
-            <h2 className="mb-3 text-lg font-semibold">Location on map</h2>
-            <MapView lat={mapLat} lng={mapLng} zoom={ownPin ? 16 : 12} className="h-64" />
+          <div className="rounded-2xl border bg-card p-4 shadow-soft">
+            <h2 className="mb-2 text-base font-semibold">Location on map</h2>
+            <MapView lat={mapLat} lng={mapLng} zoom={ownPin ? 16 : 12} className="h-44" />
             {!ownPin && <p className="mt-2 text-xs text-muted-foreground">Approximate area: {ad.location?.city}</p>}
           </div>
         )}
