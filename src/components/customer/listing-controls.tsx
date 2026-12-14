@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { SlidersHorizontal } from "lucide-react";
+import { LayoutGrid, List, SlidersHorizontal } from "lucide-react";
 import { AdGrid } from "@/components/customer/ad-card";
 import type { FieldDef, PublicAd } from "@/types";
 
@@ -100,8 +100,8 @@ export function ListingView({
               <option value="price_desc">Price: high to low</option>
             </select>
             <div className="rounded-full border p-1 text-sm">
-              <button className={`rounded-full px-3 py-1 transition ${view === "grid" ? "bg-primary text-primary-foreground shadow-sm" : "hover:text-primary"}`} onClick={() => setView("grid")}>Grid</button>
-              <button className={`rounded-full px-3 py-1 transition ${view === "list" ? "bg-primary text-primary-foreground shadow-sm" : "hover:text-primary"}`} onClick={() => setView("list")}>List</button>
+              <button className={`rounded-full px-3 py-1 transition ${view === "grid" ? "bg-primary text-primary-foreground shadow-sm" : "hover:text-primary"}`} onClick={() => setView("grid")}><LayoutGrid className="mr-1 inline h-3.5 w-3.5" /> Grid</button>
+              <button className={`rounded-full px-3 py-1 transition ${view === "list" ? "bg-primary text-primary-foreground shadow-sm" : "hover:text-primary"}`} onClick={() => setView("list")}><List className="mr-1 inline h-3.5 w-3.5" /> List</button>
             </div>
           </div>
         </div>

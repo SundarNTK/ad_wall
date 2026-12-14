@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Eye, Flame, MapPin, Sparkles } from "lucide-react";
+import { Clock, Eye, Flame, MapPin, Sparkles, Star } from "lucide-react";
 import { priceLabel, when, sized } from "@/lib/client";
 import { tierOf } from "@/lib/tiers";
 import type { PublicAd } from "@/types";
@@ -35,6 +35,41 @@ export function AdCard({ ad, index = 0 }: { ad: PublicAd; index?: number }) {
   );
 }
 
+/** List view: a square photo on the left, title, price, place and a short description on the right. */
+export function AdRow({ ad, index = 0 }: { ad: PublicAd; index?: number }) {
+  const image = ad.images?.[0]?.url;
+  const isNew = ad.createdAt ? Date.now() - new Date(ad.createdAt).getTime() < 3 * 86400000 : false;
+  const tier = tierOf(ad.promoRank);
+  const isHot = (ad.views || 0) >= 50;
+  const place = ad.location ? `${ad.location.city}, ${ad.location.state}` : ad.city;
+  return (
+    <motion.article initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: Math.min(index, 8) * 0.04 }} whileHover={{ x: 4 }} className={`group overflow-hidden rounded-2xl border bg-card shadow-soft transition-shadow duration-300 hover:shadow-glow ${tier?.ring || ""}`}>
+      <Link href={`/ad/${ad.slug}`} className="flex gap-3 p-3 sm:gap-5 sm:p-4">
+        <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-2xl bg-muted sm:h-40 sm:w-40">
+          {image ? <img src={sized(image, 400)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-110" /> : <div className="grid h-full place-items-center bg-gradient-to-br from-primary/10 to-pink-400/10 text-xs text-muted-foreground">No photo</div>}
+          {tier && <span className={`absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold shadow ${tier.badge}`}><Sparkles className="h-3 w-3" /> {tier.name}</span>}
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {isNew && <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-[11px] font-bold text-white">New</span>}
+            {isHot && <span className="inline-flex items-center gap-1 rounded-full bg-orange-500 px-2 py-0.5 text-[11px] font-bold text-white"><Flame className="h-3 w-3" /> Hot</span>}
+            {ad.category?.name && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">{ad.subCategory?.name || ad.category.name}</span>}
+          </div>
+          <h3 className="mt-1.5 line-clamp-2 font-display text-base font-bold leading-snug transition-colors group-hover:text-primary sm:text-lg">{ad.title}</h3>
+          <p className="mt-1 font-display text-lg font-extrabold text-primary sm:text-xl">{priceLabel(ad.price, ad.priceType)}</p>
+          {ad.description && <p className="mt-1 line-clamp-2 hidden text-sm text-muted-foreground sm:block">{ad.description}</p>}
+          <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {place}</span>
+            <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {when(ad.createdAt)}</span>
+            <span className="inline-flex items-center gap-1"><Eye className="h-3.5 w-3.5" /> {ad.views || 0}</span>
+            {ad.ratingCount ? <span className="inline-flex items-center gap-1 font-semibold text-foreground"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {(ad.ratingAvg || 0).toFixed(1)} ({ad.ratingCount})</span> : null}
+          </div>
+        </div>
+      </Link>
+    </motion.article>
+  );
+}
+
 export function AdGrid({ ads, view = "grid" }: { ads: PublicAd[]; view?: "grid" | "list" }) {
   if (!ads.length) {
     return (
@@ -46,7 +81,7 @@ export function AdGrid({ ads, view = "grid" }: { ads: PublicAd[]; view?: "grid" 
   }
   return (
     <div className={view === "list" ? "grid gap-3" : "grid gap-4 sm:grid-cols-2 xl:grid-cols-3"}>
-      {ads.map((ad, index) => <AdCard key={ad.id} ad={ad} index={index} />)}
+      {ads.map((ad, index) => (view === "list" ? <AdRow key={ad.id} ad={ad} index={index} /> : <AdCard key={ad.id} ad={ad} index={index} />))}
     </div>
   );
 }
