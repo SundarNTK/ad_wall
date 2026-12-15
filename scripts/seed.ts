@@ -267,7 +267,7 @@ async function main() {
     await Keyword.findOneAndUpdate({ word }, { word, isActive: true }, { upsert: true });
   }
   const pages = [
-    ["about", "About Townport", "Townport is a local classifieds marketplace for people who want a calmer way to buy, sell, rent, and hire."],
+    ["about", "About Town Port", "Town Port is a local classifieds marketplace for people who want a calmer way to buy, sell, rent, and hire."],
     ["safety", "Safety and fraud tips", "Meet in public, inspect items before paying, and never send wire transfers or gift cards to a stranger."],
     ["terms", "Terms of use", "Post accurate ads, keep your account private, and follow the law. We may remove listings or block accounts that break these terms."],
     ["privacy", "Privacy", "Seller email addresses are hidden on public pages and used only to relay messages. We store account, ad, and security records to run the site."],
@@ -285,7 +285,7 @@ async function main() {
   }
   await Setting.findOneAndUpdate(
     { key: "site" },
-    { key: "site", siteName: "Townport", contactEmail: email, moderationEnabled: true, maxImages: 5 },
+    { key: "site", siteName: "Town Port", contactEmail: email, moderationEnabled: true, maxImages: 5 },
     { upsert: true },
   );
 

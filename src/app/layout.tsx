@@ -8,7 +8,7 @@ const display = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-displa
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:5000"),
-  title: { default: "Townport", template: "%s · Townport" },
+  title: { default: "Town Port", template: "%s · Town Port" },
   description: "A modern classifieds marketplace for jobs, vehicles, homes, pets, services, and community listings.",
   alternates: { canonical: "/" },
 };

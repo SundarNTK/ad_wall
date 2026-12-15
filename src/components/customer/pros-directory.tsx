@@ -46,7 +46,7 @@ function useProFacts(pro: Pro) {
   const charge = pro.priceType === "contact" || !pro.price ? "Quote on request" : `${money(pro.price)}${attrs.charges ? ` ${String(attrs.charges).toLowerCase()}` : ""}`;
   const availableNow = String(attrs.availability || "") === "Available now";
   const topRated = (pro.ratingCount || 0) >= 3 && (pro.ratingAvg || 0) >= 4.5;
-  const wa = `https://wa.me/${phone.replace(/^\+/, "")}?text=${encodeURIComponent(`Hi ${pro.contactName}, I found you on Townport. I need a ${pro.subCategory?.name?.toLowerCase() || "service"}.`)}`;
+  const wa = `https://wa.me/${phone.replace(/^\+/, "")}?text=${encodeURIComponent(`Hi ${pro.contactName}, I found you on Town Port. I need a ${pro.subCategory?.name?.toLowerCase() || "service"}.`)}`;
   return { trade, Ico, phone, attrs, photo, skills, charge, availableNow, topRated, wa, color: trade?.color || "from-indigo-400 to-violet-600" };
 }
 

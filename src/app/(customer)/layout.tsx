@@ -6,17 +6,17 @@ import { activeCategories, activeLocations, getSettings } from "@/lib/services/l
 export const dynamic = "force-dynamic";
 
 export default async function CustomerLayout({ children }: { children: React.ReactNode }) {
-  let siteName = "Townport";
+  let siteName = "Town Port";
   let categories: { name: string; slug: string }[] = [];
   let locations: { slug: string; city: string }[] = [];
   try {
     const [settings, rows, places] = await Promise.all([getSettings(), activeCategories(), activeLocations()]);
     siteName = settings.siteName || siteName;
-    if (["classinest", "adwall"].includes(siteName.toLowerCase())) siteName = "Townport";
+    if (["classinest", "adwall"].includes(siteName.toLowerCase())) siteName = "Town Port";
     categories = rows.map((row) => ({ name: row.name, slug: row.slug }));
     locations = places.map((place) => ({ slug: place.slug, city: place.city }));
   } catch {
-    siteName = "Townport";
+    siteName = "Town Port";
   }
   return (
     <div className="site-bg min-h-screen">

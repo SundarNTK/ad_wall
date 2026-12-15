@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   const problem = inspectImage(file, buffer);
   if (problem) return fail(problem, 400);
   try {
-    return ok("Uploaded", await storeImage(buffer, file.type, "adwall/spaces", new URL(req.url).origin));
+    return ok("Uploaded", await storeImage(buffer, file.type, "townport/spaces", new URL(req.url).origin));
   } catch (error) {
     return fail(error instanceof Error ? error.message : "Upload failed", 500);
   }

@@ -8,7 +8,7 @@ import { loadAdMasters } from "@/lib/services/advertising";
 import { money, type AdMasters } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Advertise with Townport", description: "Book website slots, flex banners and billboards. See every space, size, duration and promotion plan with prices." };
+export const metadata: Metadata = { title: "Advertise with Town Port", description: "Book website slots, flex banners and billboards. See every space, size, duration and promotion plan with prices." };
 
 const FLOW = [
   { icon: Layers, title: "Create your ad", text: "Add your details and upload the advertisement artwork." },
@@ -41,12 +41,12 @@ export default async function AdvertisePage() {
   const groups = [
     { key: "billboard", title: "Billboards", text: "Premium large-format locations with the widest reach." },
     { key: "flex", title: "Flex banners", text: "Printed banners at busy junctions, signals and facades." },
-    { key: "site", title: "Website slots", text: "Placements on Townport itself, seen by everyone who browses." },
+    { key: "site", title: "Website slots", text: "Placements on Town Port itself, seen by everyone who browses." },
   ] as const;
 
   return (
     <div className="pb-6">
-      <PageHero eyebrow="Advertise" title="Put your brand where people look" subtitle="Run your advertisement on Townport, on flex banners around Puducherry and Tamil Nadu. Billboards are coming soon. Every price is clear before you commit.">
+      <PageHero eyebrow="Advertise" title="Put your brand where people look" subtitle="Run your advertisement on Town Port, on flex banners around Puducherry and Tamil Nadu. Billboards are coming soon. Every price is clear before you commit.">
         <div className="flex flex-wrap gap-3">
           <Link href="/post" className="btn-shine inline-flex items-center gap-2 rounded-full bg-aurora px-6 py-3 text-sm font-bold text-white shadow-glow transition hover:scale-105 active:scale-95">Create your ad <ArrowUpRight className="h-4 w-4" /></Link>
           <a href="#plans" className="inline-flex items-center gap-2 rounded-full border bg-card px-6 py-3 text-sm font-semibold transition hover:bg-muted">See promotion plans</a>

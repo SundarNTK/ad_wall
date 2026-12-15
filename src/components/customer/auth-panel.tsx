@@ -82,7 +82,7 @@ function AuthForm({
   const field = "auth-field mt-1.5 h-12 w-full rounded-2xl border border-white/30 bg-white/20 px-4 text-[14px] text-white placeholder-white/70 outline-none backdrop-blur transition hover:bg-white/25 focus:border-white/80 focus:bg-white/30 focus:ring-4 focus:ring-white/20";
   const labelClass = "block text-sm font-semibold text-white/90";
   const title = mode === "login" ? "Welcome back" : mode === "register" ? "Create your account" : mode === "forgot" ? "Forgot password" : "Choose a new password";
-  const subtitle = mode === "login" ? (admin ? "Sign in to manage ads, spaces and payments." : "Sign in to manage your ads and campaigns.") : mode === "register" ? "Join Townport and start advertising in minutes." : mode === "forgot" ? "We will email you a link to set a new password." : "Pick a strong password you have not used elsewhere.";
+  const subtitle = mode === "login" ? (admin ? "Sign in to manage ads, spaces and payments." : "Sign in to manage your ads and campaigns.") : mode === "register" ? "Join Town Port and start advertising in minutes." : mode === "forgot" ? "We will email you a link to set a new password." : "Pick a strong password you have not used elsewhere.";
   const delay = (n: number) => ({ animationDelay: `${0.12 + n * 0.07}s` });
   const iconClass = "pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/70 transition peer-focus:text-white";
   const withIcon = `${field} peer !mt-0 pl-11`;
@@ -96,7 +96,7 @@ function AuthForm({
                 <span aria-hidden className="absolute inset-0 animate-pulse-ring rounded-2xl bg-white/30" />
               </span>
               <div>
-                <p className={`text-xs font-bold uppercase tracking-[0.18em] text-white`}>{admin ? "Admin panel" : "Townport"}</p>
+                <p className={`text-xs font-bold uppercase tracking-[0.18em] text-white`}>{admin ? "Admin panel" : "Town Port"}</p>
                 <h1 className="font-display text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">{title}</h1>
               </div>
             </div>
@@ -241,7 +241,7 @@ export function AuthPanel(props: { mode: "login" | "register" | "forgot" | "rese
         </div>
 
         <div className="relative flex flex-col justify-center px-6 py-10 sm:px-12">
-          <div className="mb-6 flex justify-center lg:hidden"><BrandLogo glass priority className="text-2xl" /></div>
+          <div className="mb-6 flex justify-center lg:hidden"><BrandLogo glass priority className="h-9" /></div>
           {tabbed ? (
             <div role="tablist" aria-label="Sign in or register" className="relative mb-7 flex justify-center gap-2">
               {([["login", "Sign In", LogIn], ["register", "Sign Up", UserPlus]] as const).map(([key, label, Icon]) => (
@@ -252,7 +252,7 @@ export function AuthPanel(props: { mode: "login" | "register" | "forgot" | "rese
               ))}
             </div>
           ) : (
-            <div className="mb-7 flex justify-center"><span className="rounded-full bg-slate-900 px-5 py-2 text-sm font-bold text-white shadow-lg">{admin ? "Admin Console" : "Townport"}</span></div>
+            <div className="mb-7 flex justify-center"><span className="rounded-full bg-slate-900 px-5 py-2 text-sm font-bold text-white shadow-lg">{admin ? "Admin Console" : "Town Port"}</span></div>
           )}
           <AnimatePresence mode="wait" initial={false} custom={dir}>
             <motion.div

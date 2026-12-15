@@ -14,7 +14,7 @@ async function loadSettings() {
   const existing = await Setting.findOne({ key: "site" }).lean();
   if (existing) return existing;
   return {
-    siteName: "Townport",
+    siteName: "Town Port",
     logoUrl: "",
     contactEmail: "hello@classinest.local",
     moderationEnabled: true,
