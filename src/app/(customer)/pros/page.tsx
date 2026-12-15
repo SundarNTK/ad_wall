@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Crosshair, MousePointerClick, PhoneCall, Search, UserPlus } from "lucide-react";
+import { Crosshair, MousePointerClick, PhoneCall, Search, UserPlus, Wrench } from "lucide-react";
 import { PageHero } from "@/components/customer/page-hero";
 import { Reveal } from "@/components/customer/reveal";
 import { ProsDirectory, type Pro } from "@/components/customer/pros-directory";
 import { listPros, proTradeCounts } from "@/lib/services/pros";
 import { TRADES } from "@/lib/trades";
+import { TRADE_ICONS } from "@/components/customer/trade-icons";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Local Pros: plumbers, electricians and more near you", description: "Find plumbers, electricians, carpenters, painters, mechanics and other skilled people near you, and call them directly. Are you one? List yourself free." };
@@ -49,23 +50,45 @@ export default async function ProsPage({ searchParams }: { searchParams: Promise
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-[2rem] bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-6 text-white shadow-glow sm:p-10">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/80">Are you a plumber, electrician or other skilled worker?</p>
-          <h2 className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">List yourself free and get calls from people nearby</h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            {JOIN.map((step, index) => (
-              <div key={step.title} className="rounded-2xl bg-white/15 p-4 backdrop-blur">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/25"><step.icon className="h-5 w-5" /></span>
-                <p className="mt-2 font-display font-bold">{index + 1}. {step.title}</p>
-                <p className="mt-1 text-sm text-white/85">{step.text}</p>
+        <section className="relative isolate overflow-hidden rounded-[2rem] border bg-gradient-to-br from-pink-50 via-card to-orange-50 p-5 shadow-soft dark:from-pink-500/10 dark:to-orange-500/10 sm:p-8">
+          <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 animate-drift rounded-full bg-pink-300/30 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 -z-10 h-64 w-64 animate-drift rounded-full bg-orange-200/40 blur-3xl [animation-delay:-6s]" />
+          <div className="grid gap-8 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-12">
+            <div>
+              <p className="inline-flex items-center gap-2 rounded-full bg-pink-500/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-pink-600 dark:text-pink-300">Skilled worker?</p>
+              <h2 className="mt-3 font-display text-2xl font-extrabold leading-tight sm:text-4xl">List yourself <span className="text-gradient">free</span> and get calls from people nearby</h2>
+              <ol className="mt-6 space-y-4">
+                {JOIN.map((step, index) => (
+                  <li key={step.title} className="relative flex gap-3.5">
+                    {index < JOIN.length - 1 && <span aria-hidden className="absolute left-[19px] top-10 h-[calc(100%-1.25rem)] w-px border-l-2 border-dashed border-pink-300/70" />}
+                    <span className="bg-aurora relative grid h-10 w-10 shrink-0 place-items-center rounded-full text-white shadow-md"><step.icon className="h-[18px] w-[18px]" /></span>
+                    <div>
+                      <p className="font-display font-bold">{step.title}</p>
+                      <p className="text-sm text-muted-foreground">{step.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <Link href="/post?trade=plumber" className="bg-sunrise mt-6 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:scale-105 active:scale-95">
+                <UserPlus className="h-4 w-4" /> List yourself free
+              </Link>
+            </div>
+
+            <div>
+              <p className="mb-3 text-sm font-bold">Choose your trade to start</p>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                {TRADES.map((trade) => {
+                  const Ico = TRADE_ICONS[trade.icon] || Wrench;
+                  return (
+                    <Link key={trade.slug} href={`/post?trade=${trade.slug}`} className="group relative flex items-center gap-2.5 overflow-hidden rounded-2xl border bg-card/90 p-2 pr-3 text-[13px] font-semibold shadow-sm transition duration-300 hover:-translate-y-1 hover:border-transparent hover:shadow-lg">
+                      <span aria-hidden className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${trade.color} opacity-0 transition duration-300 group-hover:opacity-15`} />
+                      <span className={`relative grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${trade.color} text-white shadow-md transition duration-300 group-hover:rotate-6 group-hover:scale-110`}><Ico strokeWidth={1.8} className="h-[18px] w-[18px]" /></span>
+                      <span className="relative leading-tight">{trade.name}</span>
+                    </Link>
+                  );
+                })}
               </div>
-            ))}
-          </div>
-          <p className="mt-6 text-sm font-semibold text-white/90">Choose your trade to start:</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {TRADES.map((trade) => (
-              <Link key={trade.slug} href={`/post?trade=${trade.slug}`} className="rounded-full bg-white px-3.5 py-1.5 text-sm font-bold text-indigo-700 transition hover:scale-105">{trade.name}</Link>
-            ))}
+            </div>
           </div>
         </section>
       </div>

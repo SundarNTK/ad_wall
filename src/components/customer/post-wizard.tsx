@@ -1,5 +1,6 @@
 "use client";
 
+import { PAID_ADS } from "@/lib/features";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -126,7 +127,7 @@ export function PostWizard({ editId, trade }: { editId?: string; trade?: string 
   const subs = useMemo(() => meta?.subcategories.filter((item) => item.category === draft.categoryId) || [], [meta, draft.categoryId]);
   // Local Pros (plumber, electrician...) list for free, so they skip the paid placement step.
   const isPro = Boolean(meta?.categories.find((item) => item._id === draft.categoryId && item.slug === "local-pros"));
-  const ads = !isPro && meta?.advertising && meta.advertising.places.length > 0 && meta.advertising.durations.length > 0 ? meta.advertising : undefined;
+  const ads = PAID_ADS && !isPro && meta?.advertising && meta.advertising.places.length > 0 && meta.advertising.durations.length > 0 ? meta.advertising : undefined;
   const quote = useMemo(() => quoteFor(draft.campaign, ads), [draft.campaign, ads]);
   const fields = subs.find((item) => item._id === draft.subCategoryId)?.fields || [];
 
@@ -477,7 +478,10 @@ export function PostWizard({ editId, trade }: { editId?: string; trade?: string 
                 <p className="font-display text-lg font-bold text-emerald-700 dark:text-emerald-300">Your Local Pro listing is free</p>
                 <p className="mt-1 text-sm text-muted-foreground">People nearby will find you under Local Pros and can call or WhatsApp you directly. There is nothing to pay. You can promote your listing later from My Ads if you want to be seen first.</p>
               </div>
-            ) : <p className="text-sm text-muted-foreground">Ad placements are not set up yet. Continue to add your contact details.</p>
+            ) : <div className="rounded-2xl border bg-emerald-500/10 p-5">
+                <p className="font-display text-lg font-bold text-emerald-700 dark:text-emerald-300">Posting is free</p>
+                <p className="mt-1 text-sm text-muted-foreground">Your ad goes live on Town Port after a quick review. Nothing to pay. Continue to add your contact details.</p>
+              </div>
           )}
           {step === 4 && (
             <div className="space-y-4">

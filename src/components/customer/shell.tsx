@@ -1,5 +1,6 @@
 "use client";
 
+import { PAID_ADS } from "@/lib/features";
 import { Dropdown } from "@/components/shared/dropdown";
 import Link from "next/link";
 import { BrandLogo } from "@/components/shared/brand-logo";
@@ -7,7 +8,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Facebook, Megaphone, Heart, Home, Wrench, Instagram, LayoutGrid, Linkedin, LogOut, MapPin, Menu, MessageSquare, Moon, Plus, Search, Settings, Sun, UserRound, X, Youtube } from "lucide-react";
+import { ChevronDown, Facebook, Megaphone, Heart, Home, Wrench, Instagram, LayoutGrid, Linkedin, LogOut, MapPin, Menu, MessageSquare, Moon, Plus, Search, Settings, Sun, UserRound, X, Youtube, type LucideIcon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { api } from "@/lib/client";
 import { ScrollProgress } from "@/components/customer/fx";
@@ -76,14 +77,14 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
           <Link href="/pros" className="group/tip relative inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-2.5 text-sm font-semibold hover:bg-muted">
             <Wrench className="h-4 w-4" /> <span className="hidden min-[1800px]:inline">Local Pros</span><span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white opacity-0 shadow-lg transition duration-150 group-hover/tip:translate-y-0.5 group-hover/tip:opacity-100 group-focus-visible/tip:opacity-100 min-[1800px]:hidden dark:bg-white dark:text-slate-900">Local Pros</span>
           </Link>
-          <Link href="/advertise" className="group/tip relative inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-2.5 text-sm font-semibold hover:bg-muted">
+          {PAID_ADS && (<Link href="/advertise" className="group/tip relative inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-2.5 text-sm font-semibold hover:bg-muted">
             <Megaphone className="h-4 w-4" /> <span className="hidden min-[1800px]:inline">Advertise</span><span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white opacity-0 shadow-lg transition duration-150 group-hover/tip:translate-y-0.5 group-hover/tip:opacity-100 group-focus-visible/tip:opacity-100 min-[1800px]:hidden dark:bg-white dark:text-slate-900">Advertise</span>
-          </Link>
+          </Link>)}
           <button aria-label="Toggle color theme" title="Light / dark mode" className="group/tip relative grid h-10 w-10 place-items-center rounded-full border bg-card" onClick={() => setTheme(isDark ? "light" : "dark")}>
             <Sun className="hidden h-4 w-4 dark:block" />
             <Moon className="h-4 w-4 dark:hidden" />
           </button>
-          <Link href="/post" className="btn-shine inline-flex items-center gap-1 rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground shadow-sm transition hover:scale-105 active:scale-95">
+          <Link href="/post" className="btn-shine bg-sunrise inline-flex items-center gap-1 rounded-full px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:scale-105 active:scale-95">
             <Plus className="h-4 w-4" /> Create ad
           </Link>
           {user ? (
@@ -143,9 +144,8 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
                     {([
                       ["/", "Home", Home],
                       ["/pros", "Local Pros", Wrench],
-                      ["/advertise", "Advertise", Megaphone],
                       ["/search", "Browse ads", Search],
-                    ] as const).map(([href, label, Icon]) => (
+                    ].filter(([href]) => PAID_ADS || href !== "/advertise") as unknown as readonly (readonly [string, string, LucideIcon])[]).map(([href, label, Icon]) => (
                       <Link key={href} href={href} onClick={() => setOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 py-3 ${pathname === href ? "bg-primary/10 text-primary" : "hover:bg-muted"}`}><Icon className="h-5 w-5" /> {label}</Link>
                     ))}
                     {user && (
@@ -164,7 +164,7 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
                   </nav>
                 </div>
                 <div className="grid gap-2 border-t p-4 pb-safe">
-                  <Link href="/post" onClick={() => setOpen(false)} className="btn-shine bg-aurora inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 text-center font-bold text-white shadow-glow"><Plus className="h-4 w-4" /> Create ad</Link>
+                  <Link href="/post" onClick={() => setOpen(false)} className="bg-sunrise inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 text-center font-bold text-white"><Plus className="h-4 w-4" /> Create ad</Link>
                   {user ? (
                     <button onClick={logout} className="inline-flex items-center justify-center gap-2 rounded-full border px-4 py-3 font-semibold"><LogOut className="h-4 w-4" /> Logout</button>
                   ) : (
@@ -210,7 +210,7 @@ export function Footer({ siteName }: { siteName: string }) {
           <div className="mt-3 grid gap-2 text-sm text-muted-foreground">
             <Link href="/about" className="hover:text-foreground">About us</Link>
             <Link href="/pros" className="hover:text-foreground">Local Pros</Link>
-            <Link href="/advertise" className="hover:text-foreground">Advertise</Link>
+            {PAID_ADS && <Link href="/advertise" className="hover:text-foreground">Advertise</Link>}
             <Link href="/help" className="hover:text-foreground">Help / FAQ</Link>
             <Link href="/safety" className="hover:text-foreground">Safety tips</Link>
             <Link href="/locations" className="hover:text-foreground">Locations</Link>

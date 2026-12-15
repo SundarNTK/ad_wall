@@ -1,3 +1,4 @@
+import { PAID_ADS } from "@/lib/features";
 import { dbConnect } from "@/lib/db";
 import { Ad } from "@/models/Ad";
 import { Category, Counter, ExpiryOption, Keyword, Location, ReportType, Setting, SubCategory } from "@/models/Catalog";
@@ -65,7 +66,7 @@ export async function saveAd(user: SessionUser, body: unknown, adId?: string): P
   // Advertising: when an admin has set up places and durations, every ad must choose where it runs and for how long.
   // The price is always worked out here from the admin's masters, never trusted from the browser.
   const masters = await loadAdMasters();
-  const advertising = masters.places.length > 0 && masters.durations.length > 0;
+  const advertising = PAID_ADS && masters.places.length > 0 && masters.durations.length > 0;
   const current = adId ? await Ad.findOne({ _id: adId, user: user.id, status: { $ne: "deleted" } }).select("status campaign durationDays promoRank isFeatured").lean() : null;
   const lockedCampaign = Boolean(current && current.status === "live" && current.campaign?.paymentStatus === "paid");
   let quote: ReturnType<typeof computeQuote> | null = null;

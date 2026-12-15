@@ -5,15 +5,20 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 
-type Option = { value: string; label: string; disabled?: boolean };
+type Option = { value: string; label: string; disabled?: boolean; icon?: ReactNode; meta?: ReactNode };
+
+/** Like <option>, but can carry an icon and a small right-hand badge (e.g. a count). Use inside <Dropdown>. */
+export function DropdownOption(_props: { value: string | number; children: ReactNode; icon?: ReactNode; meta?: ReactNode; disabled?: boolean }) {
+  return null;
+}
 
 function readOptions(children: ReactNode): Option[] {
   const out: Option[] = [];
   Children.toArray(children).forEach((node) => {
-    if (!isValidElement(node) || node.type !== "option") return;
-    const props = node.props as { value?: string | number; children?: ReactNode; disabled?: boolean };
+    if (!isValidElement(node) || (node.type !== "option" && node.type !== DropdownOption)) return;
+    const props = node.props as { value?: string | number; children?: ReactNode; disabled?: boolean; icon?: ReactNode; meta?: ReactNode };
     const label = Children.toArray(props.children).join("");
-    out.push({ value: String(props.value ?? label), label, disabled: props.disabled });
+    out.push({ value: String(props.value ?? label), label, disabled: props.disabled, icon: props.icon, meta: props.meta });
   });
   return out;
 }
@@ -81,7 +86,8 @@ export function Dropdown({ value, defaultValue, onChange, children, className = 
     const above = rect.top - 12;
     const wanted = Math.min(300, options.length * 36 + 12 + extra);
     const up = below < Math.min(wanted, 180) && above > below;
-    const width = Math.max(rect.width, 180);
+    const rich = options.some((o) => o.icon || o.meta !== undefined);
+    const width = Math.min(Math.max(rect.width, rich ? 300 : 180), window.innerWidth - 16);
     const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
     setBox(up ? { left, bottom: window.innerHeight - rect.top + 6, width, maxH: Math.min(320, above) } : { left, top: rect.bottom + 6, width, maxH: Math.min(320, below) });
   }, [options.length, searchable, site]);
@@ -188,7 +194,7 @@ export function Dropdown({ value, defaultValue, onChange, children, className = 
               : `h-9 rounded-lg border bg-surface px-3 text-[13.5px] text-inkstone ${open ? "border-harbor-600 shadow-[0_0_0_3px_rgba(79,70,229,0.18)]" : "border-harbor-200 hover:border-harbor-300 focus-visible:border-harbor-600"}`
         } disabled:cursor-not-allowed disabled:opacity-60 ${buttonClassName}`}
       >
-        <span className={`truncate ${selected && selected.value !== "" ? "" : site ? "text-muted-foreground" : "text-inkmute"}`}>{selected && selected.value !== "" ? selected.label : placeholder}</span>
+        <span className={`flex min-w-0 items-center gap-2 truncate ${selected && selected.value !== "" ? "" : site ? "text-muted-foreground" : "text-inkmute"}`}>{selected && selected.value !== "" && selected.icon}<span className="truncate">{selected && selected.value !== "" ? selected.label : placeholder}</span></span>
         <ChevronDown className={`h-4 w-4 shrink-0 transition-transform duration-300 ${site ? "text-muted-foreground group-hover:text-primary" : "text-inkmute"} ${open ? (site ? "rotate-180 text-primary" : "rotate-180 text-brand") : ""}`} />
       </button>
       {typeof document !== "undefined" &&
@@ -236,7 +242,7 @@ export function Dropdown({ value, defaultValue, onChange, children, className = 
                     {visible.map((option, index) => {
                       const isSelected = option.value === current;
                       const tone = site
-                        ? option.disabled ? "cursor-not-allowed opacity-40" : isSelected ? "bg-gradient-to-r from-primary/20 to-fuchsia-500/10 font-bold text-primary" : index === active ? "bg-muted text-foreground" : "text-foreground/90"
+                        ? option.disabled ? "cursor-not-allowed opacity-40" : isSelected ? "bg-primary/10 font-bold text-primary" : index === active ? "bg-muted text-foreground" : "text-foreground/90"
                         : option.disabled ? "cursor-not-allowed opacity-40" : isSelected ? "bg-harbor-100 font-semibold text-brand" : index === active ? "bg-harbor-50 text-brand" : "text-inkstone";
                       return (
                         <li
@@ -249,7 +255,8 @@ export function Dropdown({ value, defaultValue, onChange, children, className = 
                           onClick={() => choose(option)}
                           className={`flex cursor-pointer items-center justify-between gap-2 transition-colors ${site ? "rounded-xl px-3.5 py-2.5 text-sm" : "rounded-lg px-3 py-2 text-[13px]"} ${tone}`}
                         >
-                          <span className={site ? "break-words" : "truncate"}>{option.label}</span>
+                          <span className={`flex min-w-0 flex-1 items-center gap-2.5 ${site ? "" : "truncate"}`}>{option.icon}<span className="min-w-0 truncate whitespace-nowrap">{option.label}</span></span>
+                          {option.meta !== undefined && option.meta !== null && <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground">{option.meta}</span>}
                           {isSelected && (site ? <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="h-3 w-3" /></span> : <Check className="h-4 w-4 shrink-0" />)}
                         </li>
                       );

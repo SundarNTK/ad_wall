@@ -3,7 +3,8 @@ import { MobileNav } from "@/components/customer/mobile-nav";
 import { NavProgress } from "@/components/customer/nav-progress";
 import { activeCategories, activeLocations, getSettings } from "@/lib/services/listings";
 
-export const dynamic = "force-dynamic";
+// Cached for a minute instead of rebuilt on every visit: this is what keeps pages fast.
+export const revalidate = 60;
 
 export default async function CustomerLayout({ children }: { children: React.ReactNode }) {
   let siteName = "Town Port";

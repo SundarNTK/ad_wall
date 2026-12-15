@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight, Eye, MapPin, Sparkles } from "lucide-react";
 import { priceLabel, sized } from "@/lib/client";
+import { PAID_ADS } from "@/lib/features";
 import { tierOf } from "@/lib/tiers";
 import type { PublicAd } from "@/types";
 
@@ -36,14 +37,14 @@ export function Billboard({ ads }: { ads: PublicAd[] }) {
 
   return (
     <div
-      className="neon-border relative h-[24rem] overflow-hidden rounded-3xl bg-slate-900 shadow-glow sm:h-[27rem] lg:h-[30rem]"
+      className="neon-border relative h-[22rem] overflow-hidden rounded-3xl bg-slate-900 shadow-glow sm:h-[24rem] lg:h-[26rem]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
       role="region"
       aria-roledescription="carousel"
-      aria-label="Promoted ads"
+      aria-label="Most viewed ads"
     >
       <AnimatePresence initial={false} custom={dir} mode="popLayout">
         <motion.div
@@ -69,7 +70,7 @@ export function Billboard({ ads }: { ads: PublicAd[] }) {
 
           <div className="absolute inset-x-0 bottom-0 p-5 pb-9 sm:p-8 sm:pb-11">
             <motion.span initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className={`badge-pulse inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${tierOf(ad.promoRank)?.badge || "bg-aurora text-white"}`}>
-              <Sparkles className="h-3.5 w-3.5" /> {tierOf(ad.promoRank)?.name || "Promoted"}
+              <Sparkles className="h-3.5 w-3.5" /> {PAID_ADS ? tierOf(ad.promoRank)?.name || "Promoted" : "Most viewed"}
             </motion.span>
             <motion.h2 initial={reduce ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.22 }} className="mt-3 line-clamp-2 font-display text-2xl font-extrabold leading-tight text-white sm:text-4xl">
               {ad.title}
@@ -90,8 +91,6 @@ export function Billboard({ ads }: { ads: PublicAd[] }) {
 
       {count > 1 && (
         <>
-          <button aria-label="Previous ad" onClick={() => go(-1)} className="absolute left-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-white backdrop-blur transition hover:bg-black/60 active:scale-90 sm:grid"><ChevronLeft className="h-5 w-5" /></button>
-          <button aria-label="Next ad" onClick={() => go(1)} className="absolute right-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-white backdrop-blur transition hover:bg-black/60 active:scale-90 sm:grid"><ChevronRight className="h-5 w-5" /></button>
           <div className="absolute inset-x-5 bottom-4 flex gap-1.5 sm:inset-x-8">
             {ads.map((item, dot) => (
               <button key={item.id} aria-label={`Show ad ${dot + 1}`} onClick={() => { setDir(dot > index ? 1 : -1); setIndex(dot); }} className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/30">
@@ -103,7 +102,11 @@ export function Billboard({ ads }: { ads: PublicAd[] }) {
               </button>
             ))}
           </div>
-          <span className="absolute right-4 top-4 rounded-full bg-black/40 px-3 py-1 text-xs font-semibold text-white backdrop-blur">{index + 1} / {count}</span>
+          <div className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-black/40 p-1 text-white backdrop-blur">
+            <button aria-label="Previous ad" onClick={() => go(-1)} className="grid h-7 w-7 place-items-center rounded-full transition hover:bg-white/20 active:scale-90"><ChevronLeft className="h-4 w-4" /></button>
+            <span className="px-1 text-xs font-semibold tabular-nums">{index + 1} / {count}</span>
+            <button aria-label="Next ad" onClick={() => go(1)} className="grid h-7 w-7 place-items-center rounded-full transition hover:bg-white/20 active:scale-90"><ChevronRight className="h-4 w-4" /></button>
+          </div>
         </>
       )}
     </div>

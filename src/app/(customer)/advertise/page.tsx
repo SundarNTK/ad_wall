@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { PAID_ADS } from "@/lib/features";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Calculator, Check, CreditCard, Layers, Rocket, ShieldCheck, Star } from "lucide-react";
@@ -7,7 +9,7 @@ import { AdSpaceCard } from "@/components/customer/ad-space-card";
 import { loadAdMasters } from "@/lib/services/advertising";
 import { money, type AdMasters } from "@/lib/pricing";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 export const metadata: Metadata = { title: "Advertise with Town Port", description: "Book website slots, flex banners and billboards. See every space, size, duration and promotion plan with prices." };
 
 const FLOW = [
@@ -29,6 +31,7 @@ function Heading({ eyebrow, title, text }: { eyebrow: string; title: string; tex
 }
 
 export default async function AdvertisePage() {
+  if (!PAID_ADS) redirect("/");
   let masters: AdMasters | null = null;
   try {
     masters = await loadAdMasters();

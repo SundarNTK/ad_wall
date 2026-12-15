@@ -1,5 +1,6 @@
 "use client";
 
+import { PAID_ADS } from "@/lib/features";
 import { Dropdown } from "@/components/shared/dropdown";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -154,7 +155,7 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
         )}
       </div>
       <aside className="h-fit space-y-3 lg:sticky lg:top-24">
-        {ad.campaign && (ad.campaign.placeName || ad.campaign.sizeLabel) && (
+        {PAID_ADS && ad.campaign && (ad.campaign.placeName || ad.campaign.sizeLabel) && (
           <div className="neon-border overflow-hidden rounded-2xl bg-card shadow-soft">
             <div className="relative h-24 bg-slate-900">
               {/* eslint-disable-next-line @next/next/no-img-element */}

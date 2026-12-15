@@ -44,7 +44,7 @@ const config: Config = {
       },
       boxShadow: {
         soft: "0 10px 40px -18px rgba(15, 23, 42, 0.35)",
-        glow: "0 12px 40px -12px hsl(var(--primary) / 0.55)",
+        glow: "0 12px 40px -12px hsl(var(--primary) / 0.35)",
       },
       keyframes: {
         float: { "0%,100%": { transform: "translateY(0)" }, "50%": { transform: "translateY(-14px)" } },

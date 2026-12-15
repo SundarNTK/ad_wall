@@ -9,12 +9,13 @@
   --muted: 226 32% 95%;
   --muted-foreground: 226 12% 42%;
   --border: 226 24% 90%;
-  --primary: 252 86% 63%;
+  --primary: 229 62% 40%;
+  --grad-b: 217 78% 48%;
   --primary-foreground: 0 0% 100%;
   --accent: 152 62% 36%;
   --accent-foreground: 0 0% 100%;
   --danger: 0 72% 51%;
-  --ring: 252 86% 63%;
+  --ring: 229 62% 40%;
 
   /* Admin theme: Town Port indigo, light */
   --h-50: 244 245 255; --h-100: 232 234 255; --h-200: 211 215 255; --h-300: 176 183 251; --h-400: 133 144 246;
@@ -30,12 +31,13 @@
   --muted: 217 33% 16%;
   --muted-foreground: 215 20% 75%;
   --border: 217 33% 20%;
-  --primary: 239 84% 70%;
+  --primary: 226 88% 72%;
+  --grad-b: 214 90% 66%;
   --primary-foreground: 222 47% 8%;
   --accent: 172 66% 50%;
   --accent-foreground: 222 47% 8%;
   --danger: 0 84% 67%;
-  --ring: 239 84% 70%;
+  --ring: 226 88% 72%;
 
   /* Admin theme: dark */
   --h-50: 27 30 62; --h-100: 35 39 78; --h-200: 50 55 104; --h-300: 72 80 142; --h-400: 129 140 248;
@@ -58,24 +60,42 @@ body {
 /* Customer site: soft animated colour wash behind everything */
 .site-bg {
   background:
-    radial-gradient(60rem 36rem at 8% -6%, hsl(var(--primary) / 0.10), transparent 60%),
-    radial-gradient(50rem 30rem at 100% 4%, hsl(var(--accent) / 0.09), transparent 55%),
+    radial-gradient(60rem 36rem at 8% -6%, hsl(var(--primary) / 0.12), transparent 60%),
+    radial-gradient(50rem 30rem at 100% 4%, rgb(249 115 22 / 0.08), transparent 55%),
     hsl(var(--background));
 }
 
 .text-gradient {
-  background-image: linear-gradient(100deg, hsl(var(--primary)), #ec4899 45%, #f59e0b 80%, hsl(var(--primary)));
+  background-image: linear-gradient(100deg, hsl(var(--primary)), hsl(var(--grad-b)) 45%, #f97316 80%, hsl(var(--primary)));
   background-size: 220% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: gradientShift 7s ease infinite;
+  animation: gradientShift 8s ease infinite;
+}
+
+/* Headline word: a mild blue, pink and orange blend that slowly drifts */
+.text-gradient-hero {
+  background-image: linear-gradient(100deg, #2748c0 0%, #6d4adf 30%, #e0489a 65%, #f97316 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientShift 6s ease-in-out infinite;
+  filter: drop-shadow(0 6px 14px rgba(224, 72, 154, 0.22));
 }
 
 .bg-aurora {
-  background-image: linear-gradient(120deg, #4f46e5, #7c3aed 30%, #db2777 60%, #f59e0b 100%);
-  background-size: 220% 220%;
-  animation: gradientShift 10s ease infinite;
+  background-image: linear-gradient(120deg, #1b2a74, #2748c0 40%, #3b7bf0 75%, #1b2a74);
+  background-size: 240% 240%;
+  animation: gradientShift 12s ease infinite;
+}
+
+/* Warm accent used on key calls to action */
+.bg-sunrise {
+  background-image: linear-gradient(120deg, #f97316, #fb923c 50%, #f59e0b);
+  background-size: 200% 200%;
+  animation: gradientShift 9s ease infinite;
 }
 
 .glass { background: hsl(var(--card) / 0.72); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }
@@ -84,11 +104,7 @@ body {
 .lift:hover { transform: translateY(-6px); box-shadow: 0 22px 50px -22px hsl(var(--primary) / 0.45); }
 
 .btn-shine { position: relative; overflow: hidden; isolation: isolate; }
-.btn-shine::after {
-  content: ""; position: absolute; inset: 0 auto 0 0; width: 40%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
-  animation: shine 3.2s ease-in-out infinite; z-index: -1; pointer-events: none;
-}
+.btn-shine::after { content: none; }
 
 .pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
 
@@ -114,7 +130,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shimmer, .text-gradient, .bg-aurora, .btn-shine::after { animation: none !important; }
+  .shimmer, .text-gradient, .bg-aurora, .bg-sunrise, .btn-shine::after { animation: none !important; }
   html { scroll-behavior: auto; }
   * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
@@ -149,7 +165,7 @@ body {
 
 @keyframes wordIn {
   0% { opacity: 0; transform: translateY(60%); }
-  4%, 14% { opacity: 1; transform: translateY(0); }
+  6%, 13% { opacity: 1; transform: translateY(0); }
   18%, 100% { opacity: 0; transform: translateY(-60%); }
 }
 
@@ -176,11 +192,11 @@ body {
 .neon-border:not(.sticky):not(.absolute):not(.fixed) { position: relative; }
 .neon-border::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
-  background: linear-gradient(120deg, #6366f1, #ec4899, #f59e0b, #22d3ee, #6366f1); background-size: 300% 300%;
-  animation: gradientShift 6s linear infinite;
+  background: linear-gradient(120deg, #2748c0, #38bdf8, #f97316, #2748c0); background-size: 300% 300%;
+  animation: gradientShift 7s linear infinite;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: .85;
+  opacity: .7;
 }
 
 .glow-text { text-shadow: 0 0 32px hsl(var(--primary) / 0.45); }

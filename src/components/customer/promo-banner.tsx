@@ -1,5 +1,6 @@
 "use client";
 
+import { PAID_ADS } from "@/lib/features";
 import Link from "next/link";
 import { ArrowUpRight, Megaphone, Rocket, Sparkles } from "lucide-react";
 import { Reveal } from "@/components/customer/reveal";
@@ -11,6 +12,7 @@ const copy = {
 
 /** House-ad banner placed between content to promote posting / promotion. */
 export function PromoBanner({ variant = "post", className = "", stacked = false }: { variant?: keyof typeof copy; className?: string; stacked?: boolean }) {
+  if (!PAID_ADS) return null;
   const item = copy[variant];
   const Icon = item.icon;
   return (

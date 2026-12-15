@@ -1,6 +1,6 @@
 "use client";
 
-import { Dropdown } from "@/components/shared/dropdown";
+import { Dropdown, DropdownOption } from "@/components/shared/dropdown";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
@@ -258,6 +258,19 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
             {q && <button type="button" aria-label="Clear search" onClick={() => setQ("")}><X className="h-4 w-4 text-muted-foreground" /></button>}
           </label>
           <label className="inline-flex items-center gap-2 rounded-full border bg-background py-1.5 pl-3 pr-2">
+            <Wrench className="h-4 w-4 text-primary" />
+            <span className="sr-only">Choose a trade</span>
+            <Dropdown bare searchable searchPlaceholder="Search trades…" aria-label="Choose a trade" placeholder="All trades" className="min-w-[11rem]" value={trade} onChange={(event) => pick(event.target.value)}>
+              <DropdownOption value="" meta={Object.values(counts).reduce((sum, value) => sum + value, 0)} icon={<span className="bg-aurora grid h-7 w-7 shrink-0 place-items-center rounded-lg text-white"><Sparkles className="h-3.5 w-3.5" /></span>}>All trades</DropdownOption>
+              {TRADES.map((item) => {
+                const Ico = ICONS[item.icon] || Wrench;
+                return (
+                  <DropdownOption key={item.slug} value={item.slug} meta={counts[item.slug] || 0} icon={<span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br ${item.color} text-white shadow-sm`}><Ico className="h-3.5 w-3.5" strokeWidth={1.9} /></span>}>{item.name}</DropdownOption>
+                );
+              })}
+            </Dropdown>
+          </label>
+          <label className="inline-flex items-center gap-2 rounded-full border bg-background py-1.5 pl-3 pr-2">
             <MapPin className="h-4 w-4 text-primary" />
             <span className="sr-only">Pick your area</span>
             <Dropdown bare aria-label="Pick your area" placeholder="Or pick your area" className="min-w-[10rem]" value={posLabel && AREAS.some((area) => area.name === posLabel) ? posLabel : ""} onChange={(event) => { const area = AREAS.find((item) => item.name === event.target.value); if (area) { setPos({ lat: area.lat, lng: area.lng }); setPosLabel(area.name); setGeoError(""); } else { setPos(null); setPosLabel(""); } }}>
@@ -282,25 +295,7 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
         </div>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[230px_1fr] lg:items-start">
-      <nav aria-label="Trades" className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:sticky lg:top-24 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-3xl lg:border lg:bg-card lg:p-2 lg:shadow-soft">
-        <button type="button" onClick={() => pick("")} className={`flex shrink-0 items-center gap-2.5 rounded-2xl border px-3 py-2 text-left transition lg:border-transparent ${trade === "" ? "border-primary bg-primary/10 text-primary" : "bg-card hover:bg-muted"}`}>
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white"><Sparkles className="h-4 w-4" /></span>
-          <span className="min-w-0 flex-1 whitespace-nowrap text-[13px] font-bold">All pros</span>
-          <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground">{Object.values(counts).reduce((sum, value) => sum + value, 0)}</span>
-        </button>
-        {TRADES.map((item) => {
-          const Ico = ICONS[item.icon] || Wrench;
-          return (
-            <button key={item.slug} type="button" onClick={() => pick(item.slug)} className={`group flex shrink-0 items-center gap-2.5 rounded-2xl border px-3 py-2 text-left transition lg:border-transparent ${trade === item.slug ? "border-primary bg-primary/10 text-primary" : "bg-card hover:bg-muted"}`}>
-              <span className="relative grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-slate-900 ring-1 ring-slate-700/50 dark:bg-white/10"><span aria-hidden className={`absolute inset-0.5 rounded-md bg-gradient-to-br ${item.color} opacity-30 blur-sm`} /><Ico strokeWidth={1.5} className={`relative h-4 w-4 ${item.accent}`} /></span>
-              <span className="min-w-0 flex-1 whitespace-nowrap text-[13px] font-semibold lg:whitespace-normal lg:leading-tight">{item.name}</span>
-              <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground">{counts[item.slug] || 0}</span>
-            </button>
-          );
-        })}
-      </nav>
-
+      <div className="mt-4">
       <div ref={listRef} className="min-w-0 scroll-mt-24">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
           <h2 className="font-display text-xl font-extrabold sm:text-2xl">{active ? `${active.name}s` : "Local pros"}{pos ? " near you" : ""}</h2>

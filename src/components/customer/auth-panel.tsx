@@ -173,12 +173,12 @@ function AuthForm({
 }
 
 const CUSTOMER_SHAPES = [
-  { c: "-left-16 top-[6%] h-56 w-56 rounded-[3rem] bg-gradient-to-br from-fuchsia-400 to-indigo-600", r: 14, d: 0 },
-  { c: "left-[18%] -top-20 h-44 w-44 rounded-full border-[34px] border-violet-400/80", r: 0, d: 1 },
+  { c: "-left-16 top-[6%] h-56 w-56 rounded-[3rem] bg-gradient-to-br from-sky-400 to-blue-700", r: 14, d: 0 },
+  { c: "left-[18%] -top-20 h-44 w-44 rounded-full border-[34px] border-sky-300/70", r: 0, d: 1 },
   { c: "-right-12 top-[10%] h-52 w-52 rounded-[3rem] bg-gradient-to-br from-indigo-300 to-blue-600", r: -18, d: 0.6 },
   { c: "right-[14%] -bottom-24 h-64 w-64 rounded-full border-[42px] border-indigo-300/70", r: 0, d: 1.6 },
-  { c: "-left-10 bottom-[4%] h-60 w-60 rounded-[3.5rem] bg-gradient-to-br from-blue-400 to-violet-600", r: -12, d: 2.2 },
-  { c: "left-[46%] -bottom-16 h-36 w-36 rounded-[2rem] bg-gradient-to-br from-pink-400 to-fuchsia-600", r: 20, d: 0.9 },
+  { c: "-left-10 bottom-[4%] h-60 w-60 rounded-[3.5rem] bg-gradient-to-br from-blue-400 to-indigo-700", r: -12, d: 2.2 },
+  { c: "left-[46%] -bottom-16 h-36 w-36 rounded-[2rem] bg-gradient-to-br from-orange-300 to-orange-500", r: 20, d: 0.9 },
 ];
 
 const ADMIN_SHAPES = [
@@ -206,7 +206,7 @@ export function AuthPanel(props: { mode: "login" | "register" | "forgot" | "rese
   }
 
   return (
-    <div className={`relative flex min-h-screen items-center justify-center overflow-hidden p-4 ${admin ? "bg-gradient-to-br from-slate-950 via-slate-900 to-teal-900" : "bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-700"} sm:p-8`}>
+    <div className={`relative flex min-h-screen items-center justify-center overflow-hidden p-4 ${admin ? "bg-gradient-to-br from-slate-950 via-slate-900 to-teal-900" : "bg-gradient-to-br from-blue-800 via-indigo-800 to-slate-900"} sm:p-8`}>
       {(admin ? ADMIN_SHAPES : CUSTOMER_SHAPES).map((shape, index) => (
         <motion.div
           key={index}
@@ -229,7 +229,7 @@ export function AuthPanel(props: { mode: "login" | "register" | "forgot" | "rese
         className="relative z-10 grid min-h-[600px] w-full max-w-5xl overflow-hidden rounded-[2rem] border border-white/35 bg-white/15 shadow-[0_40px_100px_-20px_rgba(15,23,42,0.6)] backdrop-blur-2xl lg:grid-cols-[1.05fr_1fr]"
       >
         <div className="relative hidden bg-white/20 backdrop-blur-xl lg:block lg:rounded-r-[8rem]">
-          <div aria-hidden className={`absolute inset-0 rounded-r-[8rem] bg-gradient-to-br from-white/25 via-transparent ${admin ? "to-emerald-400/20" : "to-fuchsia-400/20"}`} />
+          <div aria-hidden className={`absolute inset-0 rounded-r-[8rem] bg-gradient-to-br from-white/25 via-transparent ${admin ? "to-emerald-400/20" : "to-orange-400/20"}`} />
           <AuthArt admin={admin} />
         </div>
 

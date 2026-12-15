@@ -11,7 +11,7 @@ import { cached } from "@/lib/cache";
 import { activeLocations, activeSubs, searchAds } from "@/lib/services/listings";
 import type { PublicAd } from "@/types";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 function readParams(input: Record<string, string | string[] | undefined>) {
   const output: Record<string, string> = {};

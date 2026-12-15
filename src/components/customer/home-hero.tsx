@@ -1,29 +1,49 @@
 "use client";
 
-import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { lookOf } from "@/components/customer/category-looks";
 import { Billboard } from "@/components/customer/billboard";
 import type { PublicAd } from "@/types";
 import { ArrowRight, BadgeCheck, Car, Home, MapPin, Search, ShieldCheck, Sparkles, Zap } from "lucide-react";
 
+const HINTS = ["2 BHK flat for rent", "used Honda Activa", "plumber near me", "part time jobs", "puppies for sale", "wedding photographer"];
 const words = ["Cars", "Homes", "Jobs", "Pets", "Gigs", "Deals"];
 
-export function HomeHero({ popular, ads = [] }: { popular: { name: string; slug: string }[]; ads?: PublicAd[] }) {
+export function HomeHero({ categories, subsByCategory, ads = [] }: { categories: { name: string; slug: string }[]; subsByCategory: Record<string, { name: string; slug: string }[]>; ads?: PublicAd[] }) {
   const reduce = useReducedMotion();
-  const withImage = ads.filter((ad) => ad.images?.[0]?.url);
-  const top = withImage.filter((ad) => (ad.promoRank || 0) >= 3);
-  const promoted = withImage.filter((ad) => (ad.promoRank || 0) >= 2);
-  const showcase = (top.length >= 2 ? top : promoted.length >= 2 ? promoted : withImage).slice(0, 5);
+  const router = useRouter();
+  const [q, setQ] = useState("");
+  const [category, setCategory] = useState("");
+  const [sub, setSub] = useState("");
+  const [hintIndex, setHintIndex] = useState(0);
+  useEffect(() => {
+    if (reduce) return;
+    const timer = setInterval(() => setHintIndex((value) => (value + 1) % HINTS.length), 2600);
+    return () => clearInterval(timer);
+  }, [reduce]);
+  const hint = HINTS[hintIndex];
+  const subs = category ? subsByCategory[category] || [] : [];
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    const params = new URLSearchParams();
+    if (q.trim()) params.set("q", q.trim());
+    if (category) params.set("category", category);
+    if (category && sub) params.set("sub", sub);
+    router.push(`/search?${params.toString()}`);
+  }
+  const showcase = ads.filter((ad) => ad.images?.[0]?.url).slice(0, 5);
   return (
     <section className="relative isolate overflow-hidden">
       <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="grid-bg absolute inset-0" />
-        <div className="absolute -left-24 -top-24 h-72 w-72 animate-drift rounded-full bg-primary/25 blur-3xl sm:h-96 sm:w-96" />
-        <div className="absolute -right-16 top-10 h-64 w-64 animate-drift rounded-full bg-pink-400/25 blur-3xl [animation-delay:-5s] sm:h-80 sm:w-80" />
-        <div className="absolute bottom-0 left-1/3 h-56 w-56 animate-drift rounded-full bg-amber-300/25 blur-3xl [animation-delay:-9s]" />
+        <div className="grid-bg absolute inset-0 opacity-70" />
+        <div className="absolute -left-24 -top-24 h-72 w-72 animate-drift rounded-full bg-pink-400/30 blur-3xl sm:h-96 sm:w-96" />
+        <div className="absolute -right-16 top-10 h-64 w-64 animate-drift rounded-full bg-rose-300/30 blur-3xl [animation-delay:-5s] sm:h-80 sm:w-80" />
+        <div className="absolute bottom-0 left-1/3 h-56 w-56 animate-drift rounded-full bg-orange-300/25 blur-3xl [animation-delay:-9s]" />
       </div>
 
-      <div className="mx-auto grid items-center gap-10 px-4 pb-10 pt-10 sm:px-8 lg:px-16 xl:px-24 2xl:px-32 sm:pt-14 lg:grid-cols-[1.15fr_0.85fr] lg:pb-14 lg:pt-16">
+      <div className="mx-auto grid items-center gap-10 px-4 pb-8 pt-6 sm:px-8 lg:px-16 xl:px-24 2xl:px-32 sm:pt-8 lg:grid-cols-[1.15fr_0.85fr] lg:pb-10 lg:pt-10">
         <div className="min-w-0">
           <motion.span
             initial={reduce ? false : { opacity: 0, y: 12 }}
@@ -41,7 +61,7 @@ export function HomeHero({ popular, ads = [] }: { popular: { name: string; slug:
             initial={reduce ? false : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.08, duration: 0.6 }}
-            className="mt-5 font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl"
+            className="mt-4 font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-[3.4rem]"
           >
             Buy, sell &amp; rent{" "}
             <span className="relative inline-block align-baseline [clip-path:inset(-0.1em_-0.15em_-0.4em_-0.15em)]">
@@ -49,7 +69,7 @@ export function HomeHero({ popular, ads = [] }: { popular: { name: string; slug:
               {words.map((word, index) => (
                 <span
                   key={word}
-                  className="text-gradient absolute left-0 top-0 whitespace-nowrap pb-[0.25em] pr-[0.05em] opacity-0"
+                  className="text-gradient-hero absolute left-0 top-0 whitespace-nowrap pb-[0.25em] pr-[0.05em] opacity-0"
                   style={reduce ? (index === 0 ? { opacity: 1 } : undefined) : { animation: `wordIn ${words.length * 2.2}s ${index * 2.2}s infinite` }}
                 >
                   {word}
@@ -69,34 +89,78 @@ export function HomeHero({ popular, ads = [] }: { popular: { name: string; slug:
             Town Port is your local marketplace. Find great deals nearby or post a free ad and reach buyers in minutes.
           </motion.p>
 
-          <motion.form
-            action="/search"
-            initial={reduce ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 18, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ delay: 0.28, duration: 0.6 }}
-            className="mt-6 flex max-w-xl items-center gap-2 rounded-full border bg-card p-1.5 pl-4 shadow-glow"
+            className="relative mt-7 max-w-2xl"
           >
-            <Search className="h-5 w-5 shrink-0 text-primary" />
-            <input name="q" aria-label="Search ads" placeholder="Search cars, flats, jobs, pets..." className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-sm outline-none sm:text-base" />
-            <button className="btn-shine bg-aurora inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold text-white transition active:scale-95 sm:px-6">
-              Search <ArrowRight className="h-4 w-4" />
-            </button>
-          </motion.form>
+            {/* soft pulsing glow + a slowly turning colour ring around the card */}
+            <div aria-hidden className="pointer-events-none absolute -inset-3 -z-10 animate-pulse rounded-[2rem] bg-gradient-to-r from-pink-400/40 via-blue-400/30 to-orange-300/40 blur-2xl [animation-duration:4s]" />
+            <div className="relative overflow-hidden rounded-[1.6rem] bg-gradient-to-br from-pink-300 via-blue-300 to-orange-200 p-[1.5px] shadow-[0_26px_70px_-26px_hsl(var(--primary)/0.5)]">
+              <form onSubmit={submit} className="relative rounded-[1.5rem] bg-card/95 p-3 backdrop-blur-xl sm:p-4">
+                <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
+                  <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary">
+                    <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-pink-500 opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-pink-500" /></span>
+                    What are you looking for?
+                  </p>
+                  <span className="hidden items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary sm:inline-flex"><Sparkles className="h-3 w-3" /> Free to use</span>
+                </div>
 
-          {popular.length > 0 && (
-            <motion.div
-              initial={reduce ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.45 }}
-              className="no-scrollbar mt-4 flex max-w-xl gap-2 overflow-x-auto pb-1"
-            >
-              {popular.slice(0, 6).map((item) => (
-                <Link key={item.slug} href={`/category/${item.slug}`} className="shrink-0 rounded-full border bg-card/70 px-3 py-1.5 text-xs font-semibold transition hover:-translate-y-0.5 hover:border-primary/50 hover:text-primary">
-                  {item.name}
-                </Link>
-              ))}
-            </motion.div>
-          )}
+                <div className="group relative flex items-center gap-2 rounded-2xl bg-background pl-4 pr-1.5 shadow-inner ring-1 ring-border transition duration-300 focus-within:shadow-[0_0_0_4px_hsl(var(--primary)/0.15)] focus-within:ring-2 focus-within:ring-primary">
+                  <Search className="h-5 w-5 shrink-0 text-primary transition duration-300 group-focus-within:scale-125 group-focus-within:-rotate-12" />
+                  <div className="relative min-w-0 flex-1">
+                    <input value={q} onChange={(event) => setQ(event.target.value)} name="q" aria-label="Search ads" className="relative z-10 w-full bg-transparent py-3.5 text-base outline-none" />
+                    {!q && (
+                      <AnimatePresence mode="wait" initial={false}>
+                        <motion.span key={hint} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3 }} className="pointer-events-none absolute inset-y-0 left-0 flex items-center truncate text-base text-muted-foreground/70">
+                          Try &ldquo;{hint}&rdquo;
+                        </motion.span>
+                      </AnimatePresence>
+                    )}
+                  </div>
+                  <button className="btn-shine bg-aurora group/btn inline-flex shrink-0 items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-white shadow-glow transition hover:scale-105 active:scale-95 sm:px-7">
+                    Search <ArrowRight className="h-4 w-4 transition group-hover/btn:translate-x-1" />
+                  </button>
+                </div>
+
+                <div className="mt-3 flex flex-wrap gap-1.5 sm:gap-2">
+                  {[{ slug: "", name: "Everything", Icon: Sparkles, text: "" }, ...categories.map((item) => ({ slug: item.slug, name: item.name, Icon: lookOf(item.slug).icon, text: lookOf(item.slug).text }))].map(({ slug, name, Icon, text }, index) => {
+                    const on = category === slug;
+                    return (
+                      <motion.button
+                        type="button"
+                        key={slug || "all"}
+                        initial={reduce ? false : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.5 + index * 0.04 }}
+                        whileHover={{ y: -2 }}
+                        whileTap={{ scale: 0.94 }}
+                        onClick={() => { setCategory(on && slug ? "" : slug); setSub(""); }}
+                        className={`relative inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors ${on ? "border-transparent text-white" : "bg-background hover:border-primary/50 hover:text-primary"}`}
+                      >
+                        {on && <motion.span layoutId="hero-chip" transition={{ type: "spring", stiffness: 420, damping: 32 }} className="bg-aurora absolute inset-0 rounded-full shadow-md" />}
+                        <span className="relative inline-flex items-center gap-1.5"><Icon className={`h-3.5 w-3.5 ${on ? "" : text}`} /> {name}</span>
+                      </motion.button>
+                    );
+                  })}
+                </div>
+
+                <AnimatePresence initial={false}>
+                  {subs.length > 0 && (
+                    <motion.div key={category} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                      <p className="mb-1.5 mt-3 px-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Narrow it down</p>
+                      <div className="flex max-h-24 flex-wrap gap-1.5 overflow-y-auto">
+                        {subs.map((item) => (
+                          <button type="button" key={item.slug} onClick={() => setSub(sub === item.slug ? "" : item.slug)} className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${sub === item.slug ? "border-primary bg-primary text-primary-foreground" : "bg-background hover:border-primary/50 hover:text-primary"}`}>{item.name}</button>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </form>
+            </div>
+          </motion.div>
 
           <motion.div
             initial={reduce ? false : { opacity: 0, y: 16 }}
@@ -111,7 +175,11 @@ export function HomeHero({ popular, ads = [] }: { popular: { name: string; slug:
         </div>
 
         {showcase.length > 0 ? (
-          <div className="min-w-0"><Billboard ads={showcase} /></div>
+          <div className="relative min-w-0">
+            <Billboard ads={showcase} />
+            <motion.span aria-hidden animate={reduce ? undefined : { y: [0, -9, 0] }} transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }} className="absolute -left-3 top-8 hidden items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-slate-800 shadow-xl sm:inline-flex"><span className="h-2 w-2 animate-pulse rounded-full bg-pink-500" /> Fresh today</motion.span>
+            <motion.span aria-hidden animate={reduce ? undefined : { y: [0, 9, 0] }} transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }} className="absolute -bottom-3 right-6 hidden items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-slate-800 shadow-xl sm:inline-flex"><Zap className="h-3.5 w-3.5 text-orange-500" /> Contact sellers directly</motion.span>
+          </div>
         ) : (
         <div aria-hidden className="relative mx-auto hidden h-[26rem] w-full max-w-md lg:block">
           <div className="absolute inset-6 rounded-[2.5rem] bg-aurora opacity-90 shadow-glow" />

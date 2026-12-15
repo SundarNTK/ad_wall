@@ -1,3 +1,4 @@
+import { PAID_ADS } from "@/lib/features";
 import { dbConnect } from "@/lib/db";
 import { Ad } from "@/models/Ad";
 import { Category, ExpiryOption, Faq, Location, Page, Setting, SubCategory } from "@/models/Catalog";
@@ -223,7 +224,7 @@ async function searchAdsUncached(params: ListParams, includeAll: boolean) {
   }
   const page = Math.max(1, num(params.page) || 1);
   const limit = includeAll ? ([10, 25, 50, 100].includes(Number(params.limit)) ? Number(params.limit) : 10) : 12;
-  const sort: Record<string, 1 | -1> = params.sort === "price_asc" ? { price: 1 } : params.sort === "price_desc" ? { price: -1 } : { isFeatured: -1, promoRank: -1, createdAt: -1 };
+  const sort: Record<string, 1 | -1> = params.sort === "price_asc" ? { price: 1 } : params.sort === "price_desc" ? { price: -1 } : params.sort === "views" ? { views: -1, createdAt: -1 } : PAID_ADS ? { isFeatured: -1, promoRank: -1, createdAt: -1 } : { createdAt: -1 };
   const [total, rows, maps] = await Promise.all([
     Ad.countDocuments(filter),
     Ad.find(filter)

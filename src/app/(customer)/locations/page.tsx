@@ -5,7 +5,7 @@ import { PageHero } from "@/components/customer/page-hero";
 import { Reveal } from "@/components/customer/reveal";
 import { MapPin } from "lucide-react";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 export const metadata: Metadata = { title: "Locations", alternates: { canonical: "/locations" } };
 
 export default async function LocationsPage() {

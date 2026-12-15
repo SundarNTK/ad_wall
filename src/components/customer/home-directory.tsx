@@ -2,164 +2,67 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { priceLabel } from "@/lib/client";
-import { ArrowUpRight, BadgeCheck, Briefcase, Calculator, Camera, Car, CreditCard, Layers, Star, ShieldCheck, LayoutGrid, Megaphone, MapPinned, Home, KeyRound, PawPrint, Rocket, ShoppingBag, Users, Wrench, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, Eye } from "lucide-react";
+import { lookOf } from "@/components/customer/category-looks";
 import { HomeHero } from "@/components/customer/home-hero";
 import { Reveal } from "@/components/customer/reveal";
-import { Counter } from "@/components/customer/fx";
 import { AdCard } from "@/components/customer/ad-card";
-import { SpotlightSection } from "@/components/customer/spotlight";
-import { AdSpaceCard } from "@/components/customer/ad-space-card";
-import type { PlaceOpt } from "@/lib/pricing";
 import { LocalProsSection } from "@/components/customer/local-pros-section";
 import type { PublicAd } from "@/types";
 
 const columnOrder = ["vehicles", "for-rent", "pets", "items-for-sale", "services", "real-estate", "community", "jobs"];
 
-const looks: Record<string, { icon: LucideIcon; tile: string; chip: string; text: string }> = {
-  vehicles: { icon: Car, tile: "from-emerald-400 to-green-600", chip: "hover:bg-emerald-500/10 hover:text-emerald-700 hover:border-emerald-500/30 dark:hover:text-emerald-300", text: "text-emerald-600" },
-  "for-rent": { icon: KeyRound, tile: "from-indigo-400 to-blue-700", chip: "hover:bg-indigo-500/10 hover:text-indigo-700 hover:border-indigo-500/30 dark:hover:text-indigo-300", text: "text-indigo-600" },
-  pets: { icon: PawPrint, tile: "from-orange-400 to-red-500", chip: "hover:bg-orange-500/10 hover:text-orange-700 hover:border-orange-500/30 dark:hover:text-orange-300", text: "text-orange-600" },
-  "items-for-sale": { icon: ShoppingBag, tile: "from-sky-400 to-cyan-600", chip: "hover:bg-sky-500/10 hover:text-sky-700 hover:border-sky-500/30 dark:hover:text-sky-300", text: "text-sky-600" },
-  services: { icon: Wrench, tile: "from-amber-400 to-orange-600", chip: "hover:bg-amber-500/10 hover:text-amber-700 hover:border-amber-500/30 dark:hover:text-amber-300", text: "text-amber-600" },
-  "real-estate": { icon: Home, tile: "from-lime-400 to-green-600", chip: "hover:bg-lime-500/10 hover:text-lime-700 hover:border-lime-500/30 dark:hover:text-lime-300", text: "text-lime-600" },
-  "local-pros": { icon: Wrench, tile: "from-sky-500 to-indigo-600", chip: "", text: "text-sky-600" },
-  community: { icon: Users, tile: "from-violet-400 to-purple-700", chip: "hover:bg-violet-500/10 hover:text-violet-700 hover:border-violet-500/30 dark:hover:text-violet-300", text: "text-violet-600" },
-  jobs: { icon: Briefcase, tile: "from-rose-400 to-pink-600", chip: "hover:bg-rose-500/10 hover:text-rose-700 hover:border-rose-500/30 dark:hover:text-rose-300", text: "text-rose-600" },
-};
-
 type Category = { name: string; slug: string; icon: string };
 type Sub = { name: string; slug: string };
 
-export function HomeDirectory({
-  categories,
-  subsByCategory,
-  ads = [],
-  stats = { ads: 0, cities: 0 },
-  spaces = [],
-}: {
-  categories: Category[];
-  subsByCategory: Record<string, Sub[]>;
-  ads?: PublicAd[];
-  stats?: { ads: number; cities: number };
-  spaces?: PlaceOpt[];
-}) {
-  const promoted = ads.filter((ad) => (ad.promoRank || 0) >= 2 && ad.images?.[0]?.url).slice(0, 8);
-  const featured = ads.filter((ad) => (ad.promoRank || 0) === 1).slice(0, 8);
-  const showSpaces = [...spaces].sort((a, b) => ({ billboard: 0, flex: 1, site: 2 })[a.kind] - ({ billboard: 0, flex: 1, site: 2 })[b.kind]).slice(0, 8);
-  const subTotal = Object.values(subsByCategory).reduce((sum, list) => sum + list.length, 0);
-  const statItems = [
-    { label: "Live ads", value: stats.ads, icon: Megaphone },
-    { label: "Categories", value: subTotal || categories.length, icon: LayoutGrid },
-    { label: "Cities", value: stats.cities, icon: MapPinned },
-  ].filter((item) => item.value > 0);
-  const trending = ads.slice(0, 8);
+export function HomeDirectory({ categories, subsByCategory, ads = [] }: { categories: Category[]; subsByCategory: Record<string, Sub[]>; ads?: PublicAd[] }) {
   const reduce = useReducedMotion();
-  const ordered = [...categories].sort((a, b) => {
-    const left = columnOrder.indexOf(a.slug);
-    const right = columnOrder.indexOf(b.slug);
-    return (left === -1 ? 99 : left) - (right === -1 ? 99 : right);
-  });
-
-  const steps = [
-    { icon: Layers, title: "Design your campaign", text: "Upload your ad creative, then choose website, flex banner, or billboard, the place, the size and how long it runs." },
-    { icon: Calculator, title: "See your price", text: "The cost is worked out instantly from the options you pick, with discounts for longer bookings." },
-    { icon: ShieldCheck, title: "We review it", text: "Our team checks every ad before it goes anywhere near the public." },
-    { icon: CreditCard, title: "Pay and go live", text: "Once approved, pay securely. Your ad is published straight away." },
-    { icon: Rocket, title: "Get promoted", text: "Add a Featured, Promoted or Top Spotlight plan to be shown first on the site." },
-  ];
+  // Home shows what people actually look at: the most viewed live ads.
+  const byViews = [...ads].sort((a, b) => (b.views || 0) - (a.views || 0));
+  const mostViewed = byViews.slice(0, 8);
+  const ordered = [...categories]
+    .filter((item) => item.slug === "local-pros" || (subsByCategory[item.slug] || []).length > 0)
+    .sort((a, b) => {
+      const left = columnOrder.indexOf(a.slug);
+      const right = columnOrder.indexOf(b.slug);
+      return (left === -1 ? 99 : left) - (right === -1 ? 99 : right);
+    });
 
   return (
     <div className="pb-4">
-      <HomeHero popular={ordered.map((item) => ({ name: item.name, slug: item.slug }))} ads={ads} />
+      <HomeHero categories={ordered.map((item) => ({ name: item.name, slug: item.slug }))} subsByCategory={subsByCategory} ads={byViews} />
 
-      {statItems.length > 0 && (
-        <section className="mx-auto -mt-2 px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
-          <Reveal>
-            <div className="neon-border glass grid grid-cols-3 divide-x rounded-3xl p-4 text-center shadow-soft sm:p-6">
-              {statItems.map((item) => (
-                <div key={item.label} className="flex flex-col items-center px-2">
-                  <item.icon className="mb-1 h-5 w-5 text-primary sm:h-6 sm:w-6" />
-                  <Counter value={item.value} suffix="+" className="text-gradient font-display text-3xl font-extrabold sm:text-5xl" />
-                  <p className="mt-1 text-xs font-bold uppercase tracking-wider text-foreground/75 sm:text-sm">{item.label}</p>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-        </section>
-      )}
-
-      <LocalProsSection />
-
-      <SpotlightSection ads={promoted} />
-
-      {featured.length > 0 && (
-        <section className="mx-auto mt-10 px-3 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
-          <Reveal>
-            <div className="mb-4 flex items-end justify-between gap-3 px-1">
-              <div>
-                <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.2em] text-sky-600"><Star className="h-3.5 w-3.5 fill-sky-500" /> Featured</p>
-                <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Featured picks</h2>
-                <p className="mt-1 text-sm text-muted-foreground">Ads from advertisers who chose a Featured plan. They are always shown above regular listings.</p>
-              </div>
-            </div>
-          </Reveal>
-          <div className="no-scrollbar -mx-3 flex snap-x snap-mandatory gap-4 overflow-x-auto px-3 py-3 sm:mx-0 sm:px-1">
-            {featured.map((ad, index) => <div key={ad.id} className="flex w-[78%] shrink-0 snap-start sm:w-[44%] md:w-[31%] xl:w-[23.5%]"><AdCard ad={ad} index={index} /></div>)}
-          </div>
-        </section>
-      )}
-
-      {trending.length > 0 && (
-        <section className="mx-auto mt-10 px-3 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
-          <Reveal>
-            <div className="mb-4 flex items-end justify-between gap-3 px-1">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Just listed</p>
-                <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Trending ads near you</h2>
-              </div>
-              <Link href="/search" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary transition hover:gap-2">View all <ArrowUpRight className="h-4 w-4" /></Link>
-            </div>
-          </Reveal>
-          <div className="no-scrollbar -mx-3 flex snap-x snap-mandatory gap-4 overflow-x-auto px-3 py-3 sm:mx-0 sm:px-1">
-            {trending.map((ad, index) => (
-              <div key={ad.id} className="flex w-[78%] shrink-0 snap-start sm:w-[44%] md:w-[31%] xl:w-[23.5%]"><AdCard ad={ad} index={index} /></div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="mx-auto px-4 pt-2 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
+      <section className="mx-auto mt-10 px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
         <Reveal>
-          <div className="mb-6 flex items-end justify-center gap-3 px-1 text-center">
-            <div>
-              <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Browse by category</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Pick a category to see what is on offer near you.</p>
-            </div>
+          <div className="mb-5 text-center">
+            <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Browse by <span className="text-gradient">category</span></h2>
+            <p className="mt-1 text-sm text-muted-foreground">Tap a category. You can narrow it down by type once you are inside.</p>
           </div>
         </Reveal>
-        <div className="mx-auto flex max-w-5xl flex-wrap justify-center gap-3 sm:gap-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap justify-center gap-3 sm:gap-4">
           {ordered.map((category, index) => {
-            const count = (subsByCategory[category.slug] || []).length;
-            const look = looks[category.slug] || looks.community;
+            const look = lookOf(category.slug);
             const Icon = look.icon;
             return (
               <motion.div
                 key={category.slug}
-                className="w-[calc(50%-0.375rem)] sm:w-40"
-                initial={reduce ? false : { opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                className="w-[calc(50%-0.375rem)] sm:w-[calc(33.333%-0.75rem)] lg:w-[calc(25%-0.75rem)]"
+                initial={reduce ? false : { opacity: 0, y: 18, scale: 0.97 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true, margin: "-40px" }}
-                transition={{ delay: reduce ? 0 : (index % 6) * 0.05, duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}
+                transition={{ delay: reduce ? 0 : (index % 4) * 0.06, duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}
               >
-                <Link href={`/category/${category.slug}`} className="group relative flex h-full flex-col items-center gap-1.5 overflow-hidden rounded-3xl border bg-card px-3 py-5 text-center shadow-soft transition duration-300 hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-glow">
-                  <span aria-hidden className={`absolute inset-x-0 top-0 h-16 bg-gradient-to-b ${look.tile} opacity-10 transition duration-300 group-hover:opacity-25`} />
-                  <span className={`relative grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br ${look.tile} text-white shadow-md ring-4 ring-card transition duration-300 group-hover:-rotate-6 group-hover:scale-110`}>
-                    <Icon className="h-7 w-7" strokeWidth={1.8} />
+                <Link href={category.slug === "local-pros" ? "/pros" : `/category/${category.slug}`} className={`group relative flex h-full items-center gap-3 overflow-hidden rounded-2xl border bg-card p-3.5 shadow-soft transition duration-300 hover:-translate-y-1.5 hover:shadow-xl sm:flex-col sm:gap-2 sm:p-5 sm:text-center ${look.ring}`}>
+                  <span aria-hidden className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${look.wash} to-transparent opacity-70 transition duration-300 group-hover:opacity-100`} />
+                  <span aria-hidden className={`pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full bg-gradient-to-br ${look.icon_bg} opacity-10 blur-xl transition duration-500 group-hover:scale-150 group-hover:opacity-30`} />
+                  <span className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${look.icon_bg} text-white shadow-lg transition duration-300 group-hover:-rotate-6 group-hover:scale-110 sm:h-14 sm:w-14`}>
+                    <Icon className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={1.7} />
                   </span>
-                  <span className="relative mt-1 font-display text-[15px] font-bold leading-tight tracking-tight">{category.name}</span>
-                  <span className="relative text-xs font-medium text-muted-foreground">{count} {count === 1 ? "type" : "types"}</span>
-                  <ArrowUpRight className={`absolute right-3 top-3 h-4 w-4 text-muted-foreground/50 opacity-0 transition group-hover:opacity-100 ${look.text}`} />
+                  <span className="relative min-w-0">
+                    <span className="block font-display text-[15px] font-extrabold leading-tight tracking-tight sm:text-base">{category.name}</span>
+                    <span className="mt-0.5 block truncate text-xs text-muted-foreground">{look.tagline}</span>
+                  </span>
+                  <ArrowUpRight className={`absolute right-3 top-3 h-4 w-4 opacity-0 transition duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 ${look.text}`} />
                 </Link>
               </motion.div>
             );
@@ -167,51 +70,38 @@ export function HomeDirectory({
         </div>
       </section>
 
-      <section className="mx-auto mt-10 px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
-        <Reveal>
-          <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-primary">How it works</p>
-          <h2 className="text-center font-display text-2xl font-extrabold tracking-tight sm:text-3xl">From idea to live advertisement</h2>
-        </Reveal>
-        <ol className="mt-6 grid gap-6 rounded-3xl border bg-card/70 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-5 lg:gap-0 lg:divide-x lg:p-0">
-          {steps.map((step, index) => (
-            <li key={step.title} className="flex gap-3 lg:block lg:p-6">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-bold text-primary">{index + 1}</span>
-              <div className="lg:mt-2.5">
-                <h3 className="font-display text-base font-bold">{step.title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {showSpaces.length > 0 && (
+      {mostViewed.length > 0 && (
         <section className="mx-auto mt-12 px-3 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
           <Reveal>
             <div className="mb-4 flex items-end justify-between gap-3 px-1">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Advertise with us</p>
-                <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Ad spaces you can book</h2>
-                <p className="mt-1 text-sm text-muted-foreground">Website slots, flex banners and billboards. Pick a spot, a size and the dates.</p>
+                <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.2em] text-primary"><Eye className="h-3.5 w-3.5" /> Most viewed</p>
+                <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">What people are <span className="text-gradient">looking at</span></h2>
               </div>
-              <Link href="/advertise" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary transition hover:gap-2">See all <ArrowUpRight className="h-4 w-4" /></Link>
+              <Link href="/search" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary transition hover:gap-2">View all <ArrowUpRight className="h-4 w-4" /></Link>
             </div>
           </Reveal>
           <div className="no-scrollbar -mx-3 flex snap-x snap-mandatory gap-4 overflow-x-auto px-3 py-3 sm:mx-0 sm:px-1">
-            {showSpaces.map((place) => <div key={place.id} className="w-[72%] shrink-0 snap-start sm:w-[38%] lg:w-[24%]"><AdSpaceCard place={place} /></div>)}
+            {mostViewed.map((ad, index) => (
+              <div key={ad.id} className="flex w-[78%] shrink-0 snap-start sm:w-[44%] md:w-[31%] xl:w-[23.5%]"><AdCard ad={ad} index={index} /></div>
+            ))}
           </div>
         </section>
       )}
 
+      <LocalProsSection />
+
       <section className="mx-auto mt-10 px-4 sm:px-8 lg:px-16 xl:px-24 2xl:px-32">
         <Reveal>
-          <div className="bg-aurora relative overflow-hidden rounded-3xl px-6 py-10 text-center text-white shadow-glow sm:px-12 sm:py-14">
-            <div className="pointer-events-none absolute -left-10 -top-10 h-44 w-44 animate-drift rounded-full bg-white/20 blur-2xl" />
-            <div className="pointer-events-none absolute -bottom-12 -right-8 h-52 w-52 animate-drift rounded-full bg-white/15 blur-2xl [animation-delay:-6s]" />
-            <h2 className="relative font-display text-2xl font-extrabold sm:text-4xl">Ready to be seen?</h2>
-            <p className="relative mx-auto mt-2 max-w-lg text-sm text-white/85 sm:text-base">Create your advertisement, pick a flex, billboard or website slot, and go live after a quick review.</p>
-            <Link href="/post" className="btn-shine relative mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-slate-900 shadow-lg transition hover:scale-105 active:scale-95">
-              Create your ad <ArrowUpRight className="h-4 w-4" />
+          <div className="bg-aurora relative flex flex-col items-center justify-between gap-4 overflow-hidden rounded-3xl px-6 py-9 text-center text-white shadow-glow sm:flex-row sm:px-10 sm:text-left">
+            <div className="pointer-events-none absolute -left-10 -top-12 h-44 w-44 animate-drift rounded-full bg-white/15 blur-2xl" />
+            <div className="pointer-events-none absolute -bottom-14 right-24 h-48 w-48 animate-drift rounded-full bg-orange-400/30 blur-3xl [animation-delay:-6s]" />
+            <div className="relative">
+              <h2 className="font-display text-2xl font-extrabold sm:text-3xl">Have something to sell, rent or offer?</h2>
+              <p className="mt-1 text-sm text-white/85 sm:text-base">Post a free ad in a few minutes and reach people nearby.</p>
+            </div>
+            <Link href="/post" className="btn-shine bg-sunrise relative inline-flex shrink-0 items-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:scale-105 active:scale-95">
+              Post a free ad <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
         </Reveal>
