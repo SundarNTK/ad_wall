@@ -99,6 +99,8 @@ body {
 }
 
 .glass { background: hsl(var(--card) / 0.72); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }
+/* sticky header: near-solid so scrolled content never shows through */
+header.glass { background: hsl(var(--card) / 0.97); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 6px 20px -14px hsl(var(--primary) / 0.35); }
 
 .lift { transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease; }
 .lift:hover { transform: translateY(-6px); box-shadow: 0 22px 50px -22px hsl(var(--primary) / 0.45); }
