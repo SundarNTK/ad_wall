@@ -135,7 +135,7 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
               ] as const).map(([Icon, label, value]) => (
                 <div key={label} className={`flex items-center gap-2 rounded-lg border bg-card px-2 py-1.5 ${String(value).length > 26 ? "col-span-2" : ""}`}>
                   <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-primary/10 text-primary"><Icon className="h-3.5 w-3.5" /></span>
-                  <span className="min-w-0"><span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</span><span className="block truncate font-medium">{value}</span></span>
+                  <span className="min-w-0"><span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</span><span className="block break-words font-medium leading-snug">{value}</span></span>
                 </div>
               ))}
             </dl>
@@ -170,8 +170,15 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
             </div>
           </div>
         )}
-        <div className="neon-border rounded-2xl bg-card p-4 shadow-soft">
-        <h2 className="text-base font-semibold">Contact details</h2>
+        <div className="rounded-2xl border bg-card p-4 shadow-soft">
+          {typeof mapLat === "number" && typeof mapLng === "number" && (
+            <div className="mb-4">
+              <h2 className="mb-2 text-base font-semibold">Location</h2>
+              <MapView lat={mapLat} lng={mapLng} zoom={ownPin ? 16 : 12} className="h-44" />
+              {!ownPin && <p className="mt-2 text-xs text-muted-foreground">Approximate area: {ad.location?.city}</p>}
+            </div>
+          )}
+        <h2 className={`text-base font-semibold ${typeof mapLat === "number" ? "border-t pt-4" : ""}`}>Contact details</h2>
         <p className="mt-1 text-sm text-muted-foreground">{ad.contactName}{ad.isPrivateSeller ? " · Private seller" : ""}</p>
         <ul className="mt-3 space-y-2 text-sm">
           {ad.contactEmail && (
@@ -183,13 +190,6 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
           <li className="flex items-center gap-3 rounded-xl border px-3 py-2"><MapPin className="h-4 w-4 shrink-0 text-primary" />{ad.location ? `${ad.location.city}, ${ad.location.state}` : ad.city}</li>
         </ul>
         </div>
-        {typeof mapLat === "number" && typeof mapLng === "number" && (
-          <div className="rounded-2xl border bg-card p-4 shadow-soft">
-            <h2 className="mb-2 text-base font-semibold">Location on map</h2>
-            <MapView lat={mapLat} lng={mapLng} zoom={ownPin ? 16 : 12} className="h-44" />
-            {!ownPin && <p className="mt-2 text-xs text-muted-foreground">Approximate area: {ad.location?.city}</p>}
-          </div>
-        )}
         <PromoBanner variant="post" stacked />
       </aside>
       {(ad.contactEmail || (ad.showPhone && ad.contactPhone)) && (
