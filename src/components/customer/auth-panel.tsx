@@ -90,16 +90,9 @@ function AuthForm({
     <>
       <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="relative">
           <div className="rise-in" style={delay(0)}>
-            <div className="flex items-center gap-3">
-              <span className="relative grid h-12 w-12 place-items-center rounded-2xl bg-white/25 text-white ring-1 ring-white/40">
-                <Megaphone className="h-6 w-6" />
-                <span aria-hidden className="absolute inset-0 animate-pulse-ring rounded-2xl bg-white/30" />
-              </span>
-              <div>
-                <p className={`text-xs font-bold uppercase tracking-[0.18em] text-white`}>{admin ? "Admin panel" : "Town Port"}</p>
-                <h1 className="font-display text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">{title}</h1>
-              </div>
-            </div>
+            <div className="hidden lg:block"><BrandLogo glass priority className="h-14" /></div>
+            <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-white">{admin ? "Admin panel" : "Welcome"}</p>
+            <h1 className="font-display text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">{title}</h1>
             <p className="mt-3 text-sm text-white/80">{subtitle}</p>
           </div>
 
@@ -241,7 +234,7 @@ export function AuthPanel(props: { mode: "login" | "register" | "forgot" | "rese
         </div>
 
         <div className="relative flex flex-col justify-center px-6 py-10 sm:px-12">
-          <div className="mb-6 flex justify-center lg:hidden"><BrandLogo glass priority className="h-9" /></div>
+          <div className="mb-6 flex justify-center lg:hidden"><BrandLogo glass priority className="h-12" /></div>
           {tabbed ? (
             <div role="tablist" aria-label="Sign in or register" className="relative mb-7 flex justify-center gap-2">
               {([["login", "Sign In", LogIn], ["register", "Sign Up", UserPlus]] as const).map(([key, label, Icon]) => (

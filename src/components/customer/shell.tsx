@@ -17,7 +17,7 @@ type CategoryLink = { name: string; slug: string };
 type PlaceLink = { slug: string; city: string };
 
 function Brand({ siteName, priority = false }: { siteName: string; priority?: boolean }) {
-  return <BrandLogo alt={siteName} priority={priority} />;
+  return <BrandLogo alt={siteName} priority={priority} className="h-12 sm:h-14" />;
 }
 
 export function Header({ siteName, categories, locations }: { siteName: string; categories: CategoryLink[]; locations: PlaceLink[] }) {
