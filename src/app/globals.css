@@ -46,7 +46,7 @@
 
 * { border-color: hsl(var(--border)); }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: auto; }
 
 body {
   background: hsl(var(--background));
