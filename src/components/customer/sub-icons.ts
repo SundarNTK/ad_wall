@@ -1,0 +1,61 @@
+import {
+  Baby, Bed, Bike, Bird, BookOpen, Briefcase, Building, Building2, Bus, Calculator, Calendar, Camera, Car, Cat, Code, Dog, Dumbbell, Fish,
+  Gamepad2, Gem, GraduationCap, Hammer, HeartPulse, Home, Laptop, Leaf, Megaphone, Music, Paintbrush, Plane, Refrigerator, Sailboat, Scissors,
+  Search, Shirt, Smartphone, Sofa, Sprout, Store, Tractor, Trees, Truck, Tv, Users, Utensils, Warehouse, Wrench, type LucideIcon,
+} from "lucide-react";
+
+// First match wins, so the more specific words come first.
+const RULES: [RegExp, LucideIcon][] = [
+  [/wanted|lost|found/, Search],
+  [/motorcycle|scooter|bicycle|bike/, Bike],
+  [/truck|trailer/, Truck],
+  [/bus\b|van|rickshaw|\brv\b|motorhome/, Bus],
+  [/aircraft|travel/, Plane],
+  [/boat|watercraft/, Sailboat],
+  [/part|repair|mechanic/, Wrench],
+  [/car\b|cars|suv|vehicle|automotive|off road|driver/, Car],
+  [/farm|ranch|tractor/, Tractor],
+  [/land|plot/, Trees],
+  [/commercial|office/, Building],
+  [/condo|apartment|flat|townhome|time share/, Building2],
+  [/room|pg\b|roommate|hostel/, Bed],
+  [/storage|warehouse/, Warehouse],
+  [/shop|store/, Store],
+  [/home|house|real estate|property|vacation/, Home],
+  [/dog|pupp/, Dog],
+  [/\bcat|kitten/, Cat],
+  [/bird/, Bird],
+  [/fish|reptile|aquarium/, Fish],
+  [/phone|mobile/, Smartphone],
+  [/computer|laptop/, Laptop],
+  [/tv|electronic|video/, Tv],
+  [/camera|photo/, Camera],
+  [/appliance/, Refrigerator],
+  [/furniture/, Sofa],
+  [/cloth|fashion|apparel|shoe/, Shirt],
+  [/jewel|watch|collectible|antique/, Gem],
+  [/baby|kid|child|toy/, Baby],
+  [/game/, Gamepad2],
+  [/book/, BookOpen],
+  [/music|instrument|band/, Music],
+  [/sport|fitness|gym/, Dumbbell],
+  [/garden|plant/, Sprout],
+  [/agri|organic/, Leaf],
+  [/class|tutor|lesson|education|teach/, GraduationCap],
+  [/event|wedding/, Calendar],
+  [/health|medical|care/, HeartPulse],
+  [/beauty|salon|hair/, Scissors],
+  [/food|catering|restaurant|cook/, Utensils],
+  [/paint|art|design/, Paintbrush],
+  [/construct|carpent|handyman|tool/, Hammer],
+  [/account|financ|legal/, Calculator],
+  [/software|\bit\b|web|tech/, Code],
+  [/market|sales|advert/, Megaphone],
+  [/volunteer|group|club|community/, Users],
+  [/job|work|career|gig/, Briefcase],
+];
+
+export function subIcon(name: string, fallback: LucideIcon): LucideIcon {
+  const text = name.toLowerCase();
+  return RULES.find(([pattern]) => pattern.test(text))?.[1] || fallback;
+}

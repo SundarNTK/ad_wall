@@ -17,8 +17,10 @@ function readOptions(children: ReactNode): Option[] {
   Children.toArray(children).forEach((node) => {
     if (!isValidElement(node) || (node.type !== "option" && node.type !== DropdownOption)) return;
     const props = node.props as { value?: string | number; children?: ReactNode; disabled?: boolean; icon?: ReactNode; meta?: ReactNode };
-    const label = Children.toArray(props.children).join("");
-    out.push({ value: String(props.value ?? label), label, disabled: props.disabled, icon: props.icon, meta: props.meta });
+    const text = Children.toArray(props.children).join("");
+    // shown with a capital first letter; the value sent with the form is left exactly as written
+    const label = text.charAt(0).toUpperCase() + text.slice(1);
+    out.push({ value: String(props.value ?? text), label, disabled: props.disabled, icon: props.icon, meta: props.meta });
   });
   return out;
 }

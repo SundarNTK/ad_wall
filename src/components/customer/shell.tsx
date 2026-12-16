@@ -51,7 +51,7 @@ export function Header({ siteName, categories, locations }: { siteName: string; 
         <Link href="/" className="shrink-0 transition hover:scale-105 active:scale-95" aria-label={siteName}>
           <Brand siteName={siteName} priority />
         </Link>
-        <form action="/search" className="hidden min-w-0 w-full max-w-3xl items-center justify-self-center overflow-hidden rounded-full border bg-card py-1 pl-4 pr-1 shadow-soft md:flex">
+        <form action="/search" className="hidden min-w-0 w-full max-w-3xl items-center justify-self-center overflow-hidden rounded-full border bg-card py-1 pl-4 pr-1 shadow-soft transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 md:flex">
           <LayoutGrid className="h-4 w-4 shrink-0 text-muted-foreground" />
           <Dropdown bare name="category" defaultValue="" aria-label="Category" placeholder="All categories" className="w-[8rem] shrink-0 xl:w-[9rem]">
             <option value="">All categories</option>

@@ -216,6 +216,9 @@ header.glass { background: hsl(var(--card) / 0.97); backdrop-filter: blur(20px);
 .site-bg input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
 .site-bg select:focus,
 .site-bg textarea:focus { border-color: hsl(var(--primary) / 0.7); box-shadow: 0 0 0 4px hsl(var(--primary) / 0.14); outline: none; }
+/* see-through fields sit inside a rounded wrapper that already shows focus: no square box of their own */
+input.bg-transparent:focus,
+input.bg-transparent:focus-visible { outline: none !important; box-shadow: none !important; }
 
 @keyframes riseIn { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
 .rise-in { animation: riseIn .6s cubic-bezier(.2,.8,.2,1) both; }
@@ -233,16 +236,28 @@ header.glass { background: hsl(var(--card) / 0.97); backdrop-filter: blur(20px);
 .badge-pulse { animation: badgePulse 2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .kenburns, .progress-fill, .badge-pulse { animation: none !important; } }
 
-/* Keep auth inputs glassy when the browser autofills them (the default light-blue fill hides the white icons). */
+/* Sign-in screens: a painted brick wall for visitors, a cutting mat for admins. */
+.town-wall {
+  background-color: #23399a;
+  background-image:
+    radial-gradient(120% 90% at 15% 0%, rgba(255,255,255,.14), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='48'%3E%3Cpath d='M0 .5h96M0 24.5h96M24.5 0v24M72.5 24v24' fill='none' stroke='%23ffffff' stroke-opacity='.09'/%3E%3C/svg%3E");
+}
+.desk-mat {
+  background-color: #0f3b36;
+  background-image:
+    linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+/* browser autofill keeps the field's own colours */
 .auth-field:-webkit-autofill,
 .auth-field:-webkit-autofill:hover,
 .auth-field:-webkit-autofill:focus {
-  -webkit-text-fill-color: #fff;
-  caret-color: #fff;
-  box-shadow: 0 0 0 1000px rgba(255, 255, 255, 0.22) inset;
-  -webkit-box-shadow: 0 0 0 1000px rgba(255, 255, 255, 0.22) inset;
+  -webkit-text-fill-color: hsl(var(--foreground));
+  caret-color: hsl(var(--foreground));
+  -webkit-box-shadow: 0 0 0 1000px hsl(var(--card)) inset;
   transition: background-color 9999s ease-out 0s;
 }
-.auth-field { color-scheme: dark; }
 
 @keyframes loadbar { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }

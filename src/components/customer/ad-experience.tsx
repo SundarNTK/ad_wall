@@ -7,7 +7,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "@/components/shared/feedback";
-import { CalendarClock, CalendarDays, ChevronLeft, ChevronRight, Eye, Facebook, Flag, Hash, Heart, Mail, MapPin, MessageCircle, Phone, RefreshCw, Share2, Maximize2, Tag } from "lucide-react";
+import { CalendarClock, CalendarDays, ChevronLeft, ChevronRight, Eye, Facebook, Flag, Hash, Heart, Mail, MapPin, Phone, RefreshCw, Share2, Maximize2, Tag } from "lucide-react";
+import { WhatsAppIcon } from "@/components/shared/whatsapp-icon";
 import { api, priceLabel, when } from "@/lib/client";
 import { PromoBanner } from "@/components/customer/promo-banner";
 import { MEDIA_LABEL } from "@/lib/pricing";
@@ -117,7 +118,7 @@ export function AdExperience({ ad, similar, saved, neighbors }: { ad: PublicAd; 
               {([
                 [Heart, favorite ? "Saved" : "Save", toggleFavorite, favorite ? "fill-rose-500 text-rose-500" : ""],
                 [Share2, "Copy link", () => share("copy"), ""],
-                [MessageCircle, "Share on WhatsApp", () => share("whatsapp"), "text-emerald-500"],
+                [WhatsAppIcon, "Share on WhatsApp", () => share("whatsapp"), "text-[#25D366]"],
                 [Facebook, "Share on Facebook", () => share("facebook"), "text-blue-600"],
                 [Flag, "Report this ad", () => setReportOpen(true), ""],
               ] as const).map(([Icon, label, action, tone]) => (

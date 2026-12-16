@@ -4,8 +4,9 @@ import { Dropdown, DropdownOption } from "@/components/shared/dropdown";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, BadgeCheck, Clock, LayoutGrid, List, Languages, Crosshair, Loader2, MapPin, MessageCircle, Phone, Search, Sparkles, Star, Wallet, Wrench, X } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Clock, LayoutGrid, List, Languages, Crosshair, Loader2, MapPin, Phone, Search, Sparkles, Star, Wallet, Wrench, X } from "lucide-react";
 import { Stars } from "@/components/customer/stars";
+import { WhatsAppIcon } from "@/components/shared/whatsapp-icon";
 import { TRADE_ICONS } from "@/components/customer/trade-icons";
 import { api, sized } from "@/lib/client";
 import { TradeCover } from "@/components/customer/trade-cover";
@@ -83,7 +84,7 @@ function Actions({ pro, compact }: { pro: Pro; compact?: boolean }) {
         <Link href={`/ad/${pro.slug}`} className="inline-flex items-center justify-center rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Contact</Link>
       )}
       {phone ? (
-        <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-1.5 rounded-full bg-emerald-500 px-4 py-2 text-sm font-bold text-white 2xl:text-[15px] transition hover:scale-[1.03] active:scale-95"><MessageCircle className="h-4 w-4" /> WhatsApp</a>
+        <a href={wa} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#25D366] px-4 py-2 text-sm font-bold text-white 2xl:text-[15px] transition hover:scale-[1.03] active:scale-95"><WhatsAppIcon className="h-4 w-4" /> WhatsApp</a>
       ) : (
         <Link href={`/ad/${pro.slug}`} className="inline-flex items-center justify-center rounded-full border px-4 py-2 text-sm font-semibold">View</Link>
       )}
@@ -151,7 +152,7 @@ function ProRow({ pro }: { pro: Pro; index?: number }) {
       <span className="hidden text-[13px] lg:block">{pro.ratingCount ? <span className="inline-flex items-center gap-1 font-semibold"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {(pro.ratingAvg || 0).toFixed(1)} <span className="font-normal text-muted-foreground">({pro.ratingCount})</span></span> : <span className="text-muted-foreground">New</span>}</span>
       <span className="flex items-center justify-end gap-1.5">
         {phone && <a href={`tel:${phone}`} aria-label="Call" title="Call" className="grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground transition hover:scale-110"><Phone className="h-4 w-4" /></a>}
-        {phone && <a href={wa} target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp" className="grid h-8 w-8 place-items-center rounded-full bg-emerald-500 text-white transition hover:scale-110"><MessageCircle className="h-4 w-4" /></a>}
+        {phone && <a href={wa} target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp" className="grid h-8 w-8 place-items-center rounded-full bg-[#25D366] text-white transition hover:scale-110"><WhatsAppIcon className="h-4 w-4" /></a>}
         <Link href={`/ad/${pro.slug}`} aria-label="View profile" title="View profile" className="grid h-8 w-8 place-items-center rounded-full border transition hover:border-primary hover:text-primary"><ArrowUpRight className="h-4 w-4" /></Link>
       </span>
     </div>
@@ -252,16 +253,17 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
     <div>
       <div className="rounded-3xl border bg-card p-3 shadow-soft sm:p-4">
         <div className="flex flex-col gap-2 sm:flex-row">
-          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full border bg-background px-4 py-2.5">
+          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-full border bg-background px-4 py-2.5 transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25">
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
             <input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Search a trade, name or area, e.g. plumber Lawspet" aria-label="Search local pros" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
             {q && <button type="button" aria-label="Clear search" onClick={() => setQ("")}><X className="h-4 w-4 text-muted-foreground" /></button>}
           </label>
-          <label className="inline-flex items-center gap-2 rounded-full border bg-background py-1.5 pl-3 pr-2">
-            <Wrench className="h-4 w-4 text-primary" />
-            <span className="sr-only">Choose a trade</span>
-            <Dropdown bare searchable searchPlaceholder="Search trades…" aria-label="Choose a trade" placeholder="All trades" className="min-w-[11rem]" value={trade} onChange={(event) => pick(event.target.value)}>
-              <DropdownOption value="" meta={Object.values(counts).reduce((sum, value) => sum + value, 0)} icon={<span className="bg-aurora grid h-7 w-7 shrink-0 place-items-center rounded-lg text-white"><Sparkles className="h-3.5 w-3.5" /></span>}>All trades</DropdownOption>
+          <div className="flex items-center gap-2.5 rounded-2xl border-2 border-primary/40 bg-primary/5 py-1 pl-2.5 pr-2 transition hover:border-primary">
+            {!trade && <span className="bg-aurora grid h-7 w-7 shrink-0 place-items-center rounded-lg text-white"><Wrench className="h-3.5 w-3.5" /></span>}
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-primary">Which service do you need?</p>
+            <Dropdown bare searchable searchPlaceholder="Search trades…" aria-label="Choose a trade" placeholder="All services" className="w-full min-w-[12rem] font-bold" value={trade} onChange={(event) => pick(event.target.value)}>
+              <DropdownOption value="" meta={Object.values(counts).reduce((sum, value) => sum + value, 0)} icon={<span className="bg-aurora grid h-7 w-7 shrink-0 place-items-center rounded-lg text-white"><Sparkles className="h-3.5 w-3.5" /></span>}>All services</DropdownOption>
               {TRADES.map((item) => {
                 const Ico = ICONS[item.icon] || Wrench;
                 return (
@@ -269,15 +271,18 @@ export function ProsDirectory({ initial, counts, initialTrade = "" }: { initial:
                 );
               })}
             </Dropdown>
-          </label>
-          <label className="inline-flex items-center gap-2 rounded-full border bg-background py-1.5 pl-3 pr-2">
-            <MapPin className="h-4 w-4 text-primary" />
-            <span className="sr-only">Pick your area</span>
-            <Dropdown bare aria-label="Pick your area" placeholder="Or pick your area" className="min-w-[10rem]" value={posLabel && AREAS.some((area) => area.name === posLabel) ? posLabel : ""} onChange={(event) => { const area = AREAS.find((item) => item.name === event.target.value); if (area) { setPos({ lat: area.lat, lng: area.lng }); setPosLabel(area.name); setGeoError(""); } else { setPos(null); setPosLabel(""); } }}>
-              <option value="">Or pick your area</option>
+            </div>
+          </div>
+          <div className="flex items-center gap-2.5 rounded-2xl border-2 border-primary/20 bg-background py-1 pl-3 pr-2 transition hover:border-primary">
+            <MapPin className="h-5 w-5 shrink-0 text-primary" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Where?</p>
+            <Dropdown bare aria-label="Pick your area" placeholder="Choose your area" className="w-full min-w-[10rem]" value={posLabel && AREAS.some((area) => area.name === posLabel) ? posLabel : ""} onChange={(event) => { const area = AREAS.find((item) => item.name === event.target.value); if (area) { setPos({ lat: area.lat, lng: area.lng }); setPosLabel(area.name); setGeoError(""); } else { setPos(null); setPosLabel(""); } }}>
+              <option value="">Choose your area</option>
               {AREAS.map((area) => <option key={area.name} value={area.name}>{area.name}</option>)}
             </Dropdown>
-          </label>
+            </div>
+          </div>
           <button type="button" onClick={locate} disabled={locating} className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold ${pos ? "bg-emerald-500 text-white" : "bg-primary text-primary-foreground"}`}>
             {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crosshair className="h-4 w-4" />} {pos ? "Location on" : "Find near me"}
           </button>

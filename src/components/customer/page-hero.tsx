@@ -7,7 +7,7 @@ import { Briefcase, Car, ChevronRight, Home, PawPrint, Wrench } from "lucide-rea
 type Crumb = { label: string; href?: string };
 
 /** Animated banner that opens every inner page: glowing orbs, grid, gradient title. */
-export function PageHero({ eyebrow, title, subtitle, crumbs = [], children, compact = false }: { eyebrow?: string; title: string; subtitle?: string; crumbs?: Crumb[]; children?: React.ReactNode; compact?: boolean }) {
+export function PageHero({ eyebrow, title, subtitle, crumbs = [], children, action, compact = false }: { eyebrow?: string; title: string; subtitle?: string; crumbs?: Crumb[]; children?: React.ReactNode; action?: React.ReactNode; compact?: boolean }) {
   const reduce = useReducedMotion();
   const fade = (delay: number) => (reduce ? {} : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { delay, duration: 0.55, ease: [0.2, 0.8, 0.2, 1] as const } });
   return (
@@ -41,8 +41,13 @@ export function PageHero({ eyebrow, title, subtitle, crumbs = [], children, comp
           </motion.nav>
         )}
         {eyebrow && crumbs.length === 0 && <motion.p {...fade(0.05)} className="mb-1 text-xs font-bold uppercase tracking-[0.2em] text-primary">{eyebrow}</motion.p>}
-        <motion.h1 {...fade(0.1)} className="font-display text-2xl font-extrabold capitalize tracking-tight sm:text-3xl"><span className="text-gradient">{title}</span></motion.h1>
-        {subtitle && <motion.p {...fade(0.18)} className="mt-0.5 max-w-3xl text-sm text-muted-foreground">{subtitle}</motion.p>}
+        <motion.h1 {...fade(0.1)} className="font-display text-2xl font-extrabold capitalize tracking-tight sm:text-3xl"><span className="text-primary">{title}</span></motion.h1>
+        {(subtitle || action) && (
+          <motion.div {...fade(0.18)} className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+            {subtitle && <p className="max-w-3xl text-sm text-muted-foreground">{subtitle}</p>}
+            {action}
+          </motion.div>
+        )}
         {children && <motion.div {...fade(0.26)} className="mt-2">{children}</motion.div>}
       </div>
     </section>

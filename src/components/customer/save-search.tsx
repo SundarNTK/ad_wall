@@ -6,7 +6,7 @@ import { api } from "@/lib/client";
 export function SaveSearch({ query }: { query: Record<string, string> }) {
   return (
     <button
-      className="rounded-full border px-3 py-1.5 text-sm"
+      className="rounded-full border bg-card px-3 py-0.5 text-xs font-semibold transition hover:border-primary hover:text-primary"
       onClick={async () => {
         const label = window.prompt("Name this search");
         if (!label) return;

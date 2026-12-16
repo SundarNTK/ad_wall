@@ -1,3 +1,4 @@
+import { Types } from "mongoose";
 import { PAID_ADS } from "@/lib/features";
 import { dbConnect } from "@/lib/db";
 import { Ad } from "@/models/Ad";
@@ -42,6 +43,18 @@ export async function activeSubs(categoryId?: string) {
     await dbConnect();
     const filter = categoryId ? { category: categoryId, isActive: true } : { isActive: true };
     return SubCategory.find(filter).sort({ order: 1, name: 1 }).lean();
+  });
+}
+
+/** Live ads per sub-category, for the type filter. Keys are sub-category ids. */
+export async function subCounts(categoryId: string) {
+  return cached(`sub-counts:${categoryId}`, 60_000, async () => {
+    await dbConnect();
+    const rows = await Ad.aggregate<{ _id: unknown; count: number }>([
+      { $match: { category: new Types.ObjectId(categoryId), status: "live", expiresAt: { $gt: new Date() } } },
+      { $group: { _id: "$subCategory", count: { $sum: 1 } } },
+    ]);
+    return Object.fromEntries(rows.map((row) => [String(row._id), row.count])) as Record<string, number>;
   });
 }
 
