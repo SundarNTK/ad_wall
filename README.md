@@ -38,7 +38,7 @@ npm run dev
 | `JWT_SECRET` | Access-token signing secret |
 | `JWT_REFRESH_SECRET` | Refresh-token signing secret |
 | `NEXT_PUBLIC_APP_URL` | Public site URL used in email links |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` | Outbound mail. If `SMTP_HOST` is empty, the message and link are printed in the server console |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` | Outbound mail (works with Brevo: host `smtp-relay.brevo.com`, port `587`, your Brevo SMTP login and SMTP key). If `SMTP_HOST` is empty, the message and link are printed in the server console |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Photo uploads. Ads can be posted without photos if these are empty |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | First superadmin created by `npm run seed` |
 

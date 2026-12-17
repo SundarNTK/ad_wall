@@ -20,7 +20,9 @@ export function escapeRegex(value: string) {
 }
 
 export function appUrl() {
-  return (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:5000").replace(/\/$/, "");
+  // NEXT_PUBLIC_APP_URL wins; on Vercel the project's own address is used when it is not set, so email links never point to localhost.
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+  return (process.env.NEXT_PUBLIC_APP_URL || (vercel ? `https://${vercel}` : "http://localhost:5000")).replace(/\/$/, "");
 }
 
 export function clientIp(req: Request) {

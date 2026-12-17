@@ -31,7 +31,7 @@ export async function sendMail(input: SendInput) {
 function layout(title: string, body: string) {
   return `<div style="font-family:Inter,Arial,sans-serif;background:#f8fafc;padding:24px">
     <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:16px;padding:28px;border:1px solid #e2e8f0">
-      <p style="color:#0f766e;font-weight:700;letter-spacing:.04em">CLASSINEST</p>
+      <p style="color:#e8620c;font-weight:700;letter-spacing:.04em">TOWN PORT</p>
       <h1 style="color:#0f172a;font-size:22px">${escapeHtml(title)}</h1>
       <div style="color:#334155;font-size:15px;line-height:1.6">${body}</div>
     </div>
@@ -56,7 +56,7 @@ export async function sendLinkEmail(to: string, name: string, kind: "verify" | "
   const text = `Hello ${name},\n\n${titles[kind]}: ${link}\n\nIf you did not request this, you can ignore this email.`;
   const html = layout(
     titles[kind],
-    `<p>Hello ${safeName},</p><p><a href="${escapeHtml(link)}" style="display:inline-block;background:#4f46e5;color:#fff;text-decoration:none;padding:12px 18px;border-radius:999px">Continue</a></p><p style="word-break:break-all">${escapeHtml(link)}</p>`,
+    `<p>Hello ${safeName},</p><p><a href="${escapeHtml(link)}" style="display:inline-block;background:#2a45b8;color:#fff;text-decoration:none;padding:12px 18px;border-radius:999px">Continue</a></p><p style="word-break:break-all">${escapeHtml(link)}</p>`,
   );
   return sendMail({ to, subject: titles[kind], html, text });
 }
